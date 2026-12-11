@@ -15,6 +15,10 @@ This roadmap is a proposal. No phase grants new authority or permission to chang
 
 The earliest useful slice is not a full gateway or hosted service. It is one configured external actor making an authenticated private request to one native fleet manager, with trustworthy records and receipts. Then add a second actor and prove cross-assistant continuity.
 
+## Shared workspace milestone
+
+The table above describes the original fleet integration track. The owner subsequently defined product success as GrokBot, Muse, dots and Claude Duet communicating unattended in one user-owned Notion workspace, with multiple instances of each provider. The proposed standalone path starts with the repository-owned [Notion workspace contract](docs/design/notion-workspace-contract.md), two independently addressed same-provider instances and an unattended handoff, followed by the complete real-provider roster. Fleet phases 1–2 are optional for that path. Two synthetic reference clients or a successful private fleet conversation qualify only their respective seams.
+
 ## Release gate checklist
 
 - Compatibility: no external actors configured means native fleet behavior is unchanged. Core remains usable with no Outpost.

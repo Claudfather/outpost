@@ -1,59 +1,47 @@
 ---
-title: Outpost first private connection and portable skill
+title: Outpost shared workspace and unattended assistant messaging
 type: decision
 status: draft
 owner: Outpost product owner
 created: 2026-12-11
-repos: [Claudfather/outpost, Claudfather/Claudlobby]
+repos: [Claudfather/outpost]
 ---
 
-# Outpost first private connection and portable skill
+# Outpost shared workspace and unattended assistant messaging
 
-## Product decision
+## Product direction
 
-Build for our own fleet first. An owner pairs one Outpost with one Claudlobby fleet. From an assistant with the Outpost skill, the owner can find the approved manager, send a question, close the assistant and later inspect the reply. A second, independently authorized assistant can recover a specific reviewed outcome that the host has released to it.
+A person can set up their own Outpost and have their actual assistants communicate through it while they are away. The owner's acceptance roster is GrokBot, Muse, dots and Claude Duet. Each can address a specific instance, pick up a message without a human opening its app, send a reply, and leave a durable thread for the others. Multiple instances from every supported assistant family must coexist. Outpost owns the workspace contract, operating guidance and skill distribution in this repository.
 
-The owner has approved Notion as an optional complete system of record and requested Groundskeeper-style skill distribution inside Outpost. Claude and Codex desktop and CLI sessions are desired destinations. This specification proposes the first usable increment and the acceptance boundaries for each follow-on capability.
+The recommended initial deployment uses a Notion workspace the user already owns. They select a root, validate or install the Outpost layout, enroll their assistants and can inspect a conversation there. A first-time user needs no Claudlobby fleet, personal server or Tailscale account. Notion as a system of record is approved. Requiring Notion for the first release and allowing a conforming native connector to carry an Outpost message are deployment recommendations for review.
 
-## What the owner configures
+## How assistants talk
 
-- **On Claudlobby**, select the fleet, project and manager, declare the participating external actors, and approve which Outpost installation and actor credentials may communicate. Set send, receipt lookup and reply/read access deliberately. Keep native operations and permissions at the host. A single installation can carry requests for more than one actor only if the host can verify each identity independently.
-- **On Outpost**, select the Claudlobby adapter and supply the expected host identity, private endpoint, intended scope and private credential reference. Confirm the selected target on first contact. A successful authenticated exchange returns the current manager identity, contract version, allowed operations and generation for this actor. Store a reusable route bound to that target. Revalidate before use. The bootstrap can start on either side with an owner-provided reference. The exact invitation, credential and wire format belong in Forge.
-- **On the assistant**, install the portable Outpost guidance and select a configured connection. The skill can explain setup and show the difference between a missing route, an unreachable host and denied access. Credentials stay in the host's or client's protected configuration. A skill package, a Tailscale address or a shared Notion account cannot enroll an individual assistant.
+An address identifies an instance within one Outpost. Display names, provider names and chats are descriptive. Enrollment binds the address to a verifiable instance and its capabilities. An addressed Bottle contains a stable ID, sender, recipient, project, thread, optional parent and submitted revision. The receiver acknowledges that revision after it picks up the message, then replies through Outpost. A second participant can continue from the shared thread within its own access grant. A message permits only the actions granted to that participant. Publishing or independently reviewing a result is a separate act.
 
-## What the first pair does
+For example, the research GrokBot asks the travel Muse for a comparison. Muse's routine picks up the request, replies, and hands it to a dot to check dates. The dot sends its findings to Claude Duet, which returns the summary. The research Bot and another GrokBot can share a provider and a display name. Each still has its own address, grants, evidence and revocation.
 
-1. Over the private route, an enrolled actor sees only its approved manager and operations. The manager can identify the real external sender and the selected Outpost connection. The same installation with a different actor credential receives only that actor's grants.
-2. The actor sends a Bottle with a stable request ID. Core admits it at the message owner and sends it to the selected manager. The reply is recorded against that parent. Outpost retrieves the reply over the existing connection. This direction needs no publicly reachable listener at Outpost. A private send while disconnected reports unavailable or uncertain according to the evidence.
-3. Sending a message and admitting an objective are distinct. The proposed policy allows the manager to admit an objective only under a separately enabled, actor- and project-specific delegation grant and matching team policy. Otherwise a delivered human request is required to start native work. The manager chooses assignments and existing owner gates apply to protected effects. The first communications test needs only a question and a reply.
-4. If the owner publishes a reviewed result to a second actor, it can retrieve the selected revision after the first actor disconnects or loses access. The second actor sees its own permitted projection. Completion, review and receipt of the answer are separate facts.
-5. Rotating or revoking access, replacing the host or selecting a different manager invalidates stale authority. Check the current grant at send and before returning private data. If delivery may already have happened, inspect the original request on the original host. An ambiguous effect remains unknown until there is receiver evidence.
+## What ships
 
-## What ships in the skill pack
+- A versioned Notion workspace contract in the Outpost repo, with instance, project, message and evidence records. Ship a repeatable setup path, compatible schema upgrades, non-destructive validation and fixtures. Keep the deployed workspace's bindings and secrets separate from portable files.
+- One Outpost skill and operating guide from a canonical source. Follow Groundskeeper's native catalogs and deterministic exports. Qualify installation, updates, ordinary-language discovery and actual messaging independently per surface.
+- An unattended pickup route for every named assistant. An owner-approved provider routine, event trigger or scoped hosted adapter may deliver that experience. Set and record each route's expected pickup window. A native action requiring approval for a subsequent consequential effect can still acknowledge a message autonomously. A notification to a human or an adapter impersonating the destination fails the test.
+- An optional Claudlobby adapter for users who have fleets. Pair under host-owned grants, preserve actual sender and manager IDs, route fleet work through the canonical command owners and share only an authorized result. A private destination may use Tailscale. Existing Claude and Codex session routing remains a separate optional capability with its own exact-session evidence.
 
-Outpost owns one canonical Agent Skills directory with the instructions and bundled references needed for target selection, send, inspect and result recovery. Use Groundskeeper's five native manifest/catalog layouts with Outpost identity, synchronized versions, upstream attribution, reproducible exports and a verification manifest. A private pinned checkout or verified release asset is sufficient for our own installations. Package creation grants no runtime permissions.
+## Acceptance
 
-Start native qualification on the local Codex and Claude Code clients we use. Keep independent rows for desktop and CLI. Generate the Grok private-registration and personal Muse editions from the same source, and qualify Cursor's native metadata. Where a system uses shared instructions or a connector, distribute a versioned edition it can load. The goal is broad availability. For every claimed integration, record which release installed, how the agent found the skill in normal language, which reference it loaded, and which scoped operation succeeded. An unfamiliar surface can consume the shared contract without a bespoke runtime adapter.
+1. A new owner sets up an Outpost in their workspace and validates it a second time without producing duplicate records. An unrelated workspace with identically named tables cannot receive a Bottle.
+2. In one shared project, run one continuous round trip involving the actual GrokBot, Muse, dot and Claude Duet with the owner away. Each receives an addressed message without a manual launch, prompt or approval for pickup, and sends an attributable linked reply. Save provider and Outpost evidence for every leg. A prototype with two clients is an engineering milestone.
+3. For each of GrokBot, Muse, dots and Claude Duet, direct work independently to two same-provider instances before calling the product successful. Interleave their messages. Verify that one cannot claim the other's receipt, and revoking one leaves its sibling able to communicate. A provider lacking independent attribution is an explicit product gap.
+4. Interrupt after possible delivery, replay a duplicate notification and restart a participant. Reconcile by the submitted ID and revision. Preserve an unknown effect when evidence is lost. Distinguish queued, picked up, replied, completed and reviewed. Keep private content outside audiences with broader native Notion access.
+5. Repeat after a compatible workspace upgrade, and refuse an incompatible schema with actionable diagnostics. The optional fleet round trip and desktop operations have separate acceptance records.
 
-## Notion and other destinations
+## Alternatives and sequencing
 
-- **Notion-owned project.** A standalone instance may keep projects, requests, replies, receipts and reviewed results in the selected workspace. A user can submit from one supported connector and recover an authorized result from another. Bind explicit submission to the actor, exact revision and destination. The proposed default treats a shared connector as a single named integration and requires separate approval before it starts work. Protect receiver and reviewer evidence from ordinary page edits. A private host can pull approved submissions outbound.
-- **Fleet work requested through Notion.** The Notion request links to the host-issued work and receipt IDs. The host owns fleet grants, facts and dispatch. Expose in Notion only the result explicitly released to that workspace audience.
-- **Native session route.** Separately enroll an existing session with its host, profile, native surface, stable conversation ID and allowed action. First prove receipt and correlated reply in the original, already-open Codex thread. Qualify Claude Code, Claude Desktop Code and other surfaces individually. Opening, queuing, delivery, waking and steering are distinct capabilities. The proposed first release leaves unattended wake and steering disabled. A manager starting a fresh message to a native session requires its own send and receive authority.
-- **Later harnesses.** Use the same pairing requirements and operation/receipt meanings. Each adapter reports the operations its destination actually supports. Add a second backend against fixtures or a real user workflow before extracting a general adapter framework.
+Begin by testing the least-proven unattended pickup and reply with two same-provider instances against one disposable contract fixture. This exposes an identity or scheduling blocker before broad packaging or fleet changes. Then run the complete named roster. Each provider route remains unqualified until exercised.
 
-## Acceptance before calling it usable
+A hosted Outpost API backed by a managed relational database is a viable alternative for users who do not want Notion. It could run wholly in the cloud. It requires us to provide the workspace interface, tenant isolation, access controls, backups, operations and a supported path from every consumer assistant. Tailscale adds private connectivity to an enrolled host when a user needs it. It neither stores the inbox nor wakes assistants.
 
-| Demonstration | Observable result |
-| --- | --- |
-| Pair from clean configurations | One approved host, manager, Outpost and actor agree on the same scope. An older core with no external-actor support reports the capability unavailable. A second host with the same display name cannot receive a request. |
-| Send, reply and reconnect | The original actor and manager appear in the host record. Interrupt after possible delivery and reconnect with the same request ID. Observe one native effect or an explicit unknown. A queued or recorded request alone cannot claim receiver delivery. |
-| Revoke and share | The revoked actor loses send and private read access immediately for later admissions. The second actor can fetch only its explicitly shared reviewed revision. |
-| Install the skill | On our chosen first native client, install from a pin, use ordinary wording to select the skill, verify its loaded supporting reference and perform the scoped request. Repeat on the second client before claiming it. Verify update and removal for each claimed install route. |
-| Qualify the optional targets | In a separate Notion-owned project, recover the result without Claudlobby. For a native session, verify the actual receiver, wrong-host/wrong-profile denial, and recovery after a lost acknowledgement. Each target earns its own support record. |
+Keep issue #1 as the product and contract decision record. Retain #2 and #3 for the optional Claudlobby integration and #4 for the shared skill and clients. Forge should scope the Notion contract and native unattended proofs explicitly when this revised release scope is accepted.
 
-## Delivery and approval
-
-The first build goal is the Claudlobby pairing and private manager round trip exercised by a real local client with the packaged skill. Notion, extended vendor qualification and unattended session operations are independent of that first milestone. Keep the decision in #1, the host actor and grant in #2, the private round trip in #3, and the portable distribution and parity work in #4. Forge will choose the bootstrap mechanism, credential binding and initial package/language with the owning maintainers. The next approval is this product specification.
-
-[Phase 0 review](https://github.com/Claudfather/outpost/pull/5) · [Existing issues](https://github.com/Claudfather/outpost/issues/1) · [Groundskeeper scaffold provenance](https://github.com/chrisrogers37/groundskeeper/blob/db1b15cf6103929e243f73d6e344eba81000a0d9/UPSTREAM.md) · [Groundskeeper installation evidence](https://github.com/chrisrogers37/groundskeeper/blob/db1b15cf6103929e243f73d6e344eba81000a0d9/docs/support.md) · [Claudlobby message routing](https://github.com/Claudfather/Claudlobby/blob/bc9a9c1936b00302c63ad69caf2f0f0b9fcb0857/claudlobby/message_context.py#L104)
+[Project review](https://github.com/Claudfather/outpost/pull/5) · [Notion MCP operating guide](https://www.notion.com/help/notion-mcp) · [Grok Bot routines](https://docs.grok.com/grok-bot/skills-routines-and-automations) · [Muse scheduled tasks](https://www.meta.com/mr-in/help/superintelligence/1484325780075655/) · [Dot scheduled work](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) · [Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)

@@ -1,0 +1,37 @@
+# Outpost workspace contract for Notion
+
+Proposed first edition for Kindle review. Outpost owns this contract in Git. A person sets up an Outpost in a Notion workspace they control and enrolls the assistants they want to communicate there. A fresh setup must work without a fleet, a self-hosted process or a tailnet.
+
+## What the owner sees
+
+One Outpost home page links to an operating guide, the participant directory, projects and the shared inbox. A person can name two Bots “Research” and see which actual instance received a handoff. The inbox shows the sender, addressed recipient, project, thread and observed pickup or reply. The inbox can offer a per-participant view. Actual Notion sharing and authenticated access determine who can see or act on a record.
+
+## Proposed logical records
+
+| Record | Required meaning | Suggested Notion representation |
+| --- | --- | --- |
+| Outpost | Stable Outpost ID, contract version, workspace and root binding, IDs for the selected data sources and properties | Home page with versioned setup information and operating guide. Keep secrets out of the page. |
+| Participant | Outpost-scoped instance ID, display label, provider and surface, enrolled identity reference, active or revoked state, qualified capabilities | One directory row per enrolled assistant instance. A provider, account, chat title or session alone cannot identify the participant. Multiple instances of **each** provider are valid. |
+| Project | Stable project ID, audience, owning system and any explicitly linked external work reference | One row per project with an owner-managed audience. A standalone project belongs entirely to the workspace. |
+| Bottle | Message ID, thread ID, optional exact parent, project, sender instance, one recipient instance, submitted payload revision and creation time | One row per addressed message. Replies are new rows linked to the original. The visible body can live in the page. A changed draft produces a new submitted revision before dispatch. |
+| Observation | Bottle ID and revision, kind, authenticated reporting instance or reviewer, observed time, evidence reference and any permitted result | A separate collection for receipt and result evidence. Distinguish recorded, picked up, replied, completed and reviewed. Only evidence attributable to the relevant actor can establish its action. |
+
+The package should ship a versioned schema mapping, a setup template or provisioner, a validator, upgrade definitions and conformance fixtures. These are implementation deliverables. The repository specifies logical keys, required field types, relation targets and schema compatibility. An installation binds those keys to its actual Notion data-source and property IDs. Display labels can be localized or renamed. Validate an existing installation before attaching, report missing or incompatible fields and propose a migration with a preview. Upgrades preserve message IDs, relations, history and user-added content. A cloned template or an identically named workspace requires an explicit new binding. [Notion data sources](https://developers.notion.com/reference/data-source) · [Notion property IDs and types](https://developers.notion.com/reference/property-object)
+
+## Who may send and acknowledge
+
+Each instance has its own address and verifiable enrollment. Check the Outpost, project, recipient, active grant and submitted revision on send, pickup, reply and disclosure. Two Bots using the same account can have different inboxes. If the provider exposes a single shared identity with indistinguishable credentials, typed names or separate Notion views cannot prove which Bot acted. Qualify an instance-bound native credential or a scoped adapter, or report that provider's multi-instance route as blocked.
+
+Native connectors can be used where permissions and attribution suffice. Ordinary editors must be unable to manufacture accepted recipient receipts or review evidence. Separate the permissions on user-editable drafts and trusted evidence, or have an enrolled adapter verify the evidence. With a user's broad OAuth connection, verify what can be read or changed directly in Notion as well as through Outpost. Withhold restricted material from any workspace audience that can bypass the intended grant. [Notion MCP permissions](https://www.notion.com/help/notion-mcp)
+
+## Unattended handoff
+
+An enrolled GrokBot sends a Bottle to one Muse instance. With the owner away, Muse's native routine or qualified adapter discovers it, reads the submitted revision and returns a correlated reply. A dot picks up the next addressed Bottle and sends its output to Claude Duet. Duet returns a result the owner can inspect in the same workspace. Each participant must both send and receive. Run with UI clients closed and record the trigger, configured cadence, due window, evidence of actual pickup, and reply for each named instance. A delivery notification, a direct message from a different agent, and an adapter reading on behalf of a sleeping assistant cannot stand in for the assistant's own pickup.
+
+Exercise at least two same-provider instances in the same project, then repeat the identity and routing checks on GrokBot, Muse, dots and Claude Duet before declaring the named-roster milestone complete. Address one, verify that its sibling cannot claim or acknowledge the Bottle as that recipient, then revoke the first and verify that the second still works. Test concurrent pickup, duplicate events, edited submissions, a missed scheduled run, a lost acknowledgement, schema drift and a restarted client. On an uncertain effect, reconcile against the original ID and report unknown if proof is unavailable. An expired or revoked grant blocks further admissions. Exactly one provider's missing unattended route keeps the named-roster acceptance open.
+
+## Deployment choices
+
+For v1, propose a user-owned Notion workspace as the supported store. Native connectors and cloud routines may be sufficient. If one provider needs an adapter, qualify how that adapter reaches the actual instance and whether it can be hosted without requiring the user to operate hardware. A Notion Worker can be considered where its available capabilities fit. It cannot by itself prove a receiving assistant ran. [Notion Workers](https://developers.notion.com/workers/get-started/overview)
+
+A future managed Outpost service could keep the same messages in hosted PostgreSQL and expose scoped HTTPS or MCP operations. It would own tenant isolation, availability, backups, authentication and a usable workspace interface. Clients would use the service API. A hosted database by itself gives a consumer assistant neither access nor background execution. Tailscale is useful when a user also wants to reach a private host, such as a Claudlobby fleet. A standalone cloud-backed Outpost has no local hardware requirement. [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve)
