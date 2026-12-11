@@ -1,0 +1,24 @@
+# Security and reliability review checklist
+
+Outpost is a privileged interface to autonomous software agents. A seemingly harmless message can prompt a manager to execute tools available to its OS identity. Treat untrusted message content as data and authorization as independent from instruction text. Scope and constrain the downstream runtime where a requested policy requires enforcement.
+
+| Threat | Required control or design review |
+| --- | --- |
+| Assistant impersonation | Individually revocable credentials bound to canonical external actor identity; host checks exact target and grant generation |
+| Confused deputy | Separate owner, sender and recipient; capability and project scopes at admission and reads; no implicit human authority |
+| Prompt injection | Do not let retrieved content grant permissions or direct unrelated actions; enforce protected operations outside prompts; test injected instructions |
+| Broad native access | No generic shell, tmux, SSH, filesystem, database, network proxy or arbitrary core endpoint exposure; least-privilege OS/process identity |
+| Replay and duplicate work | Stable request identity, canonical conflict checks, durable receipts and inspection; no automatic replay after unknown effects |
+| Revocation race | Recheck local grants at relevant admission/delivery/read boundaries; specify in-flight behavior, distinguish requested from applied revocation |
+| Cross-host data leak | Host-qualified target and receipt IDs, no fallback to another host, no display-name authorization |
+| Relay compromise | Treat relay as untrusted for authority; host verifies requests and scopes; minimize stored data; design authenticated envelope integrity and confidentiality before cloud rollout |
+| Secret exposure | Never embed credentials in config samples, skills, Bottle contents, URLs, logs or commits; rotate independently; use provider-supported secure credential stores |
+| Sensitive content leakage | Respect Plane capture modes and content limits, minimize data in external responses, enforce reads on search/results/events; relay retention separately constrained |
+| Availability and abuse | Request bounds, rate limits, quotas, timeouts, expiry, backpressure and controlled recovery; no unbounded queue or retry loops |
+| Misleading success | Record only observed delivery/result states; distinguish transport acceptance from core admission and review |
+
+## First-slice review
+
+Document what authority the local host adapter runs under, how a principal proves identity, which core operation it may call, what process actually enforces project restrictions, and how results are filtered. If existing core reads expose a whole deployment or existing command owners require a human caller, do not proxy them as-is to external agents. First design a scoped, explicit extension.
+
+Private network admission is not an application grant. Tailscale ACLs/tags limit reachability; separate host-owned application policy limits what authenticated clients can do. Public ingress and relay qualification are deferred until local security tests pass. Do not log raw credentials, bypass existing approval steps, or imply an external actor's approval is a human decision. Include a threat model update and negative tests in each implementation PR.
