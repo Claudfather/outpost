@@ -18,6 +18,9 @@ The first product is Outpost for Claudlobby. The longer-term opportunity is inte
 | Communication | Bidirectional, asynchronous, observable in the Plane |
 | Operational truth | Existing host-owned Claudlobby Plane and command owners |
 | Interfaces | REST, MCP, CLI and portable skills against a shared contract |
+| Skill distribution | Ship Outpost guidance from Outpost using Groundskeeper's multi-system packaging scaffold. Qualify each agent surface separately. |
+| Optional system of record | A standalone instance may keep its full work record in Notion. When a Notion project commissions Claudlobby work, its request links to the fleet's host-owned task and receipt. |
+| First adopter | Pair our own Outpost and Claudlobby first. Let later harness adapters reuse the pairing and operation contract as their capabilities allow. |
 | Ecosystem | Optional Outpost, core Claudlobby remains standalone |
 | Management | External participants are not supervised native processes |
 | Presentation | External actors belong in organizational and operational views |
@@ -27,7 +30,7 @@ The owner endorsed the direction in discussion. This does not ratify each propos
 ## Ownership
 
 - **Claudlobby:** fleet composition, native runtime supervision, actor identities, local grants, operational commands and Plane records.
-- **Outpost:** external protocol, connection adapters, delivery and receipt transport, portable client interface. A relay may hold delivery envelopes but never supersede Plane facts.
+- **Outpost:** external protocol, connection adapters, delivery and receipt transport, portable client interface and its skill packaging. A Notion-backed instance uses the selected workspace for its own work record. A relay may hold delivery envelopes but never supersede Plane facts.
 - **Claudfather.ai:** account/workspace navigation and representation of approved host-owned operational views. Do not turn its website into an operational authority or an implicit cross-host execution engine.
 - **clauDNA:** potential distribution channel for the portable Outpost skill, with one authored source.
 - **Claudron:** durable knowledge; no automatic sharing of its private vaults through Outpost.
