@@ -19,6 +19,7 @@ Claudlobby is a supported design target for owners who also have a fleet. The st
 | Operational truth | The selected workspace owns standalone collaboration. Claudlobby owns canonical fleet facts and mutations. |
 | Interfaces | REST, MCP, CLI and portable skills against a shared contract |
 | Skill distribution | Ship Outpost guidance from Outpost using Groundskeeper's multi-system packaging scaffold. Qualify each agent surface separately. |
+| First store and portability | Notion first. Outpost owns logical IDs, relationships and receipt semantics so the same contract can map to SQLite or PostgreSQL. Tailscale is an optional private delivery route. |
 | Optional system of record | A standalone instance may keep its full work record in Notion. When a Notion project commissions Claudlobby work, its request links to the fleet's host-owned task and receipt. |
 | First adopter | Our GrokBot, Muse, dots and Claude Duet collaborating unattended in one Notion workspace. A private fleet pairing is an optional integration milestone. |
 | Ecosystem | Optional Outpost, core Claudlobby remains standalone |

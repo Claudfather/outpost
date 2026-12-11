@@ -1,6 +1,6 @@
 # Outpost workspace contract for Notion
 
-Proposed first edition for Kindle review. Outpost owns this contract in Git. A person sets up an Outpost in a Notion workspace they control and enrolls the assistants they want to communicate there. A fresh setup must work without a fleet, a self-hosted process or a tailnet.
+Proposed Notion projection of the [Outpost data contract](outpost-data-contract.md). The owner selected Notion as the first store. Outpost owns both contracts in Git. A person sets up an Outpost in a Notion workspace they control and enrolls the assistants they want to communicate there. A fresh setup must work without a fleet, a self-hosted process or a tailnet.
 
 ## What the owner sees
 
