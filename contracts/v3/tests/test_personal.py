@@ -364,10 +364,17 @@ class Discussion(unittest.TestCase):
         self.assertEqual(len(self.rows), 1)
 
     def test_resume_full_scan_finds_late_sibling_behind_cursor(self):
+        self.exercise_scan(1)
+
+    def test_late_sibling_during_reconciliation_prevents_false_complete(self):
+        self.exercise_scan(3)
+
+    def exercise_scan(self, runs_before_insert):
         sibling = uid(12)
         self.project["participants"].append(dict(self.project["participants"][0], instance_id=sibling))
         self.policy[*self.scope, sibling, "question"] = ("declared", None)
         self.policy[*self.scope, sibling, "receive"] = True
+
         def root(n):
             return dict(self.question, message_id=uid(n), thread_id=uid(n))
 
@@ -376,31 +383,27 @@ class Discussion(unittest.TestCase):
         for q in [*pages[0], *pages[1], late]:
             self.pin(q)
 
-        # Save a position between runs. Require a second traversal with no gaps
-        # or new IDs before declaring coverage. New arrivals invalidate a pass.
-        cursor = 0
-        seen = set()
-        changed = False
+        # Simulate an independently current index of authorized IDs/revisions.
+        # Without this check or equivalent snapshot guarantees, coverage stays incomplete.
+        previous, visited = [], []
 
         def scan():
-            nonlocal cursor, changed
+            nonlocal previous, visited
+            cursor = len(visited)
             for question in islice(chain.from_iterable(pages), cursor, cursor + 2):
                 self.active = replace(self.route, sender=question["sender_id"])
                 self.project["messages"] = [question]
                 if self.attempt(route=self.active) != "recorded":
                     return "incomplete"
-                key = message_key(self.project, question)
-                changed |= key not in seen
-                seen.add(key)
-                cursor += 1
-                if cursor == sum(map(len, pages)):
-                    cursor = 0
-                    if not changed:
-                        return "complete"
-                    changed = False
-            return "incomplete"
+                visited.append(message_key(self.project, question))
+            if len(visited) < sum(map(len, pages)):
+                return "incomplete"
+            current = [message_key(self.project, q) for q in chain.from_iterable(pages)]
+            complete = previous == visited == current and len(set(current)) == len(current)
+            previous, visited = visited, []
+            return "complete" if complete else "incomplete"
 
-        self.assertEqual(scan(), "incomplete")
+        self.assertEqual([scan() for _ in range(runs_before_insert)], ["incomplete"] * runs_before_insert)
         pages[0].insert(0, late)
         self.assertEqual([scan(), scan()], ["incomplete"] * 2)
         self.assertEqual(len(self.rows), 4)
