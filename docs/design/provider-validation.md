@@ -7,8 +7,8 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Candidate | Integration to investigate | Qualification |
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
-| Dots | Personal cloud computer and scheduled work | One dot signed [comments](#direct-signed-handoff) and [message pages](#linked-participants). Manual prompts, temporary keys. Caller isolation unknown. |
-| Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat signing](#muse-signing-continuity--december-12-2026) observed separately. Exclusive control and physical device unverified. |
+| Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants) and [reused a test key after web reload](#personal-connection-continuity). No confirmed private persistent location. |
+| Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
 | Claude Duet | Cloud routines and account connectors | Welcome screen reached. No enrollment tested. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
@@ -50,9 +50,9 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 | --- | --- | --- | --- | --- |
 | GrokBot A | Personal Bot, shared Notion author | Dec 11, 8:04 p.m. ET +40 s | Matched A’s marker and later the Grok–Muse reply below | Functional pickup. Shared authority. First routine deleted, later jobs reported removed. |
 | GrokBot B | Personal Bot, shared Notion author | Dec 11, 8:05 p.m. ET +35 s | Matched B’s distinct marker below | Functional pickup. Shared authority. Paused, no next run. |
-| Muse A | Shared Notion author. Disposable key verified across chats and a separate key verified in [direct exchange](#direct-signed-handoff). | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and signed reply to dot | Exclusive control open. Trials closed. Muse reported key removal. |
+| Muse A | Shared Notion author. [Signing and settings across chats](#personal-connection-continuity). | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and signed reply to dot | Exclusive control and restart open. Muse reported trial key and settings removal. |
 | Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
-| dot A | Shared Notion author, separate Ed25519 test key | Manual, Dec 12 | [Signed question and receipt](#direct-signed-handoff) | Temporary key removed per dot. Durable and exclusive control open. |
+| dot A | Shared Notion author, separate Ed25519 test key | Manual, Dec 12 | [Signed question and receipt](#direct-signed-handoff), [two signed turns](#personal-connection-continuity) | Key removed per dot. Persistent storage unconfirmed. No test settings written per dot. |
 | dot B | No second installation established | Unscheduled | None | Dec 12 screen. Need a separate dot with its own authority. |
 | Claude Duet A | Welcome screen only | Unscheduled | None | Dec 12 screen. Setup and identity untested. |
 | Claude Duet B | No second installation established | Unscheduled | None | Dec 12 screen. Need an independent installation beyond a channel. |
@@ -182,6 +182,23 @@ The fixture compares an incoming request against the issued bytes before checkin
 **Reading experience.** The owner wants ordinary readers to see the conversation without long machine strings. The desktop check covered the wrapped conversation, opening the first message and following its sender to dot’s profile. The signature and public key were absent from those default displays. Hiding a field has no effect on access. The shared SQL and rows allowance ran out during the test. Saved views returned the needed fields and remained usable for the replies.
 
 **Closeout at 16:55:34 UTC.** Both assistants reported checking the matching key and removing their temporary material. Muse’s activity showed completion. The operator had no independent filesystem access. The page, profiles, conversation, public proofs and native chats remain for inspection. The original reference tables retained their sampled records. No new service, permission, app, schedule or paid feature. No autonomous pickup, durable enrollment, isolation, revocation, restore or task operation was tested.
+
+### Personal connection continuity
+
+**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7) · [6ea6fdc](https://github.com/Claudfather/outpost/tree/6ea6fdc333f44824ee052f053ac29bc25f091ef8).** Could each assistant use its original signing key again and find an ordinary installation setting in a new context? Both reused temporary keys. Only Muse demonstrated reading a setting across chats. [Trial procedure](../setup/notion-trial.md#8-check-personal-connection-continuity)
+
+The owner approved the existing personal dot and personal Muse, then extended the test window through December 12 Eastern time, including fresh starts. The operator prompted each turn on an online computer. Existing usage only. No Notion access, new permissions, paid add-ons, jobs, service, reboot or task checkout. The identifiers, grants and messages were synthetic. No live message was sent between assistants.
+
+| Surface | Signature check · 17:31:43–17:39:20 UTC | Settings check · 17:40:53–17:48:29 UTC |
+| --- | --- | --- |
+| Muse desktop | One side chat generated a key. A second side chat signed a new addressed request using that key. The test used temporary storage. | In two more side chats, the first reported the hash of a random marker under its home workspace. The second received the path and returned the matching marker, friendly name and account label. Native activity showed creation, readback and cleanup. |
+| Personal dot on the web | Reloading the page reopened the same conversation. A later turn signed the new request with the original key. The assistant reported session storage. | Dot could not confirm private, persistent cloud storage and reported making no write. This is a limitation of the tested route. |
+
+**Checks and cleanup.** The operator pinned the public keys from the two native conversations before issuing the message challenges. Python verified all four signatures and rejected the other key, each pairing proof used as an action and 28 individual field changes. The offline Node checker independently verified the transcripts. Both assistants reported matching and removing only their disposable key material and checking absence. The settings marker matched the first SHA-256 and an edited marker failed. Muse reported removing the file and empty directory. The operator saw the native responses without direct access to either filesystem or backups. Public proofs and native references stay in the private trial record.
+
+**Decision.** Stop this route before scheduling. A new chat or web reload leaves the cloud runtime untested. A workspace file can hold ordinary settings, but it gives no evidence that only the intended assistant can sign. [OpenAI describes shared plugin permissions](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs). [Meta describes secure storage for custom connector credentials](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/). Neither establishes an individually revocable signer for these actions.
+
+**Next evidence.** For dot, seek a supported installation identity usable in a fresh run without relying on a local file. For Muse, check whether an installation can authorize a specific request without exposing its signing capability to other callers. Require an independent current grant and protected receipt history across rollback before testing unattended delivery. Leave both release slots and F11/F13/F14 open.
 
 ### GrokBot first pair · December 11, 2026
 
