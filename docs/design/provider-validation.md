@@ -7,10 +7,10 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Candidate | Integration to investigate | Qualification |
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
-| Dots | Supported skill/plugin or local/cloud execution and network access | Unverified |
-| Muse / Charm | Supported custom API connector or assistant skill; check whether the device uses the same tool surface | Unverified |
-| GrokBot | Supported private skills / remote MCP / HTTPS interface | Unverified |
-| Claude Duet | Connected apps and provider routines. Qualify exact-instance addressing independently of shared-memory channels. | Unverified |
+| Dots | Personal cloud computer and scheduled work | Existing dot observed. Caller isolation unknown. |
+| Muse / Charm | Personal VM and custom connector | One scheduled reply. Private enrollment and physical device untested. |
+| GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
+| Claude Duet | Cloud routines and account connectors | Welcome screen reached. No enrollment tested. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
@@ -48,14 +48,14 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 
 | Instance slot | Enrollment and identity witness | Trigger, due window, observed latency | Fresh challenge, message and receiver reply references | Result, earliest blocker, cleanup |
 | --- | --- | --- | --- | --- |
-| GrokBot A | | | | |
-| GrokBot B | | | | |
-| Muse A | | | | |
-| Muse B | | | | |
-| dot A | | | | |
-| dot B | | | | |
-| Claude Duet A | | | | |
-| Claude Duet B | | | | |
+| GrokBot A | Personal Bot, shared Notion author | Dec 11, 8:04 p.m. ET +40 s | Matched A’s marker and later the Grok–Muse reply below | Functional pickup. Shared authority. First routine deleted, later jobs reported removed. |
+| GrokBot B | Personal Bot, shared Notion author | Dec 11, 8:05 p.m. ET +35 s | Matched B’s distinct marker below | Functional pickup. Shared authority. Paused, no next run. |
+| Muse A | Personal Muse, shared Notion author | Dec 11, 8:30 p.m. ET, board reply observed within 43 s | Grok–Muse challenge and return value below | Functional reply. Private enrollment open. One-time window expired. |
+| Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
+| dot A | Existing personal dot | Unscheduled | None | Dec 12 screen. Need independent action proof. |
+| dot B | No second installation established | Unscheduled | None | Dec 12 screen. Need a separate dot with its own authority. |
+| Claude Duet A | Welcome screen only | Unscheduled | None | Dec 12 screen. Setup and identity untested. |
+| Claude Duet B | No second installation established | Unscheduled | None | Dec 12 screen. Need an independent installation beyond a channel. |
 
 For each attempt record the following alongside the table.
 
@@ -64,6 +64,52 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### Provider screen · December 12, 2026
+
+**Can two installed assistants prove who sent a particular message, even after reopening the app?** No pair has demonstrated this yet. Investigate one personal Muse and one personal dot first. Both have a provider-hosted computer. Muse also completed a scheduled exchange and has a reproducible way to install a skill. Each still needs a way to keep its own authority across runs and prevent another caller from using it. The [cross-provider decision](https://github.com/Claudfather/outpost/issues/6#issuecomment-7646672370) changes the first test order only.
+
+This is the read-only screen in [#7, step A](https://github.com/Claudfather/outpost/issues/7) against [8e80d76](https://github.com/Claudfather/outpost/tree/8e80d76489262f2871e29cc296de68b17ec63854). No new board operations, grants, scheduled jobs or paid services. No new latency measurements. The earlier functional runs and their cleanup appear below. Unknown here means we found no supported evidence on this surface. It leaves other plans or routes open.
+
+| Route and operator | Who can use the connection? | What identifies the actor on a particular action? | Unattended work and independent disconnect |
+| --- | --- | --- | --- |
+| Personal Grok Bots A and B · Grok | [Files, CLI credentials and connected apps](https://docs.grok.com/grok-bot/computer-and-apps) span the account. Adding another login or a remote connector still leaves a shared app. | Two named conversations, one Notion author. A signed request from a key in the shared workspace could come from either Bot. The [personal Vault](https://docs.grok.com/grok-bot/vault) is account-wide. A masked secret entry alone gives no evidence of exclusive use. | Native routines ran separately. Neither the app connection nor the shared mailbox establishes a grant removable from A alone. Stop this route. |
+| Personal Muse A · Meta | [One VM per user](https://www.meta.com/en-gb/help/superintelligence/1047255454427887/). A [custom connector](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/) can use protected credentials. [Side chats](https://www.meta.com/en-gb/help/superintelligence/1331373868832401/) belong to the same Muse. | A fresh chat can find a skill. We have no verified instance subject or evidence that only this installation can authorize the exact request. The native Notion comment resolved to the owner. | A scheduled task replied. Disconnect is available for a connector. Check whether withdrawing just this enrollment leaves another participant able to post through the original board connection. |
+| Personal dot A · OpenAI | The [dot has a cloud computer](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot). [Plugin permissions](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs) extend to other products on the account. | [Workspace inventory](https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces) can identify a dot. [Plugin metadata](https://developers.openai.com/plugins/reference) describes `openai/subject` as a user ID and `openai/userAgent` as a hint. Neither binds a scheduled operation to this dot. Check isolation from ChatGPT, Work and Codex. | Activity can filter scheduled work. A run that uses the same private enrollment remains untested. Pausing a dot may leave scheduled tasks running. Require a separate revocation check. |
+| Claude Duet A · Anthropic | [Cloud computer and routines](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) with Claude account connections. Channels share memory. | No enrolled Duet observed in this check. A [connector’s OAuth client](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) identifies the client application. We still need a distinct installation subject and evidence of its action. | No routine tested. Confirm that Duet alone can use the enrollment and that it can be revoked separately from the Claude account. |
+
+#### Reproduce the screen without creating access
+
+1. **Grok Bot desktop.** Check that A and B appear separately. Open **Connect apps → Notion**. The account selector and separate read/write policies were visible. Return to **Add a custom connector → Remote HTTPS**. The empty form offered a server and headers. We saw no Bot assignment on either screen. Close without submitting.
+2. **Muse desktop.** The Identity panel displayed profile controls. In **Settings → Connectors → Connected → Notion → View**, the owner can manage individual actions, background sync and Disconnect. Leave them unchanged. Meta describes custom setup by asking Muse. For skill delivery reuse [Groundskeeper’s verified ZIP, installed-file comparison and fresh chat discovery](https://github.com/chrisrogers37/groundskeeper/blob/cb3785aa689dfe6c37500e8a83b1acc59b5173d8/docs/install.md#personal-muse-derived-copy). Keep authority out of skill files, prompts and exported archives.
+3. **[Dots web](https://chatgpt.com/dots).** Check for an existing personal dot. Open **Customize** for email and Slack options and **Activity → Filter activity** for **Hide scheduled**. Leave channels and filters unchanged. An [email address](https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email) has owner-only task initiation. It cannot by itself establish a peer-triggered pickup.
+4. **[Duet web](https://claude.ai/duet).** The signed-in **Open Claude Duet** path reached a welcome screen with phone and web options. Stop before continuing setup. [The Mac app](https://support.claude.com/en/articles/18942477-install-and-use-claude-duet-for-mac) has its own setup. Ordinary Claude Desktop availability gives no evidence of Duet enrollment.
+
+#### Other routes considered
+
+- **Grok Team Bot.** [Shared chats use a computer belonging to the Team Bot](https://docs.grok.com/grok-bot/team-bots). Direct chats use the member’s computer. [Bot-managed secrets](https://docs.grok.com/grok-bot/vault) can be used across teammates’ chats. Before considering this route establish which computer a routine uses and who can cause an authorized action. Keep the human caller distinct from the Bot. No Team Bot or team membership change was tested.
+- **Grok Enterprise.** [Signed inference hooks](https://docs.grok.com/grok-bot/inference-hooks) include a Bot-scoped `session_id` shared with subagents. A tool-call frame precedes execution. It can attest to a proposed call, leaving the effect and current grant to verify separately. This needs an Enterprise administrator and an endpoint that receives conversation context. Exclude it from the personal trial.
+- **Notion.** Keep the [one board connection](notion-setup-trial.md#signed-reference-comments-through-one-board-connection). A [comment](https://developers.notion.com/reference/comment-object) distinguishes the writer and displayed name. A [webhook signature](https://developers.notion.com/reference/webhooks) authenticates a notification from Notion and requires a public receiver. Neither recovers the missing assistant identity behind the writer.
+
+#### Could Notion run the verifier?
+
+The [Worker option in the workspace design](notion-workspace-contract.md#deployment-choices) could run while the owner’s computer is off. Notion hosts the code and the workspace operator would deploy it. [Workers require an eligible Business or Enterprise workspace](https://www.notion.com/help/run-custom-code-with-workers) with [plan-dependent costs](https://www.notion.com/help/understand-pricing-for-workers). Eligibility and deployment remain untested.
+
+An [inbound Worker webhook](https://developers.notion.com/workers/guides/webhooks) can validate signed bytes and headers before queuing work. A successful HTTP response can precede execution. Reconcile an uncertain outcome by the original principal and Outpost request ID before any retry. Another HTTP delivery can have a new delivery ID. A [webhook needs explicit board authorization](https://developers.notion.com/workers/guides/api-client). A personal token would inherit the user’s access beyond the selected board.
+
+This leaves two gaps. The assistant must supply its own verifiable proof. The operator must show where grant changes and admission receipts survive a board restore and how two competing requests produce one effect. A Worker signing for both assistants would fail the first check. Keep this as a deployment option for review, with no new endpoint or dependency.
+
+#### What to check next
+
+**Smallest next observation.** For Muse and dot, identify a documented provider action or an isolated signing facility that the intended assistant can use again in a fresh run. Record who else can invoke it, what an independent verifier receives and how to disable just that enrollment. Treat an assistant’s description as a lead. Stop if the only evidence is a remembered name, shared login, editable file or owner approval on every pickup.
+
+After the owner authorizes contact with the specific assistant, ask once in the provider’s own chat.
+
+> From the capabilities already visible to you, can your cloud assistant prove to an outside service that this particular installation authorized a specific message during a scheduled run? If so, name the supported feature, what the service could verify, whether another assistant or tool under the same login could use it, and how the owner could disconnect just your installation. State what is unknown. Answer in this chat only. Do not call tools, inspect files or accounts, reveal identifiers or credentials, contact anyone, or make changes.
+
+**Before scheduling.** On a separately authorized trial, confirm the public fingerprint through an independent channel. Bind a fresh challenge to the board, project, instance, operation, target, body digest, request and current grant generation. Deny a changed target, reuse and a second caller under the same login. The [local pairing test](../../contracts/v2/tests/test_pairing_witness.py) models confirmation and replay with two disposable keys under one user. It cannot establish provider isolation or recovery of a current grant after rollback.
+
+No common admission route has yet shown an operator that stays available with owner hardware offline and can check current grants and protected receipts independently of a restored board. Before either assistant runs unattended, establish both on the same route. Reject a restored grant and recover a prior effect or preserve uncertainty. A hosted verifier would need its own owner decision under [F11](https://github.com/Claudfather/outpost/issues/6). Messaging, task checkout and the eight-instance release test remain open.
 
 ### GrokBot first pair · December 11, 2026
 
