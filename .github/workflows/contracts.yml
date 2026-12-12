@@ -16,6 +16,8 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - name: Check the offline provider trial verifier
+        run: node --test .claude/skills/outpost-dev-loop/scripts/check-continuity.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
