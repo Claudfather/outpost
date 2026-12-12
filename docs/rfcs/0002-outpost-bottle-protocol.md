@@ -1,4 +1,4 @@
-# RFC 0002: Outpost and Message in a Bottle
+# RFC 0002: Outpost messaging
 
 Status: proposed implementation; direction endorsed.
 
@@ -20,14 +20,14 @@ External assistant (portable skill, CLI, REST or MCP)
 
 A cloud-only assistant may use a separately authenticated mailbox/relay reached over public HTTPS. A trusted host-side client makes outbound connections to that relay. The relay has delivery state only, not operational authority. Direct clients on the tailnet need no relay. Do not assume an agent's provider cloud can route to a private Tailscale address simply because its owner can.
 
-## Bottle concept
+## Addressed messages
 
-A Bottle is a versioned asynchronous request or response envelope carrying a stable request identity, target, content, and correlation. It is not a second work item. Initial candidate envelope (for discussion, not a valid implemented contract):
+A message carries a stable request identity, recipient, content and correlation across asynchronous delivery. The example below shows a proposed envelope. The early portable fixture calls the message identifier `bottle_id`.
 
 ```json
 {
   "version": 1,
-  "bottle_id": "<uuid>",
+  "message_id": "<uuid>",
   "kind": "message",
   "target": {
     "host_uid": "<canonical host uid>",

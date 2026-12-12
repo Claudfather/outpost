@@ -8,7 +8,7 @@ This roadmap is a proposal. No phase grants new authority or permission to chang
 | 1 | Core external actor foundation | Config declaration and identity registration, separate external grants, no fake runtime or required Outpost dependency; tests for compatibility and revocation |
 | 2 | Private message vertical slice | Narrow host admission + Outpost direct adapter over private networking; canonical manager message/receipt and native reply; scoped reads and duplicate/unknown handling |
 | 3 | Portable clients | REST/OpenAPI, MCP and CLI share reviewed operations; one portable skill, conformance fixtures, two independent reference clients |
-| 4 | Durable Bottles | Optional outbox/mailbox, restart-safe receipt inspection, explicit expiry, ack and retry rules; host-offline, crash and revocation qualification |
+| 4 | Durable messages | Optional outbox/mailbox, restart-safe receipt inspection, explicit expiry, ack and retry rules; host-offline, crash and revocation qualification |
 | 5 | Real provider bridges | Independently qualify Dots, Muse, GrokBot or supported alternatives; optional public relay only after threat review and local conformance |
 | 6 | Claudfather views | Core-owned external actor and communication representation, local approval UX, scoped visibility; no parallel operational store |
 | 7 | Extended operations | Objective submission, decisions and event subscriptions only with explicit canonical action contracts and privileges; evaluate multi-host identity mapping separately |

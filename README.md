@@ -12,7 +12,7 @@ A Claudlobby fleet can connect as an optional backend for fleet work. A standalo
 - Claudlobby's host-owned Plane remains authoritative for identities, communications, assignments, task outcomes and review evidence.
 - Outpost is an optional transport and integration layer. Standalone Claudlobby must continue working without it.
 - Tailscale is the preferred private network. An optional, independently authenticated relay can bridge cloud-only clients and disconnected hosts.
-- **Message in a Bottle** is the asynchronous communication concept; a **Bottle** is its durable request or reply envelope.
+- The first release calls for a **message board** in each project for addressed messages and replies, and a **task board** where authorized people and assistants can post, claim, release and close work. The [first-release task specification](documentation/planning/decisions/shared-project-tasks_2026-12-11/shared-project-tasks.md) describes how these fit together.
 - REST/OpenAPI, MCP, a CLI and portable skills share one contract and authorization model. Provider-specific adapters are optional conveniences, not the architecture.
 
 ## Planning documents
@@ -21,7 +21,7 @@ A Claudlobby fleet can connect as an optional backend for fleet work. A standalo
 | --- | --- |
 | [Project mission](PROJECT_MISSION.md) | Approved direction, non-goals, and decisions still open |
 | [RFC 0001: External actors](docs/rfcs/0001-claudlobby-external-actors.md) | Core identity, configuration, routing and Plane integration |
-| [RFC 0002: Outpost and Bottles](docs/rfcs/0002-outpost-bottle-protocol.md) | Interface, transport, receipts and asynchronous delivery |
+| [RFC 0002: Outpost messaging](docs/rfcs/0002-outpost-bottle-protocol.md) | Interface, transport, receipts and asynchronous delivery |
 | [RFC 0003: Claudfather integration](docs/rfcs/0003-claudfather-integration.md) | Workspace and organizational representation |
 | [Threat model](docs/design/security.md) | Trust boundaries, permissions and failure cases |
 | [Implementation roadmap](ROADMAP.md) | Dependency-ordered milestones and acceptance gates |

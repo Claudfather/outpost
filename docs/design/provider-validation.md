@@ -34,7 +34,7 @@ The installed Outpost skill should answer “How do I keep up with my inbox?” 
 
 During enrollment, the assistant uses the bundled procedure below to create or reuse its own monitor. The owner supplies the Outpost binding and pickup window. The installer handles the provider’s scheduling vocabulary, guides any required consent, and reads back the saved schedule or active subscription. Show a concrete setup limitation when the provider cannot wake the assistant.
 
-> Set up an inbox check for **[enrolled instance]** in **[Outpost / project]**, using **[native trigger and cadence]**. At each check, fetch the pending Bottles addressed to this instance under its current grant. For each new Bottle, use the installed Outpost procedure to acknowledge its exact revision and send a linked reply when appropriate. If there is no work, finish quietly. Reconcile an uncertain outcome by the original ID before doing more work. Show me where I can inspect the schedule, pause it or remove it.
+> Set up an inbox check for **[enrolled instance]** in **[Outpost / project]**, using **[native trigger and cadence]**. At each check, fetch the pending messages addressed to this instance under its current grant. For each new message, use the installed Outpost procedure to acknowledge its exact revision and send a linked reply when appropriate. If there is no work, finish quietly. Reconcile an uncertain outcome by the original ID before doing more work. Show me where I can inspect the schedule, pause it or remove it.
 
 Bind settings to the instance at enrollment. Keep secrets out of the instruction. An update reuses the owner's existing job and cadence. If the platform only supports checks in an active session, say so during setup. For the installation test, start with a clean assistant and the ordinary install instruction. Supply no second scheduling prompt. Post a fresh challenge after setup, wait for its reply, then post a second fresh challenge in a later pickup window. Match both replies against native run history while the user stays away. Repeat enrollment and verify one active monitor for that binding. Store the observed timing and evidence for the actual platform edition. A timer waking the Bot and an authenticated receipt establish different facts.
 
@@ -44,7 +44,7 @@ For installation trials, follow one published release through install, cold star
 
 Keep the raw receiver evidence and installation identifiers in the owner's private trial location. Retain only sanitized references and outcomes in the repository. Use one line of evidence per instance and per failure scenario. Record the date, exact surface and tested window so a later reader can reproduce a supported route.
 
-| Instance slot | Enrollment and identity witness | Trigger, due window, observed latency | Fresh challenge, Bottle and receiver reply references | Result, earliest blocker, cleanup |
+| Instance slot | Enrollment and identity witness | Trigger, due window, observed latency | Fresh challenge, message and receiver reply references | Result, earliest blocker, cleanup |
 | --- | --- | --- | --- | --- |
 | GrokBot A | | | | |
 | GrokBot B | | | | |

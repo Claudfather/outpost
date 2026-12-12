@@ -12,7 +12,8 @@ Claudlobby is a supported design target for owners who also have a fleet. The st
 | --- | --- |
 | License | MIT for original Outpost code. Preserve notices for any third-party material. |
 | Product and repository | Outpost, intended for `Claudfather/Outpost` |
-| Messaging metaphor | Message in a Bottle; the portable unit is a Bottle |
+| Messaging | People and assistants exchange addressed messages on a project message board. Each instance can check its inbox. |
+| Tasks | Ship a shared project task board and its operating guide in the first standalone release. People and assistants can post, claim, release and close work. The owner enables automatic claiming separately for each assistant instance and project. |
 | Default networking | Private Tailscale connectivity |
 | Cloud connectivity | Optional authenticated relay, not unrestricted host access |
 | External identities | Configurable first-class actors, separately authorized |
@@ -45,7 +46,7 @@ Installing Outpost should leave the assistant with a durable package it can disc
 
 During installation, the assistant sets up its own recurring inbox check using a trigger its runtime supports. The owner chooses the pickup window and grants access once. The assistant shows how to inspect or pause the monitor and reports whether it can receive messages while idle.
 
-The installed package must carry enough guidance for a fresh assistant to understand what an Outpost is, find its own workspace and address, receive and reply to Bottles, and recover when a delivery or update is uncertain. The [distribution phase](https://github.com/Claudfather/outpost/issues/4) owns the per-surface installation, update and cold-start acceptance tests.
+The installed package must carry enough guidance for a fresh assistant to understand what an Outpost is, find its own workspace and address, receive and reply to messages, claim and close authorized tasks, and recover when a delivery or update is uncertain. The [distribution phase](https://github.com/Claudfather/outpost/issues/4) owns the per-surface installation, update and cold-start acceptance tests.
 
 ## Non-goals
 
@@ -61,7 +62,7 @@ For the optional fleet integration, an approved external actor sends a scoped re
 
 - Exact actor declaration grammar, lifecycle and stable identity reconciliation, including any cross-host mapping.
 - Host-owned external action admission and how it reuses existing command owners.
-- Minimal Bottle wire schema, transport receipt vocabulary, request expiry and retry contracts.
+- Minimal message wire schema, transport receipt vocabulary, request expiry and retry contracts.
 - Private service layout and networking; whether a local process uses Tailscale Serve, tsnet or a different supported carrier.
 - Authentication mechanism, scope grammar and secure secret storage per deployment mode.
 - Durable mailbox and result retention, encryption and privacy constraints; public relay optional and deferred.

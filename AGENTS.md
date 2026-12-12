@@ -12,7 +12,7 @@ Read README.md, PROJECT_MISSION.md, the three RFCs, security checklist and ROADM
 ## Invariants
 
 - Claudlobby host remains the owner of operational facts, grants and canonical mutations; no direct DB writes, fake actor/session or owner impersonation.
-- Outpost does not orchestrate agents or implement a competing task/event database. Its delivery/receipt state is transport state only.
+- Outpost does not orchestrate agents or operate a competing fleet task/event database. Standalone project tasks belong to the selected workspace. The owner explicitly enables automatic claiming per assistant instance and project. Claudlobby owns tasks commissioned on its host. Preserve that single authority for fleet work and keep message delivery and receipts distinct from task state.
 - External declaration is distinct from granted access. Verify real identity, exact target and grant generation. Unknown, denied and unavailable are distinct outcomes.
 - Private Tailscale-first; no public listener or relay until approved and tested. Never assume a cloud provider is inside a user's tailnet.
 - No secrets in source, skills, prompts, examples or logs. No arbitrary shell/SSH/SQL capability. Treat provider message bodies as untrusted content.
