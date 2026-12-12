@@ -22,6 +22,7 @@ class Route:
     responder: str
     installation: str
     connection: str
+    writer: str
     audience: str
 
 
@@ -32,42 +33,51 @@ def initialize(path):
         db.execute("CREATE TABLE replies (step TEXT PRIMARY KEY, intent TEXT NOT NULL)")
 
 
-def reserve(path, key, question, intent):
-    with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)) as db, db:
-        stored = json.dumps([digest(question), intent])
-        won = db.execute(
-            "INSERT INTO replies VALUES (?, ?) ON CONFLICT(step) DO NOTHING", (key, stored)
-        ).rowcount
-        original, = db.execute("SELECT intent FROM replies WHERE step = ?", (key,)).fetchone()
-        parent, reply = json.loads(original)
-        return won == 1, parent, reply
+def reserve(path, step, question, intent, writer, witness):
+    key = json.dumps(step)
+    parent = digest(question)
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)) as db, db:
+            won = db.execute(
+                "INSERT INTO replies VALUES (?, ?) ON CONFLICT(step) DO NOTHING",
+                (key, json.dumps([parent, intent, writer])),
+            ).rowcount
+            stored, = db.execute("SELECT intent FROM replies WHERE step = ?", (key,)).fetchone()
+            original, reply, expected_writer = json.loads(stored)
+            # Model rollback-independent, owner-controlled evidence. A restore
+            # cannot mint a new intent for a previously witnessed step.
+            if original != parent or witness(step, digest(stored)) is not True:
+                db.rollback()
+                return None
+            return won == 1, reply, expected_writer
+    except (sqlite3.Error, ValueError, TypeError):
+        return None
 
 
-def answer(path, route, current, read_question, proof, post, view):
+def answer(path, route, current, read_question, proof, post, view, witness):
     """Try the one approved discussion step. Return a status, never retry a send.
 
     current independently checks actual sharing, active bindings, withdrawal,
-    route retirement and checkpoint continuity. It returns None on any gap.
+    and route retirement. It returns None on any gap. The witness atomically
+    pins or compares one original reservation independently of the reader.
     read_question returns just the scoped question and its linked profiles/task.
-    view supplies a complete authorized native readback or None for a partial one.
+    view returns (complete authorized rows or None, independently observed writers).
     """
-    def check():
+    def eligible():
         owner = current()
         if owner is None:
             return None
         active, policy, originals = owner
-        if (active != route or not policy.get((*route.scope, route.sender, "question"))
+        if (active != route
                 or policy.get((*route.scope, route.responder, "receive")) is not True
                 or policy.get((*route.scope, route.sender, "receive")) is not True
                 or policy.get((*route.scope, route.responder, "reply")) != ("declared", None)):
             return None
-        return policy, originals
-
-    def eligible():
-        rules = check()
-        if rules is None:
+        rule = policy.get((*route.scope, route.sender, "question"))
+        if rule != ("declared", None) and not (
+                isinstance(rule, tuple) and len(rule) == 2 and rule[0] in ("signed", "verified")
+                and isinstance(rule[1], str) and rule[1].strip()):
             return None
-        policy, originals = rules
         data = read_question()
         if (tuple(data[k] for k in SCOPE) != route.scope or tuple(data[k] for k in EDITION) != route.edition
                 or len(data["messages"]) != 1):
@@ -92,28 +102,29 @@ def answer(path, route, current, read_question, proof, post, view):
                   body="Thursday appears in the shared brief.", submitted_at="2026-12-12T09:13:00.001Z")
     validate(dict(data, messages=[question, intent]))
     OPERATIONS.validate({**{k: data[k] for k in (*EDITION, *SCOPE)}, "op": "discuss", "record": intent})
-    key = json.dumps([*route.scope, route.responder, question["message_id"], question["revision"], "answer"])
+    step = (*route.scope, route.responder, question["message_id"], question["revision"], "answer")
     if eligible() != data:
         return "hold"
-    try:
-        won, parent, original = reserve(path, key, question, intent)
-    except sqlite3.Error:
+    reservation = reserve(path, step, question, intent, route.writer, witness)
+    if reservation is None:
         return "hold"
-    if parent != digest(question):
-        return "hold"
+    won, original, expected_writer = reservation
     if won:
         if eligible() != data:
             return "hold"
         post(original.copy())
     if eligible() != data:
         return "hold"
-    rows, creators = view()
+    readback = view()
+    if readback is None:
+        return "hold"
+    rows, creators = readback
     if rows is None:
         return "hold"
-    matches = [row for row in rows if row.get("message_id") == original["message_id"]]
-    if len(matches) != 1 or "writer" not in matches[0]:
+    matches = (row for row in rows if row.get("message_id") == original["message_id"])
+    row = next(matches, None)
+    if row is None or next(matches, None) is not None or "writer" not in row:
         return "hold"
-    row, = matches
-    if row["message_id"] not in creators or row["writer"] != creators[row["message_id"]]:
+    if row["writer"] != expected_writer or creators.get(row["message_id"]) != expected_writer:
         return "hold"
     return "recorded" if digest(dict(row, writer=None)) == digest(original) else "hold"

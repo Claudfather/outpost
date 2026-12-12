@@ -1,7 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
-from threading import Barrier
 from copy import deepcopy
+from dataclasses import replace
+from itertools import chain, islice
+from threading import Barrier
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -53,7 +54,7 @@ class Personal(unittest.TestCase):
         for m in (self.question, dict(self.history, writer=None)):
             with self.assertRaises(ValidationError):
                 OPERATIONS.validate(dict(scope, op="discuss", record=m))
-        for field in ("contract_major", "contract_minor", "projection_revision"):
+        for field in EDITION:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate(dict(self.doc, **{field: 4}))
 
@@ -211,7 +212,7 @@ class Discussion(unittest.TestCase):
         self.scope = self.project["outpost_id"], self.project["project_id"]
         sender, recipient = q["sender_id"], q["recipient_id"]
         edition = tuple(self.project[k] for k in EDITION)
-        self.route = Route(self.scope, edition, sender, recipient, "install-a", "first", "team")
+        self.route = Route(self.scope, edition, sender, recipient, "install-a", "first", "writer-a", "team")
         self.active = self.route
         self.policy = {
             (*self.scope, sender, "question"): ("declared", None),
@@ -222,6 +223,7 @@ class Discussion(unittest.TestCase):
         self.pins, self.creators, self.log, self.rows = {}, {}, [], []
         self.pin(q)
         self.complete = True
+        self.witnessed = {}
         self.proof = lambda *_: False
 
     def pin(self, message):
@@ -237,16 +239,20 @@ class Discussion(unittest.TestCase):
     def post(self, intent):
         # No acknowledgement. Confirmation always comes from separate readback.
         self.log.append("discuss")
-        writer = self.active.connection
+        writer = self.active.writer
         self.rows.append(dict(intent, writer=writer))
         self.creators[intent["message_id"]] = writer
 
     def view(self):
         return (self.rows if self.complete else None), self.creators
 
+    def witness(self, step, reservation):
+        # Stand-in for independent evidence, outside the rollback domain.
+        return self.witnessed.setdefault(step, reservation) == reservation
+
     def attempt(self, **changes):
         args = dict(path=self.path, route=self.route, current=self.owner, read_question=self.read,
-                    proof=self.proof, post=self.post, view=self.view)
+                    proof=self.proof, post=self.post, view=self.view, witness=self.witness)
         return answer(**(args | changes))
 
     def test_overlapping_startup_manual_and_notifications_share_one_answer(self):
@@ -272,7 +278,7 @@ class Discussion(unittest.TestCase):
         self.assertEqual(self.attempt(), "hold")
         self.active = None  # Old trigger retirement unconfirmed.
         self.assertEqual(self.attempt(), "hold")
-        self.active = replace(self.route, connection="replacement")
+        self.active = replace(self.route, connection="replacement", writer="writer-b")
         self.assertEqual(self.attempt(), "hold")
         self.route = self.active
         self.assertEqual(self.attempt(), "hold")
@@ -282,8 +288,20 @@ class Discussion(unittest.TestCase):
         self.question.update(message_id=uid(400), thread_id=uid(400))
         self.pin(self.question)
         self.assertEqual(self.attempt(), "recorded")
-        self.assertEqual([row["writer"] for row in self.rows], ["first", "replacement"])
+        self.assertEqual([row["writer"] for row in self.rows], ["writer-a", "writer-b"])
         self.assertEqual([row["parent_id"] for row in self.rows], [uid(310), uid(400)])
+
+    def test_restored_database_cannot_repeat_an_old_step(self):
+        before = self.path.read_bytes()
+        self.assertEqual(self.attempt(view=lambda: None), "hold")
+        row, = self.rows
+        other = dict(row, writer="unexpected")
+        self.assertEqual(self.attempt(view=lambda: ([other], {row["message_id"]: "unexpected"})), "hold")
+        self.assertEqual(self.attempt(), "recorded")
+        self.path.write_bytes(before)
+        self.assertEqual(self.attempt(), "hold")
+        self.assertEqual(self.attempt(witness=lambda *_: None), "hold")
+        self.assertEqual(len(self.rows), 1)
 
     def test_incomplete_saved_view_conflicts_and_lost_checkpoint(self):
         self.complete = False
@@ -302,7 +320,7 @@ class Discussion(unittest.TestCase):
         self.assertEqual(len(self.rows), 1)
 
     def test_withdrawal_new_audience_and_stale_checks(self):
-        for field in ("sender", "responder", "installation", "connection", "audience", "scope", "edition"):
+        for field in ("sender", "responder", "installation", "connection", "writer", "audience", "scope", "edition"):
             with self.subTest(field=field):
                 self.active = replace(self.route, **{field: None})
                 self.assertEqual(self.attempt(), "hold")
@@ -311,6 +329,9 @@ class Discussion(unittest.TestCase):
         for key in tuple(self.policy):
             self.assertEqual(self.attempt(current=lambda: (self.route, self.policy | {key: None}, self.pins)),
                              "hold")
+        for invalid in ("denied", True, ("signed", None), ("signed", True), ("bogus", "key")):
+            rules = self.policy | {(*self.scope, self.route.sender, "question"): invalid}
+            self.assertEqual(self.attempt(current=lambda: (self.route, rules, self.pins)), "hold")
         self.assertEqual(self.log, [])
         for n in (1, 2):
             decisions = iter([self.owner()] * n + [None])
@@ -347,27 +368,44 @@ class Discussion(unittest.TestCase):
         self.project["participants"].append(dict(self.project["participants"][0], instance_id=sibling))
         self.policy[*self.scope, sibling, "question"] = ("declared", None)
         self.policy[*self.scope, sibling, "receive"] = True
-        pages = [[self.question, dict(self.question, message_id=uid(401), thread_id=uid(401))],
-                 [dict(self.question, message_id=uid(402), thread_id=uid(402))]]
+        def root(n):
+            return dict(self.question, message_id=uid(n), thread_id=uid(n))
+
+        pages = [[self.question, root(401), root(402)], [root(404)]]
         late = dict(self.question, sender_id=sibling, message_id=uid(403), thread_id=uid(403))
         for q in [*pages[0], *pages[1], late]:
             self.pin(q)
 
-        def scan(budget):
-            for page in pages:
-                for question in page:
-                    if budget == 0:
-                        return "incomplete"
-                    budget -= 1
-                    self.active = replace(self.route, sender=question["sender_id"])
-                    self.project["messages"] = [question]
-                    if self.attempt(route=self.active) != "recorded":
-                        return "incomplete"
-            return "complete"
+        # Save a position between runs. Require a second traversal with no gaps
+        # or new IDs before declaring coverage. New arrivals invalidate a pass.
+        cursor = 0
+        seen = set()
+        changed = False
 
-        self.assertEqual(scan(1), "incomplete")
+        def scan():
+            nonlocal cursor, changed
+            for question in islice(chain.from_iterable(pages), cursor, cursor + 2):
+                self.active = replace(self.route, sender=question["sender_id"])
+                self.project["messages"] = [question]
+                if self.attempt(route=self.active) != "recorded":
+                    return "incomplete"
+                key = message_key(self.project, question)
+                changed |= key not in seen
+                seen.add(key)
+                cursor += 1
+                if cursor == sum(map(len, pages)):
+                    cursor = 0
+                    if not changed:
+                        return "complete"
+                    changed = False
+            return "incomplete"
+
+        self.assertEqual(scan(), "incomplete")
         pages[0].insert(0, late)
-        self.assertEqual(scan(3), "incomplete")
-        self.assertEqual(scan(4), "complete")
+        self.assertEqual([scan(), scan()], ["incomplete"] * 2)
+        self.assertEqual(len(self.rows), 4)
+        self.assertEqual([scan() for _ in range(3)], ["incomplete"] * 3)
+        self.assertEqual(len(self.rows), 5)
+        self.assertEqual([scan() for _ in range(3)], ["incomplete", "incomplete", "complete"])
         self.assertCountEqual([(row["recipient_id"], row["parent_id"]) for row in self.rows],
                               [(q["sender_id"], q["message_id"]) for page in pages for q in page])
