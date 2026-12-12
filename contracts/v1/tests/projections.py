@@ -18,6 +18,8 @@ def load(name):
 
 
 BINDINGS = load("notion-binding.fixture.json")
+RECORD_SCHEMA = load("records.schema.json")
+RECORD_VALIDATOR = Draft202012Validator(RECORD_SCHEMA, format_checker=FormatChecker())
 KEYS = {
     "outposts": "outpost_id", "participants": "instance_id", "projects": "project_id",
     "bottles": "bottle_id", "observations": "observation_id",
@@ -33,8 +35,7 @@ def digest(body):
 
 
 def validate(records):
-    schema = load("records.schema.json")
-    Draft202012Validator(schema, format_checker=FormatChecker()).validate(records)
+    RECORD_VALIDATOR.validate(records)
     outposts = {row["outpost_id"] for row in records["outposts"]}
     actors = {(r["outpost_id"], r["instance_id"]) for r in records["participants"]}
     projects = {(r["outpost_id"], r["project_id"]) for r in records["projects"]}
@@ -168,14 +169,14 @@ class SqlFixture:
 
     def insert(self, table, row):
         # Columns and relation names come exclusively from the checked-in mapping.
-        cols = list(BINDINGS[table]["properties"])
+        cols = RECORD_SCHEMA["$defs"][table]["required"]
         marks = ", ".join("?" for _ in cols)
         self.execute(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({marks})", [row[k] for k in cols])
 
     def dump(self):
         result = {}
-        for table, binding in BINDINGS.items():
-            cols = list(binding["properties"])
+        for table in KEYS:
+            cols = RECORD_SCHEMA["$defs"][table]["required"]
             query = f"SELECT {', '.join(cols)} FROM {table} ORDER BY outpost_id, {KEYS[table]}"
             result[table] = [dict(zip(cols, row)) for row in self.execute(query)]
         return result

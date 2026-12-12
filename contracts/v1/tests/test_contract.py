@@ -58,12 +58,38 @@ def migration(db):
         raise
 
 
+def check_recovery(case, records):
+    by_key = {(r["outpost_id"], r["sender_id"], r["request_id"]): r for r in records["bottles"]}
+
+    def inspect(proposed):
+        known = by_key.get((proposed["outpost_id"], proposed["sender_id"], proposed["request_id"]))
+        if known is None:
+            return "unavailable"
+        return "recorded" if known == proposed else "conflict"
+
+    case.assertEqual(inspect(dict(ROOT_BOTTLE)), "recorded")
+    case.assertEqual(inspect(dict(ROOT_BOTTLE, recipient_id=C)), "conflict")
+    case.assertEqual(inspect(dict(ROOT_BOTTLE, sender_id=C)), "unavailable")
+
+
+def report_roundtrip(case, name, records):
+    case.assertEqual(records, DATA)
+    check_recovery(case, records)
+    serialized = json.dumps(records, sort_keys=True, separators=(",", ":"))
+    print(f"{name}: {sum(map(len, records.values()))} normalized records sha256={digest(serialized)}")
+
+
 class LogicalContract(unittest.TestCase):
     def test_schemas_and_operation_examples(self):
         validate(DATA)
         schema = load("operations.schema.json")
         Draft202012Validator.check_schema(load("records.schema.json"))
         Draft202012Validator.check_schema(schema)
+        definitions = load("records.schema.json")["$defs"]
+        for key, spec in schema["$defs"].items():
+            self.assertEqual(spec, definitions[key])
+        observe = next(op for op in schema["oneOf"] if op["properties"]["op"]["const"] == "observe")
+        self.assertEqual(observe["properties"]["kind"], definitions["kind"])
         validator = Draft202012Validator(schema)
         common = dict(outpost_id=SCOPE.outpost, project_id=SCOPE.project, instance_id=A, generation=1)
         examples = [
@@ -92,9 +118,7 @@ class LogicalContract(unittest.TestCase):
         p = next(p for p in pages if "Renamed submitted_at" in p["properties"])
         p["properties"]["Renamed submitted_at"]["date"]["start"] = "2026-01-02T07:30:00.000-05:00"
         decoded = notion_import(pages)
-        self.assertEqual(decoded, DATA)
-        canonical = json.dumps(decoded, sort_keys=True, separators=(",", ":"))
-        print(f"Notion-shaped fixture: {sum(map(len, decoded.values()))} normalized records sha256={digest(canonical)}")
+        report_roundtrip(self, "Notion-shaped fixture", decoded)
         shuffled = notion_import(list(reversed(pages)))
         self.assertEqual(shuffled["bottles"], list(reversed(DATA["bottles"])))
         p["properties"]["Renamed body"]["type"] = "relation"
@@ -118,15 +142,6 @@ class LogicalContract(unittest.TestCase):
             notion_export(dict(DATA, observations=[wrong]))
 
     def test_scoped_replay(self):
-        def compare(known, proposed):
-            key = ("outpost_id", "sender_id", "request_id")
-            if any(known[k] != proposed[k] for k in key):
-                return "distinct"
-            return "recorded" if known == proposed else "conflict"
-
-        self.assertEqual(compare(ROOT_BOTTLE, dict(ROOT_BOTTLE)), "recorded")
-        self.assertEqual(compare(ROOT_BOTTLE, dict(ROOT_BOTTLE, recipient_id=C)), "conflict")
-        self.assertEqual(compare(ROOT_BOTTLE, dict(ROOT_BOTTLE, sender_id=C)), "distinct")
         with self.assertRaisesRegex(ValueError, "request conflict"):
             notion_export(dict(DATA, bottles=[ROOT_BOTTLE, dict(root_message(44), request_id=ROOT_BOTTLE["request_id"])]))
 
@@ -192,10 +207,8 @@ class RelationalContract:
 
     def test_roundtrip(self):
         result = self.db.dump()
-        self.assertEqual(result, DATA)
         validate(result)
-        canonical = json.dumps(result, sort_keys=True, separators=(",", ":"))
-        print(f"{type(self).__name__}: {sum(map(len, result.values()))} normalized records sha256={digest(canonical)}")
+        report_roundtrip(self, type(self).__name__, result)
 
     def test_reference_constraints(self):
         self.db.execute("DELETE FROM bottles WHERE bottle_id=?", (REPLY["bottle_id"],))
