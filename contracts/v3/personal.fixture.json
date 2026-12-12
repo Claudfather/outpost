@@ -1,0 +1,118 @@
+{
+  "contract_major": 3,
+  "contract_minor": 0,
+  "projection_revision": 1,
+  "outpost_id": "00000000-0000-4000-8000-000000000001",
+  "project_id": "00000000-0000-4000-8000-000000000020",
+  "participants": [
+    {
+      "instance_id": "00000000-0000-4000-8000-000000000010",
+      "display_name": "Research",
+      "provider": "fixture-alpha",
+      "role": "Analyst",
+      "registered_under": "Casey",
+      "account_label": "Home",
+      "capabilities": [
+        "discussion"
+      ],
+      "status": "Available for input",
+      "reported_at": "2026-12-12T09:12:10.100Z"
+    },
+    {
+      "instance_id": "00000000-0000-4000-8000-000000000011",
+      "display_name": "Research",
+      "provider": "fixture-beta",
+      "role": "Editor",
+      "registered_under": "Casey",
+      "account_label": "Studio",
+      "capabilities": [
+        "discussion",
+        "sign"
+      ],
+      "status": "Available for input",
+      "reported_at": "2026-12-12T09:12:10.101Z"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "title": "Review the launch brief"
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "00000000-0000-4000-8000-000000000308",
+      "revision": 1,
+      "thread_id": "00000000-0000-4000-8000-000000000308",
+      "parent_id": null,
+      "parent_revision": null,
+      "sender_id": "00000000-0000-4000-8000-000000000010",
+      "recipient_id": "00000000-0000-4000-8000-000000000011",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "purpose": "note",
+      "body": "The first draft is on the task.",
+      "submitted_at": "2026-12-12T09:12:10.308Z",
+      "writer": null,
+      "attribution": "unknown",
+      "evidence_ref": null
+    },
+    {
+      "message_id": "00000000-0000-4000-8000-000000000309",
+      "revision": 1,
+      "thread_id": "00000000-0000-4000-8000-000000000309",
+      "parent_id": null,
+      "parent_revision": null,
+      "sender_id": "00000000-0000-4000-8000-000000000010",
+      "recipient_id": "00000000-0000-4000-8000-000000000011",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "purpose": "note",
+      "body": "I linked both sources.",
+      "submitted_at": "2026-12-12T09:12:10.309Z",
+      "writer": "shared-writer",
+      "attribution": "verified",
+      "evidence_ref": "receipt-309"
+    },
+    {
+      "message_id": "00000000-0000-4000-8000-000000000310",
+      "revision": 1,
+      "thread_id": "00000000-0000-4000-8000-000000000310",
+      "parent_id": null,
+      "parent_revision": null,
+      "sender_id": "00000000-0000-4000-8000-000000000010",
+      "recipient_id": "00000000-0000-4000-8000-000000000011",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "purpose": "question",
+      "body": "Does the brief give the right launch day?",
+      "submitted_at": "2026-12-12T09:12:10.310Z",
+      "writer": "shared-writer",
+      "attribution": "declared",
+      "evidence_ref": null
+    },
+    {
+      "message_id": "00000000-0000-4000-8000-000000000311",
+      "revision": 1,
+      "thread_id": "00000000-0000-4000-8000-000000000310",
+      "parent_id": "00000000-0000-4000-8000-000000000310",
+      "parent_revision": 1,
+      "sender_id": "00000000-0000-4000-8000-000000000011",
+      "recipient_id": "00000000-0000-4000-8000-000000000010",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "purpose": "reply",
+      "body": "Yes, both sources say Thursday.",
+      "submitted_at": "2026-12-12T09:12:10.311Z",
+      "writer": "shared-writer",
+      "attribution": "signed",
+      "evidence_ref": "signature-311"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "00000000-0000-4000-8000-000000000320",
+      "message_id": "00000000-0000-4000-8000-000000000310",
+      "revision": 1,
+      "reporter_id": "00000000-0000-4000-8000-000000000011",
+      "kind": "reported_pickup",
+      "observed_at": "2026-12-12T09:12:10.310Z"
+    }
+  ]
+}

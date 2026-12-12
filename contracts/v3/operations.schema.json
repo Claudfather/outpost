@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal discussion intents only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_major",
+    "contract_minor",
+    "projection_revision",
+    "outpost_id",
+    "project_id",
+    "op",
+    "record"
+  ],
+  "properties": {
+    "contract_major": { "const": 3 },
+    "contract_minor": { "const": 0 },
+    "projection_revision": { "const": 1 },
+    "outpost_id": { "$ref": "records.schema.json#/$defs/uuid" },
+    "project_id": { "$ref": "records.schema.json#/$defs/uuid" },
+    "op": {
+      "enum": [
+        "discuss",
+        "report_pickup"
+      ]
+    },
+    "record": {}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "op": {
+          "const": "discuss"
+        },
+        "record": { "$ref": "records.schema.json#/$defs/message" }
+      }
+    },
+    {
+      "properties": {
+        "op": {
+          "const": "report_pickup"
+        },
+        "record": { "$ref": "records.schema.json#/$defs/observation" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "contract_major": 3,
+  "contract_minor": 0,
+  "projection_revision": 1,
+  "root": "00000000-0000-4000-8000-000000000800",
+  "project_page_id": "00000000-0000-4000-8000-000000000801",
+  "tables": {
+    "participants": {
+      "database_id": "00000000-0000-4000-8000-000000000810",
+      "data_source_id": "00000000-0000-4000-8000-000000000811",
+      "properties": {
+        "display_name": {"id": "title", "type": "title", "label": "Name"},
+        "instance_id": {"id": "p01", "type": "rich_text"},
+        "provider": {"id": "p02", "type": "rich_text"},
+        "role": {"id": "p03", "type": "rich_text"},
+        "registered_under": {"id": "p04", "type": "rich_text"},
+        "account_label": {"id": "p05", "type": "rich_text"},
+        "capabilities": {"id": "p06", "type": "rich_text"},
+        "status": {"id": "p07", "type": "rich_text"},
+        "reported_at": {"id": "p08", "type": "date"},
+        "reported_at_exact": {"id": "p09", "type": "rich_text"}
+      }
+    },
+    "tasks": {
+      "database_id": "00000000-0000-4000-8000-000000000820",
+      "data_source_id": "00000000-0000-4000-8000-000000000821",
+      "properties": {
+        "title": {"id": "title", "type": "title", "label": "Task"},
+        "task_id": {"id": "p01", "type": "rich_text"}
+      }
+    },
+    "messages": {
+      "database_id": "00000000-0000-4000-8000-000000000830",
+      "data_source_id": "00000000-0000-4000-8000-000000000831",
+      "view": ["p01", "p02", "title", "p03"],
+      "properties": {
+        "From": {"id": "p01", "type": "relation", "relation": {"data_source_id": "00000000-0000-4000-8000-000000000811"}},
+        "To": {"id": "p02", "type": "relation", "relation": {"data_source_id": "00000000-0000-4000-8000-000000000811"}},
+        "body": {"id": "title", "type": "title", "label": "Message"},
+        "submitted_at": {"id": "p03", "type": "date", "label": "Time"},
+        "submitted_at_exact": {"id": "p04", "type": "rich_text"},
+        "message_id": {"id": "p05", "type": "rich_text"},
+        "revision": {"id": "p06", "type": "number"},
+        "thread_id": {"id": "p07", "type": "rich_text"},
+        "parent_id": {"id": "p08", "type": "rich_text"},
+        "parent_revision": {"id": "p09", "type": "number"},
+        "sender_id": {"id": "p10", "type": "rich_text"},
+        "recipient_id": {"id": "p11", "type": "rich_text"},
+        "task_id": {"id": "p12", "type": "rich_text"},
+        "purpose": {"id": "p13", "type": "rich_text"},
+        "writer": {"id": "p14", "type": "rich_text"},
+        "attribution": {"id": "p15", "type": "rich_text"},
+        "evidence_ref": {"id": "p16", "type": "rich_text"},
+        "Task": {"id": "p17", "type": "relation", "relation": {"data_source_id": "00000000-0000-4000-8000-000000000821"}},
+        "Reply to": {"id": "p18", "type": "relation", "relation": {"data_source_id": "00000000-0000-4000-8000-000000000831"}}
+      }
+    },
+    "observations": {
+      "database_id": "00000000-0000-4000-8000-000000000840",
+      "data_source_id": "00000000-0000-4000-8000-000000000841",
+      "properties": {
+        "kind": {"id": "title", "type": "title", "label": "Observation"},
+        "observation_id": {"id": "p01", "type": "rich_text"},
+        "message_id": {"id": "p02", "type": "rich_text"},
+        "revision": {"id": "p03", "type": "number"},
+        "reporter_id": {"id": "p04", "type": "rich_text"},
+        "observed_at": {"id": "p05", "type": "date"},
+        "observed_at_exact": {"id": "p06", "type": "rich_text"},
+        "Reporter": {"id": "p07", "type": "relation", "relation": {"data_source_id": "00000000-0000-4000-8000-000000000811"}},
+        "Message": {"id": "p08", "type": "relation", "relation": {"data_source_id": "00000000-0000-4000-8000-000000000831"}}
+      }
+    }
+  }
+}

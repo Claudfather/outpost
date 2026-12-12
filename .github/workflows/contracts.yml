@@ -23,5 +23,6 @@ jobs:
       - run: |
           python -B -m unittest discover -s contracts/v1/tests -v
           python -B -m unittest discover -s contracts/v2/tests -v
+          python -B -m unittest discover -s contracts/v3/tests -v
         env:
           OUTPOST_TEST_POSTGRES: postgresql://postgres:disposable-test-only@localhost:${{ job.services.postgres.ports['5432'] }}/postgres

@@ -1,0 +1,142 @@
+from copy import deepcopy
+import json
+import unittest
+from uuid import uuid4
+
+from personal import load, normalized
+from workspace_setup_probe import encode, restore
+
+
+class PersonalProbe(unittest.TestCase):
+    def setUp(self):
+        self.data = load("personal.fixture.json")
+        self.saved, self.observed = encode(self.data)
+
+    def rejected(self, obj, key, *values):
+        original = obj[key]
+        try:
+            for value in values:
+                obj[key] = value
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    restore(self.saved, self.observed)
+        finally:
+            obj[key] = original
+
+    def pages(self, table):
+        return [p for p in self.observed["pages"] if self.saved["pages"][p["id"]]["table"] == table]
+
+    def test_readable_layout_keeps_separate_logical_ids_and_no_login_details(self):
+        people = self.pages("participants")
+        self.assertNotEqual(people[0]["id"], people[1]["id"])
+        for page, record in zip(people, self.data["participants"], strict=True):
+            props = page["properties"]
+            self.assertEqual(props["Name"]["title"][0]["text"]["content"], "Research")
+            self.assertEqual(props["instance_id"]["rich_text"][0]["text"]["content"], record["instance_id"])
+        source = self.observed["tables"]["messages"]
+        names = {s["id"]: name for name, s in source["properties"].items()}
+        self.assertEqual([names[i] for i in source["view"]], ["From", "To", "Message", "Time"])
+        for page, row in zip(self.pages("messages"), self.data["messages"], strict=True):
+            props = page["properties"]
+            self.assertEqual(props["Message"]["title"][0]["text"]["content"], row["body"])
+            self.assertEqual(props["message_id"]["rich_text"][0]["text"]["content"], row["message_id"])
+            self.assertEqual(props["revision"]["number"], row["revision"])
+        self.assertNotRegex(json.dumps(self.observed).lower(), "@|email|password|credential|token|private.key")
+        self.data["participants"][0]["account_label"] = "owner@example.invalid"
+        with self.assertRaises(ValueError):
+            encode(self.data)
+
+    def test_renames_reordering_and_restart_preserve_identity(self):
+        self.observed["pages"].reverse()
+        for obj in [self.observed["tables"]["participants"], *self.pages("participants")]:
+            props = obj["properties"]
+            props["Alias"] = props.pop("Name")
+        label = self.pages("participants")[0]["properties"]["Alias"]["title"][0]["text"]
+        label["content"] = self.data["participants"][1]["display_name"] = "New label"
+        before = deepcopy((self.saved, self.observed))
+        self.assertEqual(restore(self.saved, self.observed), normalized(self.data))
+        self.assertEqual((self.saved, self.observed), before)
+        self.assertEqual(restore(*json.loads(json.dumps(before))), normalized(self.data))
+
+    def test_wrong_workspace_unsupported_edition_and_interrupted_setup(self):
+        for field in ("root", "project_page_id", "project_id", "outpost_id"):
+            self.rejected(self.observed, field, str(uuid4()))
+        for field in ("contract_major", "contract_minor", "projection_revision"):
+            self.rejected(self.saved, field, 99)
+            self.rejected(self.observed, field, 99, False, True)
+        self.rejected(self.observed, "has_more", True)
+        pages = self.observed["pages"]
+        self.rejected(self.observed, "pages", pages[:-1], pages + pages[:1], pages[:-1] + pages[:1])
+        self.rejected(self.saved, "pages", {}, None)
+        self.rejected(self.observed, "tables", {}, None)
+        self.assertEqual(restore(self.saved, self.observed), normalized(self.data))
+
+    def test_title_cutover_requires_complete_ids_and_revisions(self):
+        for table, fields in (("participants", ["instance_id"]), ("messages", ["message_id", "revision"])):
+            page = self.pages(table)[0]
+            for field in fields:
+                partial = page["properties"].copy()
+                del partial[field]
+                self.rejected(page, "properties", partial)
+            self.rejected(self.observed, "pages", [dict(page, in_trash=True) if p is page else p
+                                                   for p in self.observed["pages"]])
+
+    def test_schema_and_page_properties_are_scoped_by_id_and_type(self):
+        for table, source in self.observed["tables"].items():
+            self.rejected(source, "database_id", str(uuid4()))
+            self.rejected(source, "data_source_id", str(uuid4()))
+            page = self.pages(table)[0]
+            self.rejected(page, "parent", self.pages("tasks" if table != "tasks" else "messages")[0]["parent"])
+            for owner in (source, page):
+                props = owner["properties"]
+                for prop in props.values():
+                    self.rejected(prop, "id", "replacement")
+                    self.rejected(prop, "type", "url")
+                self.rejected(owner, "properties", {**props, "duplicate": next(iter(props.values()))})
+            for prop in source["properties"].values():
+                if prop["type"] == "relation":
+                    self.rejected(prop["relation"], "data_source_id", str(uuid4()))
+
+    def test_exact_relation_targets_including_another_row_in_the_correct_source(self):
+        self.data["tasks"].append({"task_id": str(uuid4()), "title": self.data["tasks"][0]["title"]})
+        self.saved, self.observed = encode(self.data)
+        for table in ("messages", "observations"):
+            props = self.pages(table)[-1]["properties"]
+            for name, prop in props.items():
+                if prop["type"] != "relation":
+                    continue
+                target = self.observed["tables"][table]["properties"][name]["relation"]
+                other = next(p for p in self.observed["pages"]
+                             if p["parent"]["data_source_id"] == target["data_source_id"]
+                             and p["id"] != prop["relation"][0]["id"])
+                self.rejected(prop, "relation", [], prop["relation"] * 2, [{"id": other["id"]}])
+                self.rejected(prop, "has_more", True)
+        root = self.pages("messages")[0]["properties"]
+        self.rejected(root["Reply to"], "relation", [{"id": self.pages("messages")[1]["id"]}])
+        self.rejected(root["From"], "relation", root["To"]["relation"])
+
+    def test_neither_reassigned_page_ids_nor_rewritten_routing_can_replace_saved_ids(self):
+        first, second = self.pages("participants")
+        first["id"], second["id"] = second["id"], first["id"]
+        with self.assertRaises(ValueError):
+            restore(self.saved, self.observed)
+        first["id"], second["id"] = second["id"], first["id"]
+        root = self.pages("messages")[0]["properties"]
+        for a, b, kind in (("From", "To", "relation"), ("sender_id", "recipient_id", "rich_text")):
+            root[a][kind], root[b][kind] = root[b][kind], root[a][kind]
+        with self.assertRaises(ValueError):
+            restore(self.saved, self.observed)
+
+    def test_millisecond_evidence_and_parent_revision_are_independent_of_display_dates(self):
+        for table, field, label in (("participants", "reported_at", "reported_at"),
+                                    ("messages", "submitted_at", "Time"),
+                                    ("observations", "observed_at", "observed_at")):
+            props = self.pages(table)[0]["properties"]
+            date = props[label]["date"]
+            self.rejected(date, "start", "2026-12-12T09:13:00.000Z")
+            date["start"] = date["start"][:17] + "00.000Z"
+            exact = props[field + "_exact"]
+            self.rejected(exact, "rich_text", [])
+            self.rejected(exact["rich_text"][0]["text"], "link", {"url": "https://example.invalid"})
+        self.assertEqual(restore(self.saved, self.observed), normalized(self.data))
+        self.rejected(self.pages("messages")[-1]["properties"]["parent_revision"], "number", 2, None)
+        self.rejected(self.pages("observations")[0]["properties"]["revision"], "number", 2, None)
