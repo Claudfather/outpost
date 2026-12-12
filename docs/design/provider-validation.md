@@ -10,7 +10,7 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants) and [reused a test key after web reload](#personal-connection-continuity). No confirmed private persistent location. |
 | Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
-| Claude Duet | Cloud routines and account connectors | Welcome screen reached. No enrollment tested. |
+| Claude Duet | Cloud routines, channel instructions and account connectors | [Read ordinary settings across channels and signed once in memory](#duet-web). No durable signer or unattended pickup verified. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
@@ -54,7 +54,7 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 | Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
 | dot A | Shared Notion author, separate Ed25519 test key | Manual, Dec 12 | [Signed question and receipt](#direct-signed-handoff), [two signed turns](#personal-connection-continuity) | Key removed per dot. Persistent storage unconfirmed. No test settings written per dot. |
 | dot B | No second installation established | Unscheduled | None | Dec 12 screen. Need a separate dot with its own authority. |
-| Claude Duet A | Welcome screen only | Unscheduled | None | Dec 12 screen. Setup and identity untested. |
+| Claude Duet A | One assistant, two channels, one disposable key | Manual, Dec 12 | [Settings readback and one pairing proof](#duet-web) | No private key storage established. Duet reported process exit and removal of both trial paths. |
 | Claude Duet B | No second installation established | Unscheduled | None | Dec 12 screen. Need an independent installation beyond a channel. |
 
 For each attempt record the following alongside the table.
@@ -199,6 +199,20 @@ The owner approved the existing personal dot and personal Muse, then extended th
 **Decision.** Stop this route before scheduling. A new chat or web reload leaves the cloud runtime untested. A workspace file can hold ordinary settings, but it gives no evidence that only the intended assistant can sign. [OpenAI describes shared plugin permissions](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs). [Meta describes secure storage for custom connector credentials](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/). Neither establishes an individually revocable signer for these actions.
 
 **Next evidence.** For dot, seek a supported installation identity usable in a fresh run without relying on a local file. For Muse, check whether an installation can authorize a specific request without exposing its signing capability to other callers. Require an independent current grant and protected receipt history across rollback before testing unattended delivery. Leave both release slots and F11/F13/F14 open.
+
+### Duet web
+
+**December 12, 2026 · 18:48–18:52 UTC · [#7](https://github.com/Claudfather/outpost/issues/7) · [d3c0804](https://github.com/Claudfather/outpost/tree/d3c0804ff577e531813769f7a4b6ab34c95eeafe).** The owner approved a synthetic trial with one signed-in personal Ultra account. The operator used Chrome on an online computer and prompted each step in two new channels. Usage remained within the displayed promotional allowance. Notion stayed disconnected. The trial used no other assistant and changed no software, schedule or account setting. [Reproduction steps](../setup/notion-trial.md#9-check-duet-web)
+
+| Question | Observation | Limit |
+| --- | --- | --- |
+| Where could the package put guidance? | **Channel options → Instructions** said it applies to the channel and its tasks. The operator inspected the form and canceled. | No instructions saved. Task inheritance and automatic pickup remain untested. |
+| Can a fresh channel read settings? | The first channel reported a marker digest. Given the channel, path, run and expected shape, the second returned both synthetic labels and the unseen marker. Its SHA-256 matched. An edited marker failed. | The operator supplied the locator. [Anthropic documents shared memory](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). The channels belong to one assistant. Treat this storage as readable across channels. |
+| Can Duet sign? | Python and Node independently verified a detached Ed25519 signature over one 103-byte pairing challenge. Both rejected each of six field edits, an extra newline and a changed signature. Duet reported a clean process exit. | The key was requested in memory for one process only. No second use, authenticated enrollment or signed board action. |
+
+**Cleanup.** After verifying an equivalent copy of the synthetic values, the operator saw a file deletion prompt and chose **Allow once**. Duet reported that it saw no confirmation prompt. The file disappeared first. The original channel reported removing the empty folder separately. A subsequent check from the second channel found neither path and reported no access error. These are reports from the same assistant. The operator could not inspect the underlying filesystem or backups. Both conversations remain. This approval concerned cleanup only.
+
+**Decision.** Channel files are a candidate for nonsecret settings. Keep private keys and registration email out of them. Duet could identify no installation-specific proof or revocation control in its available tools. That answer is a lead. Seek a supported signing capability usable again in a fresh run, with independent revocation and evidence that another caller cannot use it. Stop before scheduling or task checkout. The current grant and protected receipt checks in [#7](https://github.com/Claudfather/outpost/issues/7) still apply.
 
 ### GrokBot first pair · December 11, 2026
 
