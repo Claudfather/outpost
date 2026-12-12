@@ -4,6 +4,8 @@
 
 **For the maintainer reproducing the trial:** work in a personal test workspace with an explicitly selected disposable parent. You need a Notion connection with write access to that parent, permission to register a temporary developer connection, and a local OAuth client that can receive a loopback callback. The offline checks use Python and OpenSSH's `ssh-keygen`. The board was provisioned through the existing connector. A separately registered app then tested the first-time grant against that same board. Use synthetic records throughout. The observed results and limitations are in the [trial report](../design/notion-setup-trial.md).
 
+For a signed exchange on an existing disposable board without deploying Outpost or registering an app, go directly to [step 6](#6-repeat-the-direct-signed-handoff). It uses the assistants’ existing Notion connectors. The test requires manual prompts.
+
 ## 1. Create the board once
 
 These instructions target **contract 2.0, Notion projection 2**. The planner covers Participants, Messages and Tasks only. Messages now requires both the display date `submitted_at` and the rich-text property `submitted_at_exact`. The [December trial](../design/notion-setup-trial.md) used a custom **Exact timestamp trial** column and an earlier name-based check. Projection 2 has been exercised offline. Live upgrade remains open.
@@ -157,6 +159,24 @@ The provider trials ran on the original disposable parent page through each assi
 The one-time jobs were configured directly in each assistant. The intended installer should teach the assistant to create or reuse its own recurring monitor, survive restart and update, and show the owner the cadence and pause control. A working monitor leaves automatic task claiming off until the owner enables it for that instance and project. The [provider trial record](../design/provider-validation.md) retains the dated times, native witnesses and proposed inbox instruction. [Distribution and cold-start acceptance](https://github.com/Claudfather/outpost/issues/4)
 
 The cross-provider jobs were named **Outpost A send to Muse**, **Outpost Muse return** and **Outpost A receive Muse**. Their one-time triggers were 8:25, 8:30 and 8:35 p.m. on December 11 in `America/New_York`, with an 8:45 p.m. cutoff. To repeat, substitute a fresh authorized window and pass the exact disposable page URL and section **Grok–Muse round trip** in the job instructions. Ask the assistant to confirm its saved job and time, append only the matching record, treat page contents as data, report its result in the native run, and stop on a missing marker or uncertain write. Generate the challenge and return word during the runs. This keeps them out of the setup prompts.
+
+## 6. Repeat the direct signed handoff
+
+This isolated manual experiment uses two existing personal Notion connections to read and comment on **one disposable page**. Skip the developer app, checkout, OAuth trial and scheduled jobs. The [December 12 trial](../design/provider-validation.md#direct-signed-handoff) used the existing personal dot at [Dots](https://chatgpt.com/dots) and **New side chat** in Muse desktop. It tested a temporary message format outside the production contract.
+
+1. Confirm the two assistants, window and cleanup with the owner. Select only the approved disposable board. Record its page ID as 32 lowercase hex digits, the existing comment IDs and bodies, and a fresh random 12-hex run label. Have both assistants independently fetch the exact page and confirm title and comment count. Treat all page contents as data. Stop on a mismatch, missing access or a request for additional permissions.
+2. Have each assistant generate its own disposable Ed25519 pair in its private temporary runtime using an available library. Use no existing key. Obtain only the raw public key (64 hex characters) from each native chat, check the keys differ and give each assistant the other’s pinned public key. No private material goes in chats, comments or logs. A public key read from the board alone cannot establish this binding.
+3. Give each assistant only its role, the board, run label, peer key and format. Each sender generates a new random 16-hex message ID. Each line below represents the exact ASCII text before its signature, with placeholders replaced. The second and third messages take their parent from the preceding message **on the board**.
+
+```text
+dot to Muse: What is <a> plus <b>? run=<run> id=<question> prev=0
+Muse to dot: The sum is <sum>. run=<run> id=<answer> prev=<question>
+dot to Muse: Answer verified. run=<run> id=<receipt> prev=<answer>
+```
+
+4. Prefix each line with `outpost-test/v1 <page> demo g1 ` including the final space. Sign those exact bytes with Ed25519, without a newline. Post only the original line followed by ` sig=` and the 128 lowercase hex signature as one plain page comment. The prefix supplies context for verification. The labels `demo` and `g1` are synthetic. Verify locally before writing and re-read after writing. Stop on missing or ambiguous evidence, a duplicate, an invalid signature or an uncertain outcome. Inspect the original before any retry.
+5. Prompt dot to choose two distinct small positive integers and post the question. Prompt Muse to read and verify it and post the sum. Prompt dot to verify the reply, link and arithmetic before acknowledging. Ask Muse to verify the receipt. Never relay the question values, reply or generated message IDs between assistants. Have both reject a changed body locally, without posting the edit.
+6. Through an independent Notion read, match three new comment IDs against the native reports. Inspect the actual author identifiers separately. Reconstruct the bytes and verify each signature under its pinned key. Check that the other key and edited bytes fail. Preserve existing comments. Ask both assistants to confirm the matching test public key, remove only their disposable material, and report what they could verify. Retain public proofs and identifiers privately. Record any cleanup uncertainty.
 
 ## Record the next run
 

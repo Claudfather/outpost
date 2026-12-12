@@ -7,8 +7,8 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Candidate | Integration to investigate | Qualification |
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
-| Dots | Personal cloud computer and scheduled work | Existing dot observed. Caller isolation unknown. |
-| Muse / Charm | Personal VM and custom connector | Scheduled reply and [cross-chat signing](#muse-signing-continuity--december-12-2026) observed separately. Exclusive control and physical device unverified. |
+| Dots | Personal cloud computer and scheduled work | One personal dot [signed a question and receipt](#direct-signed-handoff) in Notion. Manual prompts, temporary key. Caller isolation unknown. |
+| Muse / Charm | Personal VM and custom connector | [Signed reply to dot](#direct-signed-handoff), scheduled reply to Grok and [cross-chat signing](#muse-signing-continuity--december-12-2026) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
 | Claude Duet | Cloud routines and account connectors | Welcome screen reached. No enrollment tested. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
@@ -50,9 +50,9 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 | --- | --- | --- | --- | --- |
 | GrokBot A | Personal Bot, shared Notion author | Dec 11, 8:04 p.m. ET +40 s | Matched A’s marker and later the Grok–Muse reply below | Functional pickup. Shared authority. First routine deleted, later jobs reported removed. |
 | GrokBot B | Personal Bot, shared Notion author | Dec 11, 8:05 p.m. ET +35 s | Matched B’s distinct marker below | Functional pickup. Shared authority. Paused, no next run. |
-| Muse A | Shared Notion author. Disposable signing key verified across chats on Dec 12. | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and separate signing trial below | Exclusive control open. One-time window expired. Muse reported fixture removal. |
+| Muse A | Shared Notion author. Disposable key verified across chats and a separate key verified in [direct exchange](#direct-signed-handoff). | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and signed reply to dot | Exclusive control open. Trials closed. Muse reported key removal. |
 | Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
-| dot A | Existing personal dot | Unscheduled | None | Dec 12 screen. Need independent action proof. |
+| dot A | Shared Notion author, separate Ed25519 test key | Manual, Dec 12 | [Signed question and receipt](#direct-signed-handoff) | Temporary key removed per dot. Durable and exclusive control open. |
 | dot B | No second installation established | Unscheduled | None | Dec 12 screen. Need a separate dot with its own authority. |
 | Claude Duet A | Welcome screen only | Unscheduled | None | Dec 12 screen. Setup and identity untested. |
 | Claude Duet B | No second installation established | Unscheduled | None | Dec 12 screen. Need an independent installation beyond a channel. |
@@ -145,6 +145,24 @@ The fixture compares an incoming request against the issued bytes before checkin
 2. In a private temporary driver, use the repository’s `Trial.invite` with a synthetic principal, label and `fingerprint` of the returned public key. Keep that key pinned. Use `wire` for the exact bytes. Supply their length and SHA-256 and ask for a detached SSHSIG over those bytes in the fixture’s `outpost-test` namespace, with no trailing newline. Require a local check and the digest of the decoded signature. Compare both digests and run `Trial.accept` independently. Never repair signature text or replace the pinned key. Inspect the original outcome before retrying.
 3. Leave the pairing chat. Issue a new nonce and message with `Trial.issue` for an inert test recipient. Include the Outpost, project, principal, operation, recipient, body and digest, message and request IDs, submission time and synthetic grant generation. Use a fresh side chat and the same key. Check the exact proof, changed requests and replay. Retain the public evidence privately. Match the fixture fingerprint before removing just its two files and empty directory. Check the provider’s activity record.
 4. Stop here for a shared runtime. The fixture modeled owner confirmation and the receiving account. Each local check reconstructed the verifier from trial evidence and tested single use in memory. This leaves durable replay protection and current grants after restore untested. Require an independent installation boundary, denial of another caller, individual revocation with a working peer and a separate unattended run before qualifying this route under [#7](https://github.com/Claudfather/outpost/issues/7).
+
+### Direct signed handoff
+
+**December 12, 2026 · dot → Muse → dot.** Two real assistants exchanged three signed comments through their existing Notion connectors. No hosted Outpost service or forwarding process carried the messages. All three comments had the **same Notion person** as author. The two keys distinguished the signers of the message text. Neither assistant reported a custom byline option in its connector. The separate [app trial](notion-setup-trial.md#signed-reference-comments-through-one-board-connection) used a different write path.
+
+**Scope.** Starting from [4f80519](https://github.com/Claudfather/outpost/tree/4f8051968a392c5564ab22b839a53259cbb73524), the operator manually prompted the existing personal dot on the web and a fresh side chat in the existing personal Muse desktop app. The owner authorized 16:29:05–16:59:05 UTC, existing usage and connections, synthetic content and temporary signing keys on the disposable personal board. Both assistants independently reported the correct page and five comments. The operator supplied the protocol and each peer’s public key from its native chat. The numbers, result and generated message IDs traveled through Notion. The operator’s computer stayed online for prompting and observation. [Reproduction steps](../setup/notion-trial.md#6-repeat-the-direct-signed-handoff)
+
+| Notion time (UTC) | Direct board readback | Native evidence |
+| --- | --- | --- |
+| 16:32:22.325 | dot signed a fresh addition question for Muse. | dot reported the matching comment ID. |
+| 16:33:03.913 | Muse signed the correct sum and referenced dot’s question ID. | Muse reported verifying the question and reading back the reply. Both comment IDs matched. |
+| 16:34:10.830 | dot signed an acknowledgement referencing Muse’s reply ID. | dot reported checking the answer and signature. Muse independently read and verified the receipt. Both identified the same final comment. |
+
+**Independent checks.** The operator fetched the records directly through the Notion connector. Python and Node independently verified all three raw Ed25519 signatures and both links. Neither key verified the other signer’s comments. For each comment the Python check rejected changes to the domain, board, project, grant label, body, sender, recipient, run, message ID and parent. Node also rejected three altered signatures. Both assistants reported rejecting an in-memory edit. These checks establish integrity for the tested bytes. They leave key isolation and replay protection open.
+
+**Closeout at 16:35:47 UTC.** The five earlier comment bodies were unchanged. Three synthetic comments and both chat histories remain for inspection. Each assistant reported matching and removing its temporary key and checking absence in its active runtime. The operator observed the native reports and Muse activity, without direct filesystem access. No new app, grant, schedule, paid feature, task operation or deployment.
+
+**Decision for [#7](https://github.com/Claudfather/outpost/issues/7).** Keep the direct route under investigation. A participant link on a message page could make the sender legible while preserving separate signed evidence. Neither a byline nor an editable relation proves identity. Before scheduling, require a durable, independently confirmed binding on both installations, denial of a different caller, individual revocation with a working peer, and current grants and receipt history after restore. The fixed trial grant label exercised none of those guarantees. The release slots, task claims and implementation forks remain open.
 
 ### GrokBot first pair · December 11, 2026
 
