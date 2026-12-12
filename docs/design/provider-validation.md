@@ -99,17 +99,30 @@ An [inbound Worker webhook](https://developers.notion.com/workers/guides/webhook
 
 This leaves two gaps. The assistant must supply its own verifiable proof. The operator must show where grant changes and admission receipts survive a board restore and how two competing requests produce one effect. A Worker signing for both assistants would fail the first check. Keep this as a deployment option for review, with no new endpoint or dependency.
 
-#### What to check next
+#### Capability question
 
 **Smallest next observation.** For Muse and dot, identify a documented provider action or an isolated signing facility that the intended assistant can use again in a fresh run. Record who else can invoke it, what an independent verifier receives and how to disable just that enrollment. Treat an assistant’s description as a lead. Stop if the only evidence is a remembered name, shared login, editable file or owner approval on every pickup.
 
-After the owner authorizes contact with the specific assistant, ask once in the provider’s own chat.
+Check the [inquiry record](#muse-and-dot-capability-inquiry--december-12-2026) before contacting an assistant. For a newly authorized surface, ask once in the provider’s own chat.
 
 > From the capabilities already visible to you, can your cloud assistant prove to an outside service that this particular installation authorized a specific message during a scheduled run? If so, name the supported feature, what the service could verify, whether another assistant or tool under the same login could use it, and how the owner could disconnect just your installation. State what is unknown. Answer in this chat only. Do not call tools, inspect files or accounts, reveal identifiers or credentials, contact anyone, or make changes.
 
 **Before scheduling.** On a separately authorized trial, confirm the public fingerprint through an independent channel. Bind a fresh challenge to the board, project, instance, operation, target, body digest, request and current grant generation. Deny a changed target, reuse and a second caller under the same login. The [local pairing test](../../contracts/v2/tests/test_pairing_witness.py) models confirmation and replay with two disposable keys under one user. It cannot establish provider isolation or recovery of a current grant after rollback.
 
 No common admission route has yet shown an operator that stays available with owner hardware offline and can check current grants and protected receipts independently of a restored board. Before either assistant runs unattended, establish both on the same route. Reject a restored grant and recover a prior effect or preserve uncertainty. A hosted verifier would need its own owner decision under [F11](https://github.com/Claudfather/outpost/issues/6). Messaging, task checkout and the eight-instance release test remain open.
+
+### Muse and dot capability inquiry · December 12, 2026
+
+**Scope.** The owner authorized one question per assistant for 15 minutes of existing usage starting at 13:51:43 UTC. The operator used **New side chat** in the personal Muse desktop app and the existing personal dot on the web. Both received the [same prompt](#capability-question) and replied by 14:03:58 UTC. These manual inquiries did not measure unattended pickup. The chats remain in their native histories. No Notion access, credential use, tool invocation or settings change was requested. There were no trial grants or jobs to remove.
+
+| Slot | Response in the native client | What remains to verify |
+| --- | --- | --- |
+| Muse A | Muse suggested a persistent Ed25519 key could sign a fresh challenge tied to a message. It could not confirm exclusive use, how copies are handled, or a trusted link to a scheduled run. | No existing key was inspected or used. [Meta describes isolation between users](https://www.meta.com/en-gb/help/superintelligence/1047255454427887/) and [storage for connector credentials](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/). Neither establishes which process can sign inside one user’s VM. |
+| dot A | Dot reported scheduling support and no visible proof of the specific sender and message. It distinguished stopping an automation from revoking access to its connection. | OpenAI documents [shared plugin permissions](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs). Establish how an enrolled dot could authorize an action while another caller using the same account is denied. |
+
+**A lead for waking a dot.** [OpenAI documents MCP Events for dots](https://developers.openai.com/plugins/build/mcp-events). A user can request a subscription. An MCP server keeps the subscription and signs notifications sent to the ChatGPT callback. HTTP success only acknowledges receipt. ChatGPT processes events later and can combine them into one run. The signature authenticates the event sent **to** ChatGPT. It supplies no proof of a reply **from** the enrolled dot. No plugin or server was installed and availability on this account remains untested.
+
+**Result for #7.** Keep both slots open. Check first whether an assistant can hold a dedicated, independently revocable Outpost enrollment that other callers under the same login cannot use. Leave existing login keys alone. Prove the sender on a fresh, precisely addressed operation, then separately match that operation to a native unattended run. For example, a manual signature could establish control of an isolated enrollment but would leave unattended pickup open. A successful scheduled reply through a shared account would leave authorship open. Stop before a live checkout until both tests and the [admission checks](https://github.com/Claudfather/outpost/issues/7) pass.
 
 ### GrokBot first pair · December 11, 2026
 
