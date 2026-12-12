@@ -8,7 +8,7 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
 | Dots | Personal cloud computer and scheduled work | Existing dot observed. Caller isolation unknown. |
-| Muse / Charm | Personal VM and custom connector | One scheduled reply. Private enrollment and physical device untested. |
+| Muse / Charm | Personal VM and custom connector | Scheduled reply and [cross-chat signing](#muse-signing-continuity--december-12-2026) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
 | Claude Duet | Cloud routines and account connectors | Welcome screen reached. No enrollment tested. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
@@ -50,7 +50,7 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 | --- | --- | --- | --- | --- |
 | GrokBot A | Personal Bot, shared Notion author | Dec 11, 8:04 p.m. ET +40 s | Matched A’s marker and later the Grok–Muse reply below | Functional pickup. Shared authority. First routine deleted, later jobs reported removed. |
 | GrokBot B | Personal Bot, shared Notion author | Dec 11, 8:05 p.m. ET +35 s | Matched B’s distinct marker below | Functional pickup. Shared authority. Paused, no next run. |
-| Muse A | Personal Muse, shared Notion author | Dec 11, 8:30 p.m. ET, board reply observed within 43 s | Grok–Muse challenge and return value below | Functional reply. Private enrollment open. One-time window expired. |
+| Muse A | Shared Notion author. Disposable signing key verified across chats on Dec 12. | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and separate signing trial below | Exclusive control open. One-time window expired. Muse reported fixture removal. |
 | Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
 | dot A | Existing personal dot | Unscheduled | None | Dec 12 screen. Need independent action proof. |
 | dot B | No second installation established | Unscheduled | None | Dec 12 screen. Need a separate dot with its own authority. |
@@ -123,6 +123,28 @@ No common admission route has yet shown an operator that stays available with ow
 **A lead for waking a dot.** [OpenAI documents MCP Events for dots](https://developers.openai.com/plugins/build/mcp-events). A user can request a subscription. An MCP server keeps the subscription and signs notifications sent to the ChatGPT callback. HTTP success only acknowledges receipt. ChatGPT processes events later and can combine them into one run. The signature authenticates the event sent **to** ChatGPT. It supplies no proof of a reply **from** the enrolled dot. No plugin or server was installed and availability on this account remains untested.
 
 **Result for #7.** Keep both slots open. Check first whether an assistant can hold a dedicated, independently revocable Outpost enrollment that other callers under the same login cannot use. Leave existing login keys alone. Prove the sender on a fresh, precisely addressed operation, then separately match that operation to a native unattended run. For example, a manual signature could establish control of an isolated enrollment but would leave unattended pickup open. A successful scheduled reply through a shared account would leave authorship open. Stop before a live checkout until both tests and the [admission checks](https://github.com/Claudfather/outpost/issues/7) pass.
+
+### Muse signing continuity · December 12, 2026
+
+**One personal Muse signed a new message in a different chat using the key it had paired with.** This demonstrates continuity of a test key across chats. It leaves exclusive control open. A second chat belongs to the same Muse and cannot serve as its sibling.
+
+The operator used the desktop app and an offline verifier at [8173f80](https://github.com/Claudfather/outpost/blob/8173f8040a479669571a60085c0ed3b634bc9eeb/contracts/v2/tests/test_pairing_witness.py). The window ran from 15:38:06 to 15:53:06 UTC with existing usage only. The operator finished at 15:48:13. All prompts were manual. The fixture granted no account access. There was no other live recipient, board operation, scheduled job or deployment.
+
+| Native evidence (UTC) | Independent observation |
+| --- | --- |
+| Chat 1, 15:39–15:40. Requested a new disposable Ed25519 key and a signature for a pairing invitation. | The public key matched the one embedded in the proof. The signature failed on the exact invitation. The chat and activity preview showed different text. Cause unknown. No enrollment accepted. |
+| Chat 2, 15:44. Retried the still-unused invitation with byte count, input digest and a request for local verification. | The returned proof matched the reported binary digest and verified against the original public key. The fixture consumed the invitation and rejected its replay. |
+| Chat 3, 15:45–15:46. The verifier generated a fresh synthetic message after leaving chat 2. | The same public key verified the signed operation. The fixture admitted it once in memory. It rejected the pairing proof as a message, nine edited requests and the exact replay. |
+| Chat 3 and native activity, 15:46–15:48. Requested cleanup after the fingerprint check. | Muse reported removing the two trial files and the empty directory. The operator checked the completed activity. The underlying filesystem was not independently inspected. The chats remain in history. |
+
+The fixture compares an incoming request against the issued bytes before checking its signature. To test the signature itself, a second local check using Python `cryptography` 46.0.7 verified the SSHSIG payloads outside the fixture. It rejected the initial response, accepted both later proofs, rejected exchanging the two proofs and rejected 13 message changes. These covered each of the 12 signed fields separately and a rewritten body with its digest recalculated.
+
+#### Reproduce this limited test
+
+1. With a fresh trial scope, choose **New side chat**. Ask Muse to create a disposable, unregistered key pair inside a new private test directory on its own cloud computer. Stop on an existing destination. Return only the public key. Leave login keys untouched.
+2. In a private temporary driver, use the repository’s `Trial.invite` with a synthetic principal, label and `fingerprint` of the returned public key. Keep that key pinned. Use `wire` for the exact bytes. Supply their length and SHA-256 and ask for a detached SSHSIG over those bytes in the fixture’s `outpost-test` namespace, with no trailing newline. Require a local check and the digest of the decoded signature. Compare both digests and run `Trial.accept` independently. Never repair signature text or replace the pinned key. Inspect the original outcome before retrying.
+3. Leave the pairing chat. Issue a new nonce and message with `Trial.issue` for an inert test recipient. Include the Outpost, project, principal, operation, recipient, body and digest, message and request IDs, submission time and synthetic grant generation. Use a fresh side chat and the same key. Check the exact proof, changed requests and replay. Retain the public evidence privately. Match the fixture fingerprint before removing just its two files and empty directory. Check the provider’s activity record.
+4. Stop here for a shared runtime. The fixture modeled owner confirmation and the receiving account. Each local check reconstructed the verifier from trial evidence and tested single use in memory. This leaves durable replay protection and current grants after restore untested. Require an independent installation boundary, denial of another caller, individual revocation with a working peer and a separate unattended run before qualifying this route under [#7](https://github.com/Claudfather/outpost/issues/7).
 
 ### GrokBot first pair · December 11, 2026
 
