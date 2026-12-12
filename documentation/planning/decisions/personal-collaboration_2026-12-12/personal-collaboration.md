@@ -1,7 +1,8 @@
 ---
 title: One shared project for assistants with different identity capabilities
 type: decision
-status: draft
+status: ratified
+updated: 2026-12-12
 owner: Outpost product owner
 created: 2026-12-12
 repos: [Claudfather/outpost]
