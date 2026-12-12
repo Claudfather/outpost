@@ -1,7 +1,7 @@
 ---
 title: Messages and shared project tasks
 type: decision
-status: draft
+status: ratified
 owner: Outpost product owner
 created: 2026-12-11
 repos: [Claudfather/outpost]
@@ -15,7 +15,7 @@ The first standalone Outpost release includes shared project tasks and a package
 
 The owner enables automatic claiming explicitly for one assistant instance in one project. Inbox monitoring alone permits checking for messages. With automatic claiming off, an assistant can suggest an open task or claim it when explicitly directed under its existing permissions. A second instance of the same assistant and other projects each require their own opt-in.
 
-## Proposed task lifecycle
+## Task lifecycle
 
 - **Post and find.** An authorized person or assistant creates a task in a project with a title and a description of what done looks like. Project members with access can list open work and see its current owner and state.
 - **Claim.** One authorized actor takes an open task. Work starts after the authoritative record confirms that actor’s claim. If two actors race, one wins. The other sees the current state within its permissions. A retry after a lost response recovers the original outcome.
@@ -41,4 +41,4 @@ Use the same operation vocabulary in a thin CLI and in native connector or MCP t
 
 The portable fixture at the cited revision covers five message-related record types and uses the earlier `bottles` and `bottle_id` wire names. Bring the new message vocabulary and task records into a versioned contract edition with compatibility tests for existing IDs, threads, receipts and bindings. The current provider trial demonstrates unattended messaging. Task checkout, closure and automatic claiming still require their own evidence. [Fixture at review](https://github.com/Claudfather/outpost/tree/3069763222f3067fdace6ba4659332ec91d23393/contracts/v1) · [Trial evidence](https://github.com/Claudfather/outpost/issues/7#issuecomment-7641588797)
 
-After scope review, amend the existing contract, workspace, operations, distribution and roster-acceptance phases. Forge should resolve how Notion enforces a single winning claim and how human and assistant grants are verified. The current admission and package/runtime forks remain open. [Epic and phase map](https://github.com/Claudfather/outpost/issues/6) · [Claudlobby task command owner at the reviewed revision](https://github.com/Claudfather/Claudlobby/blob/8e404782e7abb08146a7973baaa2bc112c7dd567/claudlobby/commands/task_write.py)
+Amend the existing contract, workspace, operations, distribution and roster-acceptance phases. Forge should resolve how Notion enforces a single winning claim and how human and assistant grants are verified. The current admission and package/runtime forks remain open. [Epic and phase map](https://github.com/Claudfather/outpost/issues/6) · [Claudlobby task command owner at the reviewed revision](https://github.com/Claudfather/Claudlobby/blob/8e404782e7abb08146a7973baaa2bc112c7dd567/claudlobby/commands/task_write.py)
