@@ -16,6 +16,8 @@ A projection must explain how it authenticates a submitter, enforces scope, prev
 
 The same example thread should round-trip across a Notion mapping, a SQLite fixture and a PostgreSQL schema in CI. Preserve IDs, relations, revision, timestamps and evidence strength after import, including duplicate labels, revocation, conflicting replay and incompatible future versions. A storage migration previews the mapping, quiesces admissions, reconciles pending effects, verifies counts and references, then switches the selected authority once. Restored history cannot recreate a live grant. Claudlobby's numbered migrations and refusal of unsupported newer schemas are a precedent. Outpost owns its schema, migration versions and store. [Claudlobby migration runner](https://github.com/Claudfather/Claudlobby/blob/bc9a9c1936b00302c63ad69caf2f0f0b9fcb0857/claudlobby/plane/migrations.py)
 
+The [versioned contract fixture](../../contracts/v1/README.md) specifies the first portable record edition and its conformance checks.
+
 ## Delivery
 
 A Notion connector may operate on the workspace through the reviewed admission contract. A Tailscale-capable client may send a private HTTPS notification containing an authorized Bottle reference, or retrieve pending references using outbound polling. The authoritative record and original request ID survive path changes. Verify the intended instance before disclosing content. First-time device approval is onboarding. Subsequent pickup must succeed unattended. General SSH or shell access is outside the interface.

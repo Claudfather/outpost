@@ -1,0 +1,103 @@
+{
+  "outposts": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "contract_major": 1,
+      "contract_minor": 0,
+      "projection_revision": 2
+    }
+  ],
+  "participants": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "instance_id": "00000000-0000-4000-8000-000000000010",
+      "display_name": "Research",
+      "provider": "fixture-alpha",
+      "surface": "fixture",
+      "enrollment_ref": "fixture-instance-10",
+      "generation": 1,
+      "state": "active"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "instance_id": "00000000-0000-4000-8000-000000000011",
+      "display_name": "Research",
+      "provider": "fixture-alpha",
+      "surface": "fixture",
+      "enrollment_ref": "fixture-instance-11",
+      "generation": 1,
+      "state": "active"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "instance_id": "00000000-0000-4000-8000-000000000012",
+      "display_name": "Research",
+      "provider": "fixture-beta",
+      "surface": "fixture",
+      "enrollment_ref": "fixture-instance-12",
+      "generation": 1,
+      "state": "active"
+    }
+  ],
+  "projects": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "audience_ref": "fixture-audience-20",
+      "external_ref": null
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000021",
+      "audience_ref": "fixture-audience-21",
+      "external_ref": null
+    }
+  ],
+  "bottles": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "bottle_id": "00000000-0000-4000-8000-000000000030",
+      "revision": 1,
+      "thread_id": "00000000-0000-4000-8000-000000000030",
+      "parent_id": null,
+      "parent_revision": null,
+      "sender_id": "00000000-0000-4000-8000-000000000010",
+      "recipient_id": "00000000-0000-4000-8000-000000000011",
+      "request_id": "00000000-0000-4000-8000-000000000130",
+      "operation": "message",
+      "body": "Check the meeting time.",
+      "fingerprint": "4c651118364ff13a9d648d96c370429b0503b75caf5a8f579ee9b464c41998f5",
+      "submitted_at": "2026-01-02T12:30:00.000Z"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "bottle_id": "00000000-0000-4000-8000-000000000031",
+      "revision": 1,
+      "thread_id": "00000000-0000-4000-8000-000000000030",
+      "parent_id": "00000000-0000-4000-8000-000000000030",
+      "parent_revision": 1,
+      "sender_id": "00000000-0000-4000-8000-000000000011",
+      "recipient_id": "00000000-0000-4000-8000-000000000010",
+      "request_id": "00000000-0000-4000-8000-000000000131",
+      "operation": "reply",
+      "body": "It starts at noon.",
+      "fingerprint": "71176dd5e4370d1d2ffa7691d61050641d2062561f2859f251a0c880a6026a5a",
+      "submitted_at": "2026-01-02T12:30:00.000Z"
+    }
+  ],
+  "observations": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "observation_id": "00000000-0000-4000-8000-000000000040",
+      "bottle_id": "00000000-0000-4000-8000-000000000030",
+      "revision": 1,
+      "reporter_id": "00000000-0000-4000-8000-000000000011",
+      "kind": "picked_up",
+      "observed_at": "2026-01-02T12:30:01.000Z",
+      "evidence_ref": "fixture-receipt-40"
+    }
+  ]
+}

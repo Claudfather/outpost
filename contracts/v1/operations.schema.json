@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Conformance inputs for a logically authenticated operation. Authentication and admission are qualified separately. submit references the exact candidate Bottle in the record fixture.",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "instant": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "submit"
+        },
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive"
+        },
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "bottle_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "content_fingerprint": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "op",
+        "outpost_id",
+        "project_id",
+        "instance_id",
+        "generation",
+        "request_id",
+        "bottle_id",
+        "revision",
+        "content_fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "inspect"
+        },
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive"
+        },
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      },
+      "required": [
+        "op",
+        "outpost_id",
+        "project_id",
+        "instance_id",
+        "generation",
+        "request_id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "pickup"
+        },
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive"
+        },
+        "bottle_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "revision": {
+          "$ref": "#/$defs/positive"
+        }
+      },
+      "required": [
+        "op",
+        "outpost_id",
+        "project_id",
+        "instance_id",
+        "generation",
+        "bottle_id",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "observe"
+        },
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive"
+        },
+        "bottle_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "observation_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "kind": {
+          "enum": [
+            "recorded",
+            "picked_up",
+            "replied",
+            "completed",
+            "reviewed"
+          ]
+        },
+        "evidence_ref": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": [
+        "op",
+        "outpost_id",
+        "project_id",
+        "instance_id",
+        "generation",
+        "bottle_id",
+        "revision",
+        "observation_id",
+        "kind",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "inbox"
+        },
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive"
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "op",
+        "outpost_id",
+        "project_id",
+        "instance_id",
+        "generation",
+        "cursor",
+        "page_size"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
