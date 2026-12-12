@@ -202,7 +202,9 @@ class Contract(unittest.TestCase):
         board.authority.bindings[OUTPOST, B] = FINGERS[B]
         with self.assertRaises(Unavailable):
             board.apply("transitions", dict(claim, claim_mode="directed"), verified(A))
-        board.authority.directions.add((*SCOPE, A, claim["expected_revision"]))
+        board.authority.humans.add((OUTPOST, H))
+        board.authority.verbs[OUTPOST, P, H].add("direct")
+        board.direct(SCOPE, verified(H), A, 1, claim["expected_revision"], claim["request_id"])
         board.apply("transitions", dict(claim, claim_mode="directed"), verified(A))
         self.assertFalse(board.authority.directions)
         with self.assertRaises(Conflict):
