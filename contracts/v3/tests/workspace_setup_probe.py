@@ -46,6 +46,7 @@ def encode(data):
     saved["writers"] = {str(uuid4()): label for label in
                         {m["writer"] for m in data["messages"] if m["writer"] is not None}}
     creators = {label: {"object": "user", "id": uid} for uid, label in saved["writers"].items()}
+    saved["message_creators"] = {}
     saved["pages"] = {str(uuid4()): binding(t, r) for t in KEYS for r in data[t]}
     ids = index(saved["pages"])
     for table, source in observed["tables"].items():
@@ -65,10 +66,14 @@ def encode(data):
                 if kind == "relation":
                     prop["has_more"] = False
                 props[spec.get("label", field)] = dict(prop, id=spec["id"])
+            page_id = ids[table, row[KEYS[table]]]
+            creator = creators.get(row.get("writer"))
+            if table == "messages":
+                saved["message_creators"][page_id] = creator["id"] if creator else None
             observed["pages"].append({
                 "object": "page",
-                "created_by": creators.get(row.get("writer")),
-                "id": ids[table, row[KEYS[table]]],
+                "created_by": deepcopy(creator),
+                "id": page_id,
                 "parent": {"type": "data_source_id", "data_source_id": source["data_source_id"]},
                 "properties": props,
             })
@@ -165,7 +170,10 @@ def restore(saved, observed):
             row = read_page(page, table, saved["tables"][table], ids)
             if table == "messages":
                 author = page["created_by"]
-                row["writer"] = None if author is None else saved["writers"][author["id"]]
+                creator_id = None if author is None else author["id"]
+                if creator_id != saved["message_creators"][page["id"]]:
+                    raise ValueError("native message creator changed")
+                row["writer"] = None if creator_id is None else saved["writers"][creator_id]
             if pin != binding(table, row):
                 raise ValueError("changed page identity or routing")
             result[table].append(row)

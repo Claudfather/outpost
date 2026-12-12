@@ -154,3 +154,12 @@ class PersonalProbe(unittest.TestCase):
         prior["evidence_ref"]["rich_text"] = []
         with self.assertRaisesRegex(ValueError, "changed page"):
             restore(self.saved, self.observed)
+
+    def test_same_writer_label_does_not_allow_creator_substitution(self):
+        question = self.pages("messages")[2]
+        original = question["created_by"]["id"]
+        other = str(uuid4())
+        self.saved["writers"][other] = self.saved["writers"][original]
+        question["created_by"]["id"] = other
+        with self.assertRaisesRegex(ValueError, "native message creator"):
+            restore(self.saved, self.observed)
