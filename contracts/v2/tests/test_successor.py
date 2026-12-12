@@ -11,7 +11,8 @@ from unittest.mock import patch
 import psycopg
 from jsonschema import ValidationError
 
-from admission import Authority, Board, Conflict, Unavailable
+from admission import Board, Conflict, Unavailable
+from fixtures import A, B, C, H, DATA, TASK, FINGERS, OUTPOST, P, SCOPE, T, at, authority, uid, verified
 import notion
 import relational as sql
 import test_contract as legacy_checks
@@ -20,7 +21,7 @@ from model import (
     TASK_KEY,
     Unresolved,
     conversation,
-    example,
+    normalized,
     key,
     predecessor,
     receipt,
@@ -28,61 +29,13 @@ from model import (
     validate,
 )
 
-DATA = example()
 OLD = predecessor.load("conversation.json")
-TASK = DATA["tasks"][0]
-SCOPE = key(TASK, TASK_KEY)
-OUTPOST, P, T = SCOPE
-A, B, C, H = [p["principal_id"] for p in DATA["principals"]]
-FINGERS = {p["principal_id"]: p["fingerprint"] for p in DATA["principals"]}
 DSN = os.environ.get("OUTPOST_TEST_POSTGRES")
 DB_ERRORS = (sqlite3.IntegrityError, psycopg.IntegrityError)
 
 
-def uid(n):
-    return f"00000000-0000-4000-8000-{n:012d}"
-
-
-def verified(actor):
-    return actor, FINGERS[actor]
-
-
-def authority():
-    result = Authority()
-    for p in DATA["principals"]:
-        actor = p["principal_id"]
-        result.verbs[OUTPOST, P, actor] = {
-            "message",
-            "reply",
-            "update",
-            "post",
-            "claim",
-            "release",
-            "close",
-            "recover",
-            "reconcile",
-        }
-        result.generations[OUTPOST, actor] = 1
-        result.bindings[OUTPOST, actor] = p["fingerprint"]
-        result.grants[OUTPOST, P, actor] = "fixture-grant-" + str(int(actor[-12:]))
-    result.visible_links.update(
-        {(OUTPOST, P, B, "restricted-review"), (OUTPOST, P, B, "restricted-result")}
-    )
-    result.owners.add((OUTPOST, P, H))
-    return result
-
-
-def at(revision):
-    records = deepcopy(DATA)
-    records["transitions"] = records["transitions"][:revision]
-    records["updates"] = []
-    if not revision:
-        records["tasks"] = []
-    return records
-
-
 def assert_roundtrip(case, records, name):
-    case.assertEqual(records, sql.normalized(DATA))
+    case.assertEqual(records, normalized(DATA))
     checksum = predecessor.digest(
         json.dumps(records, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     )
@@ -357,7 +310,7 @@ class Notion(unittest.TestCase):
             if "submitted_at_exact" in props:
                 props["Submitted UTC"] = props.pop("submitted_at_exact")
         restored = notion.restore(pages[::-1])
-        self.assertEqual(restored, sql.normalized(data))
+        self.assertEqual(restored, normalized(data))
         grant = legacy_checks.SCOPE
         current = {grant.scope: grant.generation}
 
@@ -374,11 +327,12 @@ class Notion(unittest.TestCase):
         self.assertIsNone(end)
 
     def test_exact_fields_fail_closed(self):
+        original = notion.export(subminute_records())
         for table, field in notion.TIMES.items():
             source = notion.BINDINGS[table]["data_source_id"]
             for bad in ("missing", "empty", "format", "calendar", "link", "href", "type", "conflict"):
-                with self.subTest(table=table, bad=bad), self.assertRaises(ValueError):
-                    pages = notion.export(subminute_records())
+                with self.subTest(table=table, bad=bad):
+                    pages = deepcopy(original)
                     props = next(p["properties"] for p in pages if p["parent"]["data_source_id"] == source)
                     prop = props[field + "_exact"]
                     if bad == "missing":
@@ -397,7 +351,8 @@ class Notion(unittest.TestCase):
                         prop["type"] = "title"
                     else:
                         props[field]["date"]["start"] = "2026-01-02T12:31:00.000Z"
-                    notion.restore(pages)
+                    with self.assertRaises(ValueError):
+                        notion.restore(pages)
 
     def test_v2_migration_requires_independent_exact_export(self):
         data = subminute_records()
@@ -431,7 +386,7 @@ class Notion(unittest.TestCase):
         for p in upgraded:
             if "Owner date" in p["properties"]:
                 self.assertEqual(p["properties"]["submitted_at_exact"]["id"], "other")
-        self.assertEqual(notion.restore(upgraded, bound), sql.normalized(data))
+        self.assertEqual(notion.restore(upgraded, bound), normalized(data))
         self.assertEqual(notion.migrate(upgraded, bound), (upgraded, bound))
 
     def test_migration_rejects_field_collisions_and_newer_editions(self):
@@ -462,7 +417,7 @@ class Notion(unittest.TestCase):
         with patch.object(notion, "uuid4", side_effect=AssertionError("reallocated page")):
             final, bound = notion.migrate(pages, notion.BINDINGS, originals=OLD, checkpoint=checkpoint)
         self.assertEqual(set(saved.values()), {p["id"] for p in final[len(pages) :]})
-        self.assertEqual(notion.restore(final, bound), sql.normalized(upgrade(OLD)))
+        self.assertEqual(notion.restore(final, bound), normalized(upgrade(OLD)))
 
     def test_scoped_inbox_and_exact_parent(self):
         data = deepcopy(DATA)
@@ -526,7 +481,7 @@ class Notion(unittest.TestCase):
         private = next(p for p in pages if p["parent"]["data_source_id"] == sources[OUTPOST, project])
         self.assertIn("Restricted note", json.dumps(private))
         assert_records = notion.restore(pages)
-        self.assertEqual(assert_records, sql.normalized(records))
+        self.assertEqual(assert_records, normalized(records))
         private["parent"]["data_source_id"] = sources[OUTPOST, P]
         with self.assertRaisesRegex(ValueError, "unbound task audience"):
             notion.restore(pages)
@@ -568,7 +523,7 @@ class Notion(unittest.TestCase):
             self.assertEqual(new["children"], old["children"])
             if "authority_ref" in old["properties"]:
                 self.assertEqual(new["properties"]["authority_ref"], old["properties"]["authority_ref"])
-        self.assertEqual(notion.restore(migrated, bindings), sql.normalized(upgrade(OLD)))
+        self.assertEqual(notion.restore(migrated, bindings), normalized(upgrade(OLD)))
         self.assertEqual(notion.migrate(migrated, bindings, old_bindings), (migrated, bindings))
         future = deepcopy(migrated)
         future[0]["properties"]["contract_major"]["number"] = 3
@@ -670,7 +625,7 @@ class Relational:
         predecessor.install(self.db)
         predecessor.fill(self.db, old)
         sql.migrate(self.db)
-        self.assertEqual(sql.dump(self.db), sql.normalized(upgrade(old)))
+        self.assertEqual(sql.dump(self.db), normalized(upgrade(old)))
 
     def test_populated_migration_rollback_and_future_refusal(self):
         predecessor.install(self.db)
@@ -686,7 +641,7 @@ class Relational:
         self.db.execute("UPDATE outposts SET projection_revision=2")
         sql.migrate(self.db)
         sql.migrate(self.db)
-        self.assertEqual(sql.dump(self.db), sql.normalized(upgrade(OLD)))
+        self.assertEqual(sql.dump(self.db), normalized(upgrade(OLD)))
 
     def test_scoped_inbox_and_exact_parent(self):
         sql.install(self.db)

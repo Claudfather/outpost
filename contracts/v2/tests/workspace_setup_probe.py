@@ -38,18 +38,22 @@ def creation(table, fields):
     return {"title": table.capitalize(), "schema": "CREATE TABLE (" + ", ".join(columns) + ")"}
 
 
-def inspect_properties(table, fields, saved, observed):
+def by_property_id(table, properties):
     # IDs (including "title") are scoped to one data source. Labels can change.
-    for properties in (saved, observed):
-        if not isinstance(properties, dict):
-            raise ValueError(f"{table} needs a property map")
-        ids = set()
-        for prop in properties.values():
-            prop_id = prop.get("id") if isinstance(prop, dict) else None
-            if not isinstance(prop_id, str) or not prop_id.strip() or prop_id in ids:
-                raise ValueError(f"{table} has missing or ambiguous property IDs")
-            ids.add(prop_id)
-    by_id = {p["id"]: p for p in observed.values()}
+    if not isinstance(properties, dict):
+        raise ValueError(f"{table} needs a property map")
+    indexed = {}
+    for prop in properties.values():
+        prop_id = prop.get("id") if isinstance(prop, dict) else None
+        if not isinstance(prop_id, str) or not prop_id.strip() or prop_id in indexed:
+            raise ValueError(f"{table} has missing or ambiguous property IDs")
+        indexed[prop_id] = prop
+    return indexed
+
+
+def inspect_properties(table, fields, saved, observed):
+    by_property_id(table, saved)
+    by_id = by_property_id(table, observed)
     for name, kind in fields.items():
         spec = saved.get(name, {})
         field = by_id.get(spec.get("id"), {})
@@ -85,7 +89,7 @@ def inspect(snapshot):
                 raise ValueError("ambiguous collection identity")
     for table, saved in binding["tables"].items():
         pair = {"database": saved["database"], "source": saved["source"]}
-        if children.count(pair) != 1:
+        if pair not in children:
             raise ValueError("bound collection missing or ambiguous")
         observed = snapshot["schemas"].get(pair["source"], {})
         inspect_properties(table, fields[table], saved.get("properties"), observed)

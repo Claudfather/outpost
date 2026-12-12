@@ -7,7 +7,7 @@ from jsonschema import ValidationError
 import notion
 from admission import Board, Conflict, Unavailable
 from model import Unresolved
-from test_successor import A, B, DATA, FINGERS, H, OUTPOST, P, SCOPE, T, at, authority, uid, verified
+from fixtures import A, B, DATA, FINGERS, H, OUTPOST, P, SCOPE, T, at, authority, uid, verified
 
 
 CLAIM = dict(DATA["transitions"][1], claim_mode="directed")

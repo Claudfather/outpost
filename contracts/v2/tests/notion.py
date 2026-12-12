@@ -5,8 +5,7 @@ from datetime import datetime, timezone
 import json
 from uuid import uuid4
 
-from model import KEYS, TASK_KEY, Unresolved, key, load, predecessor, upgrade, validate
-from model import normalized
+from model import KEYS, TASK_KEY, Unresolved, key, load, normalized, predecessor, upgrade, validate
 
 BINDINGS = load("notion-binding.fixture.json")
 JSON_FIELDS = {"links", "work_log_blocks"}
@@ -309,6 +308,12 @@ def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=No
             for row in expected[table]:
                 evidence[table, key(row, KEYS[table])] = row[field]
 
+    previous = {}
+    for table, field in TIMES.items():
+        columns = result[table]["properties"].copy()
+        del columns[field + "_exact"]
+        previous[table] = {"properties": columns}
+
     staged = deepcopy(pages)
     sources = {b["data_source_id"]: table for table, b in result.items()}
     gaps = []
@@ -326,15 +331,14 @@ def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=No
             for field in ("authority_ref", "actor_fingerprint"):
                 add_property(p, binding, field, None)
         field = TIMES[table]
-        columns = binding["properties"]
-        old = values(p, {"properties": {k: v for k, v in columns.items() if k != field + "_exact"}})
+        old = values(p, previous[table])
         instant = evidence.get((table, key(old, KEYS[table])))
         if instant is None:
             gaps.append(
                 dict(
                     source_id=source,
                     page_id=p["id"],
-                    property_id=columns[field]["id"],
+                    property_id=binding["properties"][field]["id"],
                     field=field,
                     display=old[field],
                     precision="minute",

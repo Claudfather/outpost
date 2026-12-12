@@ -3,11 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass, field
 
-from model import SCHEMA, TASK_KEY, TASK_OPERATIONS, VALIDATOR, key, receipt, reduce_task, validate
-
-
-UUID = VALIDATOR.evolve(schema=SCHEMA["$defs"]["uuid"])
-POSITIVE = VALIDATOR.evolve(schema=SCHEMA["$defs"]["positive"])
+from model import POSITIVE, TASK_KEY, TASK_OPERATIONS, UUID, key, receipt, reduce_task, validate
 
 
 class Unavailable(PermissionError):
@@ -208,7 +204,6 @@ class Board:
             references = [row["result_ref"]]
         if any((*grant, ref) not in self.authority.visible_links for ref in references):
             raise Unavailable("unavailable")
-        candidate = deepcopy(self.records)
         direction = None
         action = row.get("action")
         if action == "post":
@@ -216,7 +211,6 @@ class Board:
                 raise ValueError("missing task")
             if new_task["source_message_id"] and not self.can_read_source(new_task, verified[0]):
                 raise Unavailable("unavailable")
-            candidate["tasks"].append(deepcopy(new_task))
         elif new_task is not None:
             raise ValueError("unexpected task")
         if action == "claim":
@@ -234,6 +228,9 @@ class Board:
             claimant = self._claim_permission(scope, verified, mode, direction)
         if action in ("recover", "reconcile") and grant not in self.authority.owners:
             raise Unavailable("unavailable")
+        candidate = deepcopy(self.records)
+        if new_task is not None:
+            candidate["tasks"].append(deepcopy(new_task))
         candidate[table].append(deepcopy(row))
         validate(candidate)
         self.records = candidate
