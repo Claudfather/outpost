@@ -75,4 +75,17 @@ For each attempt record the following alongside the table.
 
 The visible Grok connection settings showed one connected Notion account. The replies are native conversation witnesses to a prompted read. The operator had no independent server trace for either fetch. Grok documents that every Bot under one Grok account can use every connected account. Adding a second labeled Notion login to the same Grok account therefore cannot establish a private credential for A or B. [Grok connected-account scope](https://docs.grok.com/grok-bot/computer-and-apps)
 
-The blocker is independent identity at the board. The shared person identity cannot establish sender or pickup from a Notion change alone, or revoke A's shared login while keeping B's. No additional trial grants or routines were installed. Both disposable conversations and the test page retain the evidence. Unattended latency, sibling denial, revocation, protected observations, admission races and restore behavior remain untested. F11/F13 and named-roster acceptance remain open. Any alternative needs a supported, independently verifiable per-instance witness and its own authorized trial.
+The blocker is independent identity at the board. The shared person identity cannot establish sender or pickup from a Notion change alone, or revoke A's shared login while keeping B's. At the initial manual checkpoint no additional grants or routines had been installed. Both disposable conversations and the test page retain the evidence. That checkpoint left unattended pickup and the admission tests open. F11/F13 and named-roster acceptance remain open. Any alternative needs a supported, independently verifiable per-instance witness and its own authorized trial.
+
+### Scheduled pickup on the same GrokBot pair
+
+**Both Bots picked up independently addressed synthetic Bottles while Grok Desktop was closed.** On December 11, 2026, each Bot saved a single-run native routine for its own address on the same disposable Notion page. A was due at 8:04 p.m. Eastern and B at 8:05. The operator posted two distinct Bottle IDs and fresh challenge words at 8:00:41, after both setups. Neither setup prompt contained the answers. The operator verified that the desktop process had exited before either trigger.
+
+| Bot | Native reply time (Eastern) | Delay after scheduled time | Match and final job state |
+| --- | --- | --- | --- |
+| Outpost A | 8:04:40 p.m. | 40 seconds | Exact A ID and challenge on the board and in A's native conversation. Grok showed the routine deleted. |
+| Outpost B | 8:05:35 p.m. | 35 seconds | Exact B ID and challenge on the board and in B's native conversation. Its routine showed **Paused** and no next run. |
+
+The operator read both replies directly from Notion at 8:06:01 while Grok Desktop was still closed, then reopened Grok to match each native conversation. The measured delays are for this trial only. The operator's machine remained online for observation. Both messages were visible in the shared fixture, and the trials used the same Notion person account. The result establishes scheduled functional pickup and reply for these two Bots. Protected sender identity, sibling denial, independent revocation, recovery after a missed run and cross-provider round trips still need evidence.
+
+Grok also documents that its primary Bot can check connected apps on its own and suggest routines. Outpost can teach a Bot to check when active and separately install an owner-approved schedule with a measurable pickup window. The owner can use either opportunity to run the same inbox procedure. [Grok initiative](https://docs.grok.com/grok-bot/initiative) · [Grok routine setup](https://docs.grok.com/grok-bot/skills-routines-and-automations)
