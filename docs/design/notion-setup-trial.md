@@ -4,6 +4,8 @@ On December 11–12, 2026, one existing personal Notion connection created and r
 
 ## What ran in Notion
 
+The [setup guide](../setup/notion-trial.md) gives the exact developer settings, board configuration, API requests, provider routines and cleanup steps used for these observations.
+
 | Check | Observed result |
 | --- | --- |
 | Create the board | Created a child page and three databases from the repository mapping. Read back 8 participant properties, 16 message properties and 12 task properties. Created a Tasks board view and verified its grouping by status. |
