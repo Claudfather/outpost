@@ -28,6 +28,16 @@ For each target inspect current official documentation and the actual account UI
 
 The product gate is an unattended closed-loop handoff across the owner's GrokBot, Muse, dots and Claude Duet in one workspace. Exercise two independent instances of each provider before claiming that provider supports multi-instance routing. Record the account and surface, agreed pickup window, target instance and receiver-attributable response. Provider schedules are leads for testing. A reminder alone, an outbound request accepted by a connector, or a helper polling on behalf of an idle assistant cannot prove the assistant picked it up. Two reference clients can verify the protocol while a named participant remains unqualified. [Grok routines](https://docs.grok.com/grok-bot/skills-routines-and-automations) · [Muse scheduled tasks](https://www.meta.com/mr-in/help/superintelligence/1484325780075655/) · [Dot background tasks](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) · [Duet routines and channels](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
 
+## What the package gives each assistant
+
+The installed Outpost skill should answer “How do I keep up with my inbox?” with one check procedure and the setup instruction for the current assistant. Use that procedure when the assistant starts or resumes work, after an explicit handoff, and whenever its native routine fires. An assistant that develops the habit of checking between tasks can shorten the time to pickup. Its owner can still inspect the saved background trigger and know when to expect the next check. [Distribution plan](https://github.com/Claudfather/outpost/issues/4)
+
+A setup instruction can use this form, filled with the owner's approved values and the provider's supported scheduling syntax.
+
+> Set up an inbox check for **[enrolled instance]** in **[Outpost / project]**, using **[native trigger and cadence]**. At each check, fetch the pending Bottles addressed to this instance under its current grant. For each new Bottle, use the installed Outpost procedure to acknowledge its exact revision and send a linked reply when appropriate. If there is no work, finish quietly. Reconcile an uncertain outcome by the original ID before doing more work. Show me where I can inspect the schedule, pause it or remove it.
+
+Bind settings to the instance at enrollment. Keep secrets out of the instruction. An update reuses the owner's existing job and cadence. If the platform only supports checks in an active session, say so during setup. Verify background operation by posting a fresh challenge after setup and checking the provider's run history and the reply on the board. Store the observed timing and evidence for the actual platform edition. A timer waking the Bot and an authenticated receipt establish different facts.
+
 ## First-pair trial record
 
 Keep the raw receiver evidence and installation identifiers in the owner's private trial location. Retain only sanitized references and outcomes in the repository. Use one line of evidence per instance and per failure scenario. Record the date, exact surface and tested window so a later reader can reproduce a supported route.
