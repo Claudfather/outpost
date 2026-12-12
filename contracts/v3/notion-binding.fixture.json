@@ -48,7 +48,6 @@
         "recipient_id": {"id": "p11", "type": "rich_text"},
         "task_id": {"id": "p12", "type": "rich_text"},
         "purpose": {"id": "p13", "type": "rich_text"},
-        "writer": {"id": "p14", "type": "rich_text"},
         "attribution": {"id": "p15", "type": "rich_text"},
         "evidence_ref": {"id": "p16", "type": "rich_text"},
         "Task": {"id": "p17", "type": "relation", "relation": {"data_source_id": "00000000-0000-4000-8000-000000000821"}},

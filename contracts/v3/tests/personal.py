@@ -1,15 +1,14 @@
 """Offline conformance for one Personal project. No admission or execution APIs."""
 
+from hashlib import sha256
 import json
 from graphlib import TopologicalSorter
 from pathlib import Path
-import sys
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.append(str(ROOT.parent / "v2" / "tests"))
 
 
 def load(name):
@@ -23,6 +22,8 @@ OPERATIONS = Draft202012Validator(
     registry=Registry().with_resource("records.schema.json", Resource.from_contents(SCHEMA)),
     format_checker=FormatChecker(),
 )
+SCOPE = ("outpost_id", "project_id")
+EDITION = ("contract_major", "contract_minor", "projection_revision")
 KEYS = dict(participants="instance_id", tasks="task_id", messages="message_id", observations="observation_id")
 
 
@@ -30,22 +31,24 @@ def normalized(data):
     return {**data, **{t: sorted(data[t], key=lambda row: row[k]) for t, k in KEYS.items()}}
 
 
-def _validate(schema, data):
-    try:
-        schema.validate(data)
-    except ValidationError as exc:
-        raise ValueError(f"invalid Personal record at {exc.json_path}") from None
-
-
 def validate(data):
     """Reject ambiguous graphs before projection. Structural validity conveys no trust."""
-    _validate(RECORDS, data)
+    try:
+        RECORDS.validate(data)
+    except ValidationError as exc:
+        raise ValueError(f"invalid Personal record at {exc.json_path}") from None
+    if any(type(data[k]) is not int for k in EDITION):
+        raise ValueError("edition must use integer tokens")
     indexes = {}
     for table, field in KEYS.items():
         indexes[table] = {row[field]: row for row in data[table]}
         if len(indexes[table]) != len(data[table]):
             raise ValueError(f"duplicate identity in {table}")
 
+    for table in ("messages", "observations"):
+        for row in data[table]:
+            if type(row["revision"]) is not int or type(row.get("parent_revision")) not in (int, type(None)):
+                raise ValueError("revision must use integer tokens")
     messages = indexes["messages"]
     graph = TopologicalSorter()
     for mid, message in messages.items():
@@ -86,12 +89,22 @@ def statement(data, message):
     }
 
 
-def assess(data, policy, proof):
+def digest(row):
+    payload = json.dumps(row, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return sha256(payload.encode()).hexdigest()
+
+
+def message_key(data, message):
+    return data["outpost_id"], data["project_id"], message["message_id"], message["revision"]
+
+
+def assess(data, policy, proof, originals):
     """Return discussion assessments. All trusted inputs are external to the snapshot.
 
+    originals pins prior digests by scope, message and revision outside the board.
     policy is the current owner snapshot keyed by scoped instance and purpose.
     proof checks the independent, original evidence against the expected binding.
-    Neither callback can be sourced from message data.
+    None of these inputs can be sourced from the current editable snapshot.
     """
     validate(data)
     scope = data["outpost_id"], data["project_id"]
@@ -101,12 +114,13 @@ def assess(data, policy, proof):
         receiver = (*scope, m["recipient_id"], "receive")
         expected = policy.get(sender)
         outcome = "hold"
-        if expected and policy.get(receiver):
+        unchanged = originals.get(message_key(data, m)) == digest(m)
+        if unchanged and expected and policy.get(receiver) is True:
             level, binding = expected
             if level == "declared" and m["attribution"] == level and binding is None:
                 outcome = "declared"
             elif level in ("signed", "verified") and m["attribution"] == level and binding:
-                if proof(binding, statement(data, m)):
+                if proof(binding, statement(data, m)) is True:
                     outcome = level
         outcomes[m["message_id"]] = outcome
     return outcomes

@@ -4,12 +4,10 @@ from copy import deepcopy
 import json
 from uuid import uuid4
 
-from personal import KEYS, load, normalized, validate
-import notion  # Frozen v2 plain-text, number and exact-time codecs.
+from personal import EDITION, SCOPE, KEYS, digest, load, normalized, validate
+from legacy import notion  # Frozen v2 plain-text, number and exact-time codecs.
 
 LAYOUT = load("notion-binding.fixture.json")
-EDITION = ("contract_major", "contract_minor", "projection_revision")
-SCOPE = ("outpost_id", "project_id")
 TIMES = dict(participants="reported_at", messages="submitted_at", observations="observed_at")
 LINKS = {
     "messages": {
@@ -24,6 +22,8 @@ LINKS = {
 
 def binding(table, row):
     # Retain routing IDs and revisions before showing names or text as titles.
+    if table in ("messages", "observations"):
+        return {"table": table, KEYS[table]: row[KEYS[table]], "digest": digest(row)}
     return {"table": table, **{k: v for k, v in row.items() if k.endswith(("_id", "revision"))}}
 
 
@@ -41,9 +41,13 @@ def encode(data):
     validate(data)
     saved = deepcopy(LAYOUT)
     saved.update({k: data[k] for k in SCOPE})
+    observed = dict(deepcopy(saved), pages=[], has_more=False)
+    # The trusted connection maps native creator IDs to public labels.
+    saved["writers"] = {str(uuid4()): label for label in
+                        {m["writer"] for m in data["messages"] if m["writer"] is not None}}
+    creators = {label: {"object": "user", "id": uid} for uid, label in saved["writers"].items()}
     saved["pages"] = {str(uuid4()): binding(t, r) for t in KEYS for r in data[t]}
     ids = index(saved["pages"])
-    observed = dict(deepcopy(saved), pages=[], has_more=False)
     for table, source in observed["tables"].items():
         schema = source["properties"]
         source["properties"] = {s.pop("label", f): s for f, s in schema.items()}
@@ -63,6 +67,7 @@ def encode(data):
                 props[spec.get("label", field)] = dict(prop, id=spec["id"])
             observed["pages"].append({
                 "object": "page",
+                "created_by": creators.get(row.get("writer")),
                 "id": ids[table, row[KEYS[table]]],
                 "parent": {"type": "data_source_id", "data_source_id": source["data_source_id"]},
                 "properties": props,
@@ -158,6 +163,9 @@ def restore(saved, observed):
             pin = pending.pop(page["id"])
             table = pin["table"]
             row = read_page(page, table, saved["tables"][table], ids)
+            if table == "messages":
+                author = page["created_by"]
+                row["writer"] = None if author is None else saved["writers"][author["id"]]
             if pin != binding(table, row):
                 raise ValueError("changed page identity or routing")
             result[table].append(row)

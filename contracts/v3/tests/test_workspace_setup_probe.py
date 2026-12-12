@@ -140,3 +140,17 @@ class PersonalProbe(unittest.TestCase):
         self.assertEqual(restore(self.saved, self.observed), normalized(self.data))
         self.rejected(self.pages("messages")[-1]["properties"]["parent_revision"], "number", 2, None)
         self.rejected(self.pages("observations")[0]["properties"]["revision"], "number", 2, None)
+
+    def test_rewritten_text_and_native_creator_conflict_with_original_binding(self):
+        question = self.pages("messages")[2]
+        title = question["properties"]["Message"]["title"][0]["text"]
+        self.rejected(title, "content", "New question with the same revision")
+        self.assertNotIn("writer", question["properties"])
+        self.rejected(question, "created_by", None, {"object": "user", "id": str(uuid4())})
+        # A complete rewrite still leaves a valid shape. The prior digest must catch it.
+        prior = self.pages("messages")[1]["properties"]
+        prior["purpose"]["rich_text"][0]["text"]["content"] = "question"
+        prior["attribution"]["rich_text"][0]["text"]["content"] = "declared"
+        prior["evidence_ref"]["rich_text"] = []
+        with self.assertRaisesRegex(ValueError, "changed page"):
+            restore(self.saved, self.observed)

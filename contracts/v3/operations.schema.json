@@ -13,9 +13,9 @@
     "record"
   ],
   "properties": {
-    "contract_major": { "const": 3 },
-    "contract_minor": { "const": 0 },
-    "projection_revision": { "const": 1 },
+    "contract_major": { "$ref": "records.schema.json#/properties/contract_major" },
+    "contract_minor": { "$ref": "records.schema.json#/properties/contract_minor" },
+    "projection_revision": { "$ref": "records.schema.json#/properties/projection_revision" },
     "outpost_id": { "$ref": "records.schema.json#/$defs/uuid" },
     "project_id": { "$ref": "records.schema.json#/$defs/uuid" },
     "op": {
@@ -32,7 +32,13 @@
         "op": {
           "const": "discuss"
         },
-        "record": { "$ref": "records.schema.json#/$defs/message" }
+        "record": {
+          "$ref": "records.schema.json#/$defs/message",
+          "properties": {
+            "writer": { "type": "null" },
+            "attribution": { "enum": ["declared", "signed"] }
+          }
+        }
       }
     },
     {

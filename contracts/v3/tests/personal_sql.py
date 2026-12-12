@@ -3,12 +3,10 @@
 from contextlib import contextmanager
 import json
 
-from personal import KEYS, ROOT, SCHEMA, normalized, validate
-from model import predecessor
-from relational import transaction
+from personal import EDITION, SCOPE, KEYS, ROOT, SCHEMA, normalized, validate
+from legacy import predecessor, transaction
 
-SCOPE = ("outpost_id", "project_id")
-PROJECT = (*SCOPE, "contract_major", "contract_minor", "projection_revision")
+PROJECT = (*SCOPE, *EDITION)
 FIELDS = {
     table: SCHEMA["$defs"][table.removesuffix("s")]["required"]
     for table in KEYS
