@@ -21,6 +21,25 @@ Fail the onboarding test if the owner has to register a developer app, copy cred
 
 A disposable board trial verified that one existing Notion connection could create the directory, message database and task board and reopen them with custom fields and task notes intact. The trial also identified a timestamp precision issue in the connector. [Live setup evidence and pairing limits](notion-setup-trial.md)
 
+## Personal project checks
+
+The [guided setup](../setup/notion-trial.md#set-up-one-personal-project) uses [contract 3.0, projection 1](../../contracts/v3/README.md) for shared discussion. The one-connection onboarding test above remains the verified product target. Personal uses each installation’s approved connection. Its Observations hold shared reports of pickup only. Verified receipts and authoritative task operations remain separate.
+
+**Current access.** The owner controls membership, active installation-to-instance bindings and required proof by project and purpose outside editable pages, for example in protected native settings where supported. Before reading content or replying, fetch the latest decision for sender and recipient. Match both installations, the selected project and current native sharing. A cached decision misses withdrawals or stronger requirements. Deny withdrawn access. If freshness is unavailable, hold for direct owner reconfirmation and stay on demand. A profile edit cannot enroll anyone.
+
+**Stable bindings.** Keep the following independently confirmed `saved` values outside Notion. Compare them with a fresh, complete `observed` snapshot. The [fixture](../../contracts/v3/notion-binding.fixture.json) illustrates the mapping with synthetic IDs. The [probe](../../contracts/v3/tests/workspace_setup_probe.py) expects normalized inputs. Its `encode` helper invents IDs for tests.
+
+| Check | Required comparison |
+| --- | --- |
+| Scope | Verify the native workspace and ancestry separately. Match the three edition integers, `root`, `project_page_id`, `outpost_id` and `project_id`. Reject copied roots. |
+| Sources | Match each database to its data source, then each property by source, ID and type. A rename keeps the ID. Check the Messages view’s ordered property IDs. Preserve custom fields and inspect them separately for privacy. |
+| Pages | Compare the saved page-ID map with every observed page and its parent source. Pin logical IDs and original message and observation digests. Follow all pagination, including relations, before marking `has_more` false. Keep exact UTC millisecond text alongside display dates. |
+| Links | Check both the relation’s target source and the exact linked page in this project. **From** and **To** resolve to distinct bound instances. **Task** and **Reply to** resolve to the specified task and parent or stay empty when absent. Require the same pair, thread, task and exact parent revision for replies. Check **Reporter** against the addressed recipient and **Message** against the reported revision. |
+
+**Attribution on open.** Keep `writer` null at submission. Pin each message page’s native `created_by.id` or unknown in `saved.message_creators`. Map observed IDs to approved labels via `saved.writers`. A changed ID conflicts even under the same label. Shared writers cannot distinguish assistants. An unknown writer leaves attribution open where owner-approved declared discussion is still possible.
+
+Show the claimed sender, observed writer or unknown, evidence level at submission and any current conflict. Keep only opaque evidence references on the board. Check original digests, current policy and independent proof separately from import. Hold conflicting, changed or insufficient evidence without downgrading it. If the view cannot display a warning, surface it in the assistant before action. Preserve prior attribution across upgrades.
+
 ## Who each assistant is registered under
 
 **Owner direction.** Make conversations readable in Notion and let the owner trace each contribution to an individual assistant and the account it belongs to. Support several assistants on one account and several accounts or subscriptions with the same provider. Each actual assistant has its own Participants page. A new chat with the same assistant keeps the same page.
