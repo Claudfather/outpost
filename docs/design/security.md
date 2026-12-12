@@ -17,6 +17,12 @@ Outpost is a privileged interface to autonomous software agents. A seemingly har
 | Availability and abuse | Request bounds, rate limits, quotas, timeouts, expiry, backpressure and controlled recovery; no unbounded queue or retry loops |
 | Misleading success | Record only observed delivery/result states; distinguish transport acceptance from core admission and review |
 
+## Standalone checkout and time integrity
+
+- A monitor cannot turn a chat instruction or an owner recovery grant into a directed checkout. Require a verified human with explicit project direction permission, the designated assistant’s own current claim grant, both current enrollments and the exact task revision and request. Reject substitution before consuming the direction. Recheck the accepted mode before work. Restoring a receipt cannot revive permission.
+- A renamed Notion property keeps its ID. Reject a replacement that merely has the expected label. A rounded display date cannot establish the ordering of two events in one minute. Require independent exact evidence for legacy upgrades and hold pickup on gaps. Matching text and dates checks representation only. An editor can change both, so these fields cannot establish authorship or authority.
+- The [v2 conformance checks](../../contracts/v2/README.md) use synthetic authorization and a single writer. The live admission and claim-race proofs remain separate gates.
+
 ## First-slice review
 
 Document what authority the local host adapter runs under, how a principal proves identity, which core operation it may call, what process actually enforces project restrictions, and how results are filtered. If existing core reads expose a whole deployment or existing command owners require a human caller, do not proxy them as-is to external agents. First design a scoped, explicit extension.

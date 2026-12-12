@@ -137,6 +137,10 @@
         "id": "p%3A13",
         "type": "date"
       },
+      "submitted_at_exact": {
+        "id": "p%3Aexact",
+        "type": "rich_text"
+      },
       "authority_ref": {
         "id": "p%3Aauthority",
         "type": "rich_text"
@@ -181,6 +185,10 @@
       "observed_at": {
         "id": "p%3A7",
         "type": "date"
+      },
+      "observed_at_exact": {
+        "id": "p%3Aexact",
+        "type": "rich_text"
       },
       "evidence_ref": {
         "id": "p%3A8",
@@ -305,6 +313,10 @@
         "id": "p%3A6",
         "type": "date"
       },
+      "recorded_at_exact": {
+        "id": "p%3Aexact",
+        "type": "rich_text"
+      },
       "action": {
         "id": "title",
         "type": "title"
@@ -381,6 +393,10 @@
       "recorded_at": {
         "id": "p%3A6",
         "type": "date"
+      },
+      "recorded_at_exact": {
+        "id": "p%3Aexact",
+        "type": "rich_text"
       },
       "update_id": {
         "id": "title",

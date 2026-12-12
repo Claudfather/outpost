@@ -6,6 +6,8 @@
 
 ## 1. Create the board once
 
+These instructions target **contract 2.0, Notion projection 2**. The planner covers Participants, Messages and Tasks only. Messages now requires both the display date `submitted_at` and the rich-text property `submitted_at_exact`. The [December trial](../design/notion-setup-trial.md) used a custom **Exact timestamp trial** column and an earlier name-based check. Projection 2 has been exercised offline. Live upgrade remains open.
+
 1. Through the existing connection, create an empty child page called **Outpost setup trial · single connection** under the disposable parent. Fetch it. Keep both page IDs privately. The child is the board to grant later. Its parent is the control page that should remain inaccessible to the trial app.
 2. From the repository root, generate the three connector schemas with the command below. This example uses a synthetic root ID and runs entirely offline. For live use, populate `selected_root` from the owner's selection and `observed_root` and `children` from the fresh fetch. Only set `fresh_empty_page` for the empty page you just created.
 
@@ -16,30 +18,51 @@
    ```
 
 3. Expect `mode: create` and a `creates` array with **Participants**, **Messages** and **Tasks**, in that order. For each entry call the Notion connector's `create_database` with its `title`, its generated `schema`, and `parent: {"type":"page_id","page_id":"<board-id>"}`. The original run used full-page databases and the description `Disposable Outpost setup probe. Synthetic records only.` The title properties are `instance_id`, `message_id` and `title`, respectively. The trial used green/gray for active/revoked, blue/green for message/reply, and gray/blue/green for open/claimed/closed. Colors are optional. [Field names, types and fixture IDs](../../contracts/v2/notion-binding.fixture.json)
-4. Save the **returned** database and data-source references immediately after each create, outside the repository. Use the same URL representation on readback. Fixture IDs in Git represent sample data.
+4. Save the **returned** database and data-source IDs immediately after each create, outside the repository. For the new board, use an authorized REST read to match each database to its source and record every generated property's returned `id` and `type` under its logical key. Keep the encoded IDs exactly as received. If the connector only returns names and types, pause inspection until the read access in [step 3](#settings-for-the-earlier-schema-and-byline-experiments) is available. Never fill in IDs from a label or the fixture. [Notion property identity](https://developers.notion.com/reference/property-object)
+
+   This private binding example omits most properties for space. Populate all three maps before inspection.
 
    ```json
    {
      "root": "<board-id>",
+     "projection_revision": 2,
      "tables": {
-       "participants": {"database": "<participants-db-url>", "source": "<participants-collection-url>"},
-       "messages": {"database": "<messages-db-url>", "source": "<messages-collection-url>"},
-       "tasks": {"database": "<tasks-db-url>", "source": "<tasks-collection-url>"}
+       "participants": {"database": "<participants-db-id>", "source": "<participants-source-id>", "properties": {}},
+       "messages": {
+         "database": "<messages-db-id>",
+         "source": "<messages-source-id>",
+         "properties": {
+           "submitted_at": {"id": "d%3At", "type": "date"},
+           "submitted_at_exact": {"id": "x%3At", "type": "rich_text"}
+         }
+       },
+       "tasks": {"database": "<tasks-db-id>", "source": "<tasks-source-id>", "properties": {}}
      }
    }
    ```
+
 5. Call `create_view` on the returned Tasks database and data source with `name="Task board"`, `type="board"` and `configure='GROUP BY "status" SHOW EMPTY; SHOW "title", "claimant"'`. Fetch the database again. Check the view's source, group property and two displayed fields. Keep the default table view.
 6. Apply `ADD COLUMN "Owner trial note" RICH_TEXT` to the Tasks data source. Use `create_pages` with that source as the parent to create **Verify guided board setup**. Supply synthetic UUIDs for `outpost_id`, `project_id`, `task_id` and `creator_id`, and set `status` to `open`. Set `criteria` to `The setup check reuses the same boards and preserves the owner's note.` Set **Owner trial note** to `Keep this owner-added field on repeat setup.` In the page body, add the heading **Synthetic progress note** and the paragraph `This note was added after the board was created. A second setup should preserve it.` This exercises both the database properties and the page body.
 
 ### Reconnect and test a partial setup
 
-Fetch the board, all three data sources, and the task page afresh. Pass the planner a JSON object containing `selected_root`, `observed_root`, the saved `binding`, `children` as the observed list of database/source pairs, and `schemas` keyed by source URL. For each schema, use the connector's property map with its reported `type` and select `options`. The connector reports rich text as `text`. Run `python3 -B contracts/v2/tests/workspace_setup_probe.py < snapshot.json` in a fresh process. Expect `{"mode":"reuse","creates":[]}`. Independently re-read the custom property and paragraph. [Worked snapshot and negative cases](../../contracts/v2/tests/test_workspace_setup_probe.py)
+Fetch the board, its child database/source pairs and the task page afresh. For each saved database, verify `GET databases/<database-id>` lists the bound data source. Fetch `GET data_sources/<source-id>` and check the returned ID. Build a private `snapshot.json` with these inputs.
 
-Rename the trial task property `criteria` to `Completion criteria`. Expect `blocked`, an empty create list and exit status 1. Restore its name and check for `reuse`. Remove the Tasks binding in a **copy** of the saved manifest and repeat inspection against the real board. It should block again. If a create response goes missing in a future run, inspect existing IDs before attempting another create. A deliberately incomplete manifest simulated the missing receipt in this run.
+- `selected_root` and `observed_root` hold the selected and fetched board IDs. Use the saved manifest above as `binding`. Keep it independent of the new observation.
+- `children` is the observed list of `{"database": "<database-id>", "source": "<source-id>"}` pairs.
+- `schemas` maps each source ID to its fresh REST `properties` object, including `select.options` for select fields. A renamed entry might read `"Exact UTC": {"id":"x%3At","type":"rich_text","rich_text":{}}`. The old connector's `text` label alone cannot verify identity.
+
+Run `python3 -B contracts/v2/tests/workspace_setup_probe.py < snapshot.json` in a fresh process. Expect `{"mode":"reuse","creates":[]}` even after renaming `criteria` to `Completion criteria` with its original ID. Independently check the custom property and paragraph. In separate **copies** of the snapshot, remove the Tasks binding or replace only the ID under `submitted_at_exact`. Each should return `blocked`, an empty create list and exit status 1. [Worked snapshot and negative cases](../../contracts/v2/tests/test_workspace_setup_probe.py)
+
+### Inspect an older or interrupted setup
+
+An unversioned or incomplete manifest blocks reuse. Keep the previous manifest and board readable. Match the original board, collections and property IDs against saved receipts. If a create response is missing, reconcile it before any retry. Never mark this board fresh. Prepare a separate migration preview and obtain owner approval before changing the schema or binding. Preserve custom fields, including any trial text column.
+
+For populated Messages, match each exact UTC value to an independent original record using its Outpost, project, message ID and revision. If only a rounded date survives, retain its known precision for inspection and hold migration and pickup. In the approved migration, add a separate rich-text property, record its returned ID under `submitted_at_exact` and populate it from the verified originals. Use a free display name if the preferred name is taken. Resume by saved IDs after interruption. Switch to the projection 2 manifest only after comparing all rows and bindings. The probe checks schema only. It never writes, grants access or verifies an upgrade.
 
 ## 2. Put the reference participants and messages on the board
 
-Run these from the repository root. The first two commands rerun the three offline tests. The final command generates a fresh synthetic record set for a disposable board. Keep the same output file through its write and readback. Each invocation generates new IDs, timestamps and signing keys.
+Run these from the repository root. The first two commands rerun the offline setup and pairing tests. The final command generates a fresh synthetic record set for a disposable board. Keep the same output file through its write and readback. Each invocation generates new IDs, timestamps and signing keys.
 
 ```sh
 python3 -B -m unittest discover -s contracts/v2/tests -p 'test_workspace_setup_probe.py' -v
@@ -49,11 +72,11 @@ python3 -B contracts/v2/tests/test_pairing_witness.py --synthetic-records > "$ou
 printf '%s\n' "$outpost_trial_dir/accepted.json"
 ```
 
-| Source in `accepted.json` | What the operator wrote through the existing connection |
+| Source in `accepted.json` | How to populate the projection 2 trial |
 | --- | --- |
 | `clients` | One Participants page per client. Map `id` to `instance_id`, `label` to `display_name` and `fingerprint` to `enrollment_ref` with the prefix `fixture-sha256:`. Use the exported Outpost ID, provider `outpost-test-fixture` and surface `local signing process`. A is revoked at generation 2. B is active at generation 1. |
 | `admitted` | One Messages page per admitted operation. Copy each message and request ID, sender, recipient, body, content fingerprint, actor fingerprint and submission time. Use the exported Outpost and project IDs. Each is a root message with `thread_id = message_id`, revision 1, empty parent fields, operation `message` and `authority_ref = fixture-pair-generation-1`. |
-| `admitted[].submitted_at` | Write the original UTC value to the mapped date property. For the precision test also add a rich-text property named **Exact timestamp trial** on Messages and copy the same string there. This extra property was a trial customization. |
+| `admitted[].submitted_at` | Write the original UTC instant to both bound properties. For example, use `2026-12-12T12:30:01.123Z` as the date start and as unlinked plain text in `submitted_at_exact`. On readback, require exact text equality even if the date shows `12:30:00.000Z`. |
 
 Query the full Messages source, fetch each returned page, and match the three message IDs and fields against the saved export. The expected senders and recipients are A → B, B → A and B → B after A's revocation. These are local reference clients with disposable signatures. Native Grok and Muse runs use the procedure in step 5.
 
@@ -104,8 +127,8 @@ The trial used a temporary local receiver. Configure your OAuth test client with
 
 | Experiment | Requests and readback |
 | --- | --- |
-| Inspect physical fields | For each saved pair, `GET databases/<database-id>`, match its `data_sources[].id`, then `GET data_sources/<source-id>`. Save each required `properties[name].id`. The trial found 8, 17 and 13 distinct IDs after the two custom fields were added. |
-| Follow a rename | On Messages, `PATCH data_sources/<source-id>` with `{"properties":{"<exact-text-property-id>":{"name":"Exact timestamp trial (rename check)"}}}`. Fetch and compare the ID. Restore the original name by ID even if the comparison fails, then fetch again. |
+| Inspect physical fields | For each saved pair, `GET databases/<database-id>`, match its `data_sources[].id`, then `GET data_sources/<source-id>`. Save each required `properties[name].id`. The earlier trial found 8, 17 and 13 distinct IDs after adding two custom fields. Projection 2 starts with 8, 17 and 12 required properties. |
+| Follow a rename | On a fresh disposable Messages source use the bound `submitted_at_exact` ID. The earlier experiment used the custom column's ID. Send `PATCH data_sources/<source-id>` with `{"properties":{"<exact-text-property-id>":{"name":"Exact timestamp trial (rename check)"}}}`. Fetch and compare the ID. Restore the original name by ID even if the comparison fails, then fetch again. |
 | Check milliseconds | `POST data_sources/<messages-source-id>/query` with `{"page_size":10}`. Fetch each result with `GET pages/<page-id>`, match its title value to the exported message ID and address fields by stable property ID. `PATCH pages/<page-id>` with `{"properties":{"<date-property-id>":{"date":{"start":"<original-UTC-instant>"}}}}`. Fetch again and compare the two fields to the original input. The live date preserved 0 of 3 exact instants. The text preserved 3 of 3. |
 | Check comment names | For each of **Setup check A via Outpost** and **Setup check B via Outpost**, send `POST comments` with the JSON below and a distinct synthetic text marker. Read `GET comments?block_id=<board-id>` and match each response by comment ID. Compare `display_name.resolved_name` and `created_by.id` with the requested labels and installation's bot ID. Open the board as the owner to check the displayed bylines. On an uncertain write, inspect the original marker before retrying. |
 
