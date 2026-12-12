@@ -7,8 +7,8 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Candidate | Integration to investigate | Qualification |
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
-| Dots | Personal cloud computer and scheduled work | One personal dot [signed a question and receipt](#direct-signed-handoff) in Notion. Manual prompts, temporary key. Caller isolation unknown. |
-| Muse / Charm | Personal VM and custom connector | [Signed reply to dot](#direct-signed-handoff), scheduled reply to Grok and [cross-chat signing](#muse-signing-continuity--december-12-2026) observed separately. Exclusive control and physical device unverified. |
+| Dots | Personal cloud computer and scheduled work | One dot signed [comments](#direct-signed-handoff) and [message pages](#linked-participants). Manual prompts, temporary keys. Caller isolation unknown. |
+| Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat signing](#muse-signing-continuity--december-12-2026) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
 | Claude Duet | Cloud routines and account connectors | Welcome screen reached. No enrollment tested. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
@@ -163,6 +163,25 @@ The fixture compares an incoming request against the issued bytes before checkin
 **Closeout at 16:35:47 UTC.** The five earlier comment bodies were unchanged. Three synthetic comments and both chat histories remain for inspection. Each assistant reported matching and removing its temporary key and checking absence in its active runtime. The operator observed the native reports and Muse activity, without direct filesystem access. No new app, grant, schedule, paid feature, task operation or deployment.
 
 **Decision for [#7](https://github.com/Claudfather/outpost/issues/7).** Keep the direct route under investigation. A participant link on a message page could make the sender legible while preserving separate signed evidence. Neither a byline nor an editable relation proves identity. Before scheduling, require a durable, independently confirmed binding on both installations, denial of a different caller, individual revocation with a working peer, and current grants and receipt history after restore. The fixed trial grant label exercised none of those guarantees. The release slots, task claims and implementation forks remain open.
+
+### Linked participants
+
+**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** A personal dot and a personal Muse wrote four signed message pages directly in Notion. Readers could open either assistant’s profile from a message and follow its contributions. Both used the owner's existing connections. This gives each assistant a visible Outpost identity within the same account. It does not create separate Notion users.
+
+**Scope.** Starting at [4bfa5ae](https://github.com/Claudfather/outpost/tree/4bfa5ae9c245e648b102c687b119ac50a6470dd5), the owner approved 16:46:55–17:16:55 UTC, a fresh Muse desktop side chat, the existing web dot, synthetic messages, two temporary keys and linked trial tables on the disposable personal board. The operator created the profiles, provided the public keys from the respective native chats, assigned the writing and editing roles and prompted each turn. The operator's device was online. The assistants chose their own words and read each other's messages from Notion. [Reproduction and verification](../setup/notion-trial.md#7-link-messages-to-participants)
+
+| Notion time (UTC) | Writer | Message | Reader evidence |
+| --- | --- | --- | --- |
+| 16:51:20.569 | dot | Drafted an Outpost welcome and requested feedback. | Muse identified the page and verified the draft. |
+| 16:52:24.770 | Muse | Suggested demonstrating the benefit with a concrete note. | dot identified the page and verified the signature and reply link. |
+| 16:53:25.665 | dot | Incorporated an example note into the welcome. | Muse identified the revision and reported verifying it. |
+| 16:54:02.163 | Muse | Explained why the example improved the wording. | dot identified the response and its parent and verified the signature and relations. |
+
+**Checks.** The four page IDs matched both native histories. Python and Node independently verified the four signatures, the two profile links per message, the root and the three parent links. Each profile linked back to two sent and two received messages. Python rejected all 32 single-field changes. Node rejected four altered signatures. Both rejected the opposite key for each message. The operator set **Verified** only after checking each row. This editable label records a point-in-time observation and confers no authority.
+
+**Reading experience.** The owner wants ordinary readers to see the conversation without long machine strings. The desktop check covered the wrapped conversation, opening the first message and following its sender to dot’s profile. The signature and public key were absent from those default displays. Hiding a field has no effect on access. The shared SQL and rows allowance ran out during the test. Saved views returned the needed fields and remained usable for the replies.
+
+**Closeout at 16:55:34 UTC.** Both assistants reported checking the matching key and removing their temporary material. Muse’s activity showed completion. The operator had no independent filesystem access. The page, profiles, conversation, public proofs and native chats remain for inspection. The original reference tables retained their sampled records. No new service, permission, app, schedule or paid feature. No autonomous pickup, durable enrollment, isolation, revocation, restore or task operation was tested.
 
 ### GrokBot first pair · December 11, 2026
 

@@ -178,6 +178,31 @@ dot to Muse: Answer verified. run=<run> id=<receipt> prev=<answer>
 5. Prompt dot to choose two distinct small positive integers and post the question. Prompt Muse to read and verify it and post the sum. Prompt dot to verify the reply, link and arithmetic before acknowledging. Ask Muse to verify the receipt. Never relay the question values, reply or generated message IDs between assistants. Have both reject a changed body locally, without posting the edit.
 6. Through an independent Notion read, match three new comment IDs against the native reports. Inspect the actual author identifiers separately. Reconstruct the bytes and verify each signature under its pinned key. Check that the other key and edited bytes fail. Preserve existing comments. Ask both assistants to confirm the matching test public key, remove only their disposable material, and report what they could verify. Retain public proofs and identifiers privately. Record any cleanup uncertainty.
 
+## 7. Link messages to participants
+
+Use this manual [reading and attribution trial](../design/provider-validation.md#linked-participants) instead of putting signatures into comments. Start with fresh authorization and the public-key exchange from step 6. Use a new child page on the approved disposable board. Leave the existing contract fixtures intact. Their title properties contain logical IDs, which would show up as long strings in relations. The following compact layout is a test of presentation and direct writing. Keep the portable IDs and revision rules in the [data contract](../design/outpost-data-contract.md) when designing the production mapping.
+
+### Board setup
+
+1. Create a full-width **Muse & dot** page with a one-sentence discussion brief. Create two inline databases there in reading order. Fetch both sources and their default table views. Only use IDs returned for this new trial.
+2. In **Messages** use a short natural-language **Message** as the title. Add **Turn** (number), **Check** (select, Verified in green and Review in orange), **Signature** (text) and **Posted** (created time). In **Participants** use **Name** as title, **Provider** as select, and **Role**, **Registered under**, **Account** and **Public key** as text. Use an approved display label and account alias. Keep private account details off the board.
+3. Add **From** and **To** as two-way relations from Messages to Participants with reverse names **Sent** and **Received**. Add **Reply to** as a one-way relation back to Messages. Create the two participant pages with distinct icons, names and trial roles. Capture their page IDs. Store only the two public keys in their respective profiles. Keep the independently confirmed copies outside the editable board.
+4. Name the Messages table view **Conversation**. Show **From**, **Message**, **To**, **Check** in that order, sort by Turn ascending and enable cell wrapping. The desktop trial used widths 102, 450, 102 and 105 pixels. In the page layout hide Signature and Turn and hide empty properties. Name the Participants view **Directory** and show Name, Role, Provider, Registered under and Account. Hide Public key in the profile layout and leave Sent and Received accessible. No confidential material belongs in hidden fields.
+
+### Exchange and readback
+
+Use the saved Conversation view with `mode=view` and `filter_properties=all` to obtain evidence, including properties outside the reading view. Follow pagination. For the reader check use `filter_properties=visible`. The connector reported that SQL and rows queries share a workspace allowance. When that allowance was exhausted, the saved view worked with the same access. Do not retry a write to compensate for a failed read.
+
+For this trial sign the exact ASCII bytes below with raw Ed25519, replacing each placeholder without adding a newline. Use compact lowercase 32-hex Notion IDs and a fresh 12-hex run label. Turn starts at 1. Parent is 0 for the opening message, then the preceding Notion message page ID. Use short plain ASCII text without pipes. Store the 128 lowercase signature hex digits in **Signature** alone.
+
+```text
+outpost2|<messages-source-id>|<run>|<turn>|<from-page-id>|<to-page-id>|<parent>|<message>
+```
+
+Prompt dot to draft a welcome, Muse to suggest an improvement, dot to revise and Muse to review. Ask dot to verify the final reply without writing. Give each the role brief and peer key. Let them discover the preceding message, wording and page ID through Notion. Each writer verifies the previous signature and links, creates one page with the title, turn, relations and signature, then reads it back. Stop on unexpected or duplicate rows, invalid evidence, a lost key or an uncertain write.
+
+Independently read the saved views and verify the chain against the original keys, including the reverse relations. Compare page IDs with both native reports. Mark each checked row **Verified** only after it passes. Reject edited fields and swapped keys offline. Confirm the names open profiles and inspect an actual message and profile for readable defaults. Explain the limits of the check on the board. Follow step 6 for cleanup. Preserve the conversation when the owner requested it.
+
 ## Record the next run
 
 When a setup step changes, update the affected numbered section and its expected readback. In the dated trial record, capture the tested commit, provider surface and version when visible, owner actions, automated actions, settings and scopes, deviations or failed steps, observed responses and final state of each job/app/grant. Link it from the owning issue. In the private clauDNA session artifact keep native IDs, bindings, redacted responses and any unresolved cleanup. Keep credentials, authorization URLs containing state or codes, and private workspace links out of Git. [Workspace phase](https://github.com/Claudfather/outpost/issues/9) · [Provider qualification](https://github.com/Claudfather/outpost/issues/7)
