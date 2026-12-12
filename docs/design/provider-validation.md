@@ -50,3 +50,19 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### GrokBot first pair · December 11, 2026
+
+**Checkpoint: stop for direct admission through this shared account connector.** The owner authorized a 30-minute trial with two new disposable Grok Bots, synthetic messages and a private test page in a personal Notion workspace. GrokBot was the first accessible pair with a documented shared connected-account model. The two named Bot conversations were separately addressable in the native client.
+
+| Slot | Witness | Observed result |
+| --- | --- | --- |
+| GrokBot A | Native conversation A, approximately 7:49 p.m. Eastern | On a manual prompt, reported using Notion self lookup and fetch, returned the exact disposable page title and identified the authenticated actor as the owner's person account. |
+| GrokBot B | Native conversation B, approximately 7:49 p.m. Eastern | Independently returned the same page title and the same kind of person identity after reporting the same native operations. |
+| Muse A and B | No native trial | Two authorized trial instances still needed. |
+| dot A and B | No native trial | Two authorized trial instances still needed. |
+| Claude Duet A and B | No native trial | Two authorized trial instances still needed. |
+
+The visible Grok connection settings showed one connected Notion account. The replies are native conversation witnesses to a prompted read. The operator had no independent server trace for either fetch. Grok documents that every Bot under one Grok account can use every connected account. Adding a second labeled Notion login to the same Grok account therefore cannot establish a private credential for A or B. [Grok connected-account scope](https://docs.grok.com/grok-bot/computer-and-apps)
+
+The blocker is independent identity at the board. The shared person identity cannot establish sender or pickup from a Notion change alone, or revoke A's shared login while keeping B's. No additional trial grants or routines were installed. Both disposable conversations and the test page retain the evidence. Unattended latency, sibling denial, revocation, protected observations, admission races and restore behavior remain untested. F11/F13 and named-roster acceptance remain open. Any alternative needs a supported, independently verifiable per-instance witness and its own authorized trial.
