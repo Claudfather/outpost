@@ -10,7 +10,7 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants) and [reused a test key after web reload](#personal-connection-continuity). No confirmed private persistent location. |
 | Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
-| Claude Duet | Cloud routines, channel instructions and account connectors | [Read ordinary settings across channels and signed once in memory](#duet-web). No durable signer or unattended pickup verified. |
+| Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). No verified installation or unattended pickup. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
@@ -54,7 +54,7 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 | Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
 | dot A | Shared Notion author, separate Ed25519 test key | Manual, Dec 12 | [Signed question and receipt](#direct-signed-handoff), [two signed turns](#personal-connection-continuity) | Key removed per dot. Persistent storage unconfirmed. No test settings written per dot. |
 | dot B | No second installation established | Unscheduled | None | Dec 12 screen. Need a separate dot with its own authority. |
-| Claude Duet A | One assistant, two channels, one disposable key | Manual, Dec 12 | [Settings readback and one pairing proof](#duet-web) | No private key storage established. Duet reported process exit and removal of both trial paths. |
+| Claude Duet A | One assistant, two channels, one disposable key | Manual, Dec 12 | [Settings readback and one pairing proof](#duet-web) | [No isolated signer established](#duet-installation-identity). Duet reported process exit and removal of both trial paths. |
 | Claude Duet B | No second installation established | Unscheduled | None | Dec 12 screen. Need an independent installation beyond a channel. |
 
 For each attempt record the following alongside the table.
@@ -213,6 +213,25 @@ The owner approved the existing personal dot and personal Muse, then extended th
 **Cleanup.** After verifying an equivalent copy of the synthetic values, the operator saw a file deletion prompt and chose **Allow once**. Duet reported that it saw no confirmation prompt. The file disappeared first. The original channel reported removing the empty folder separately. A subsequent check from the second channel found neither path and reported no access error. These are reports from the same assistant. The operator could not inspect the underlying filesystem or backups. Both conversations remain. This approval concerned cleanup only.
 
 **Decision.** Channel files are a candidate for nonsecret settings. Keep private keys and registration email out of them. Duet could identify no installation-specific proof or revocation control in its available tools. That answer is a lead. Seek a supported signing capability usable again in a fresh run, with independent revocation and evidence that another caller cannot use it. Stop before scheduling or task checkout. The current grant and protected receipt checks in [#7](https://github.com/Claudfather/outpost/issues/7) still apply.
+
+### Duet installation identity
+
+**December 12, 2026 · 19:01–19:03 UTC · [#7, step A](https://github.com/Claudfather/outpost/issues/7) · [0268b64](https://github.com/Claudfather/outpost/tree/0268b64aca012f2a211ad13120496fb2e9958b4d).** Stop at the identity check for personal Duet. We found no supported way on this surface to prove that only the enrolled Duet can authorize a fresh operation. This leaves fresh-run signing and live revocation untested. [Repeat the inspection](../setup/notion-trial.md#check-duet-installation-identity)
+
+The owner approved a follow-up on the same personal Ultra account. The operator inspected Duet web in Chrome and asked one question in the existing trial channel using included credit. Duet knew of no protected signer for a skill, agent grant or guarantee of exclusive browser access. The evidence below separates the controls we saw from what the assistant reported.
+
+| Route | Evidence | Consequence |
+| --- | --- | --- |
+| Cloud computer and channel files | The computer panel describes a machine borrowed for each piece of work. A second channel read the first channel’s test settings. | Availability does not guarantee durable private storage. No protected key slot was visible. |
+| Connector or custom MCP app | The connected plugins panel explicitly says connecting and disconnecting apply across the Claude account. [Anthropic confirms this scope](https://claude.com/resources/articles/claude-duet-safety-privacy-and-security). [Custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) offers client registration and account credentials. | A separate connector name or client ID cannot establish which caller under that login made a request. A new service that signs solely on that basis would inherit this gap. |
+| Hosted browser | The browser panel offered sign-out across websites. [Anthropic describes how websites recognize traffic from its hosted browsers](https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf). | Traffic origin alone identifies neither a particular Duet nor the operation it approved. Persistence and exclusive use of a site enrollment remain unknown. |
+| Claude Managed Agents | [Workload authorization grants](https://platform.claude.com/docs/en/managed-agents/workload-authorization-grants) are a separate, by-request beta. Sessions of one agent can share an access token. [Anthropic’s verifier guide](https://platform.claude.com/docs/en/managed-agents/accept-workload-authorization-grants) scopes this mechanism to Managed Agents and identifies an agent by issuer and subject. | This is evidence for a different product. An access grant also leaves the exact message, freshness and current permission to check. No Managed Agent counts as a personal Duet. |
+
+**Offline controls.** Python and Node verified the retained public proof only against the original pairing bytes. Changing just the nonce or supplying a fresh addressed message failed verification. The [two-client reference test](../../contracts/v2/tests/test_pairing_witness.py) separately rejected a pending and a new request from a revoked client while accepting a fresh request from the survivor. Both reference clients ran under one local user. Neither test exercised a live Duet grant.
+
+**When to resume.** The design calls for revoking one Outpost enrollment while the board connection stays active. Reopen this route when a supported Duet-only signer or equivalent provider proof can bind a fresh request. First verify the original enrollment across runs and exclude another caller on the same login. Then check revocation against both queued and new requests with a working peer. A second Claude plan alone cannot establish that distinction.
+
+Notion stayed disconnected. No new key, installation, account, site login, grant, schedule or paid add-on. The trial conversation remains. No temporary access needed removal.
 
 ### GrokBot first pair · December 11, 2026
 
