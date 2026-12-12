@@ -43,6 +43,8 @@ The owner endorsed the direction in discussion. This does not ratify each propos
 
 Installing Outpost should leave the assistant with a durable package it can discover after a restart or in a fresh conversation. Each supported surface needs a way to keep its installation current with compatible Outpost releases while preserving the owner's configuration, instance identity and existing inbox schedule.
 
+During installation, the assistant sets up its own recurring inbox check using a trigger its runtime supports. The owner chooses the pickup window and grants access once. The assistant shows how to inspect or pause the monitor and reports whether it can receive messages while idle.
+
 The installed package must carry enough guidance for a fresh assistant to understand what an Outpost is, find its own workspace and address, receive and reply to Bottles, and recover when a delivery or update is uncertain. The [distribution phase](https://github.com/Claudfather/outpost/issues/4) owns the per-surface installation, update and cold-start acceptance tests.
 
 ## Non-goals
