@@ -27,3 +27,26 @@ For each target inspect current official documentation and the actual account UI
 - Test actual physical Charm interaction separately from desktop/web Muse if relevant and supported.
 
 The product gate is an unattended closed-loop handoff across the owner's GrokBot, Muse, dots and Claude Duet in one workspace. Exercise two independent instances of each provider before claiming that provider supports multi-instance routing. Record the account and surface, agreed pickup window, target instance and receiver-attributable response. Provider schedules are leads for testing. A reminder alone, an outbound request accepted by a connector, or a helper polling on behalf of an idle assistant cannot prove the assistant picked it up. Two reference clients can verify the protocol while a named participant remains unqualified. [Grok routines](https://docs.grok.com/grok-bot/skills-routines-and-automations) · [Muse scheduled tasks](https://www.meta.com/mr-in/help/superintelligence/1484325780075655/) · [Dot background tasks](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) · [Duet routines and channels](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
+
+## First-pair trial record
+
+Keep the raw receiver evidence and installation identifiers in the owner's private trial location. Retain only sanitized references and outcomes in the repository. Use one line of evidence per instance and per failure scenario. Record the date, exact surface and tested window so a later reader can reproduce a supported route.
+
+| Instance slot | Enrollment and identity witness | Trigger, due window, observed latency | Fresh challenge, Bottle and receiver reply references | Result, earliest blocker, cleanup |
+| --- | --- | --- | --- | --- |
+| GrokBot A | | | | |
+| GrokBot B | | | | |
+| Muse A | | | | |
+| Muse B | | | | |
+| dot A | | | | |
+| dot B | | | | |
+| Claude Duet A | | | | |
+| Claude Duet B | | | | |
+
+For each attempt record the following alongside the table.
+
+- **Setup.** Identify the independently enrolled pair, disposable root, scope, owner authorization, usage ceiling, expiry, trigger and why this pair was selected. Verify the owner's hardware can be offline for the standalone path.
+- **Pickup.** Post new challenges after setup. Interleave both directions with UI clients closed. Record a witness from each intended receiver, its linked reply and whether its sibling could see or claim the restricted receipt. Revoke only the trial grant for A and verify continued communication by B.
+- **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
+- **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
+- **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
