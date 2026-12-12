@@ -30,4 +30,4 @@ A Claudlobby fleet can connect as an optional backend for fleet work. A standalo
 
 ## Status
 
-Planning only. The owner has endorsed the architectural direction; example fields, endpoints, credentials, language, schemas and protocol choices are proposals pending review against the current repositories. No provider connectivity, live deployment or code implementation is implied. No license has been selected in this seed; align it with ecosystem policy before releasing code.
+Planning only. The owner has endorsed the architectural direction; example fields, endpoints, credentials, language, schemas and protocol choices are proposals pending review against the current repositories. No provider connectivity, live deployment or code implementation is implied. Original Outpost code is licensed under [MIT](LICENSE).

@@ -10,6 +10,7 @@ Claudlobby is a supported design target for owners who also have a fleet. The st
 
 | Decision | Direction |
 | --- | --- |
+| License | MIT for original Outpost code. Preserve notices for any third-party material. |
 | Product and repository | Outpost, intended for `Claudfather/Outpost` |
 | Messaging metaphor | Message in a Bottle; the portable unit is a Bottle |
 | Default networking | Private Tailscale connectivity |
@@ -57,4 +58,4 @@ For the optional fleet integration, an approved external actor sends a scoped re
 - Authentication mechanism, scope grammar and secure secret storage per deployment mode.
 - Durable mailbox and result retention, encryption and privacy constraints; public relay optional and deferred.
 - Which provider surfaces actually allow secure credentials, networking, polling, notifications and skill/MCP registration.
-- Implementation language, packaging, license, compatibility and release policy.
+- Implementation language, packaging, compatibility and release policy.
