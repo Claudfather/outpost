@@ -40,7 +40,7 @@ class Client:
 
 
 class Trial:
-    def __init__(self, directory):
+    def __init__(self, directory, observe_message=None):
         self.directory = directory
         conversation = json.loads(
             (Path(__file__).resolve().parents[2] / "v1/conversation.json").read_text()
@@ -49,6 +49,8 @@ class Trial:
         self.project = conversation["projects"][0]["project_id"]
         self.issued = {}
         self.members = {}
+        self.confirmed_labels = {}
+        self.observe_message = observe_message
         self.admitted = []
 
     def issue(self, actor, action, **fields):
@@ -65,6 +67,7 @@ class Trial:
 
     def invite(self, client):
         # Models the owner's independent confirmation of the intended client's public fingerprint.
+        self.confirmed_labels[client.id, client.fingerprint] = client.label
         return self.issue(client, "pair", fingerprint=client.fingerprint)
 
     def accept(self, request, signature, candidate=None):
@@ -117,13 +120,15 @@ class Trial:
                     actor_fingerprint=fingerprint(signer),
                 )
             )
+            if self.observe_message is not None:
+                self.observe_message(self.confirmed_labels[actor, fingerprint(signer)], self.admitted[-1])
         return True
 
 
-def scenario(case):
+def scenario(case, observe_message=None):
     with TemporaryDirectory(prefix="outpost-pair-fixture-") as tmp:
         directory = Path(tmp)
-        issuer = Trial(directory)
+        issuer = Trial(directory, observe_message)
         a, b = [Client(directory, name) for name in ("Reference A", "Reference B")]
         case.assertNotEqual(a.fingerprint, b.fingerprint)
         for client, other in ((a, b), (b, a)):
