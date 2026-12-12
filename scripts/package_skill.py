@@ -102,8 +102,12 @@ def main():
             with args.output.open("xb") as destination:
                 destination.write(data)
         path = args.verify or args.output
-        if path and (path.is_symlink() or not path.is_file() or path.read_bytes() != data):
-            raise ValueError("archive differs from this checkout")
+        if path:
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("expected a regular archive")
+            with path.open("rb") as archive:
+                if archive.read(len(data) + 1) != data:
+                    raise ValueError("archive differs from this checkout")
         print(hashlib.sha256(data).hexdigest(), path or f"outpost-personal-{VERSION}.zip", sep="  ")
     except (OSError, ValueError, TypeError, AttributeError, KeyError) as error:
         parser.error(str(error))

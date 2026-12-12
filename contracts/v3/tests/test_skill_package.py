@@ -9,22 +9,18 @@ from tempfile import TemporaryDirectory
 import unittest
 import zipfile
 
+from personal import EDITION, OPERATIONS, load
 from scripts import package_skill as pack
-
-
-V3 = Path(__file__).resolve().parents[1]
 
 
 class SkillPackage(unittest.TestCase):
     def test_personal_capabilities_match_reviewed_fixture(self):
         caps = json.loads((pack.ROOT / pack.CAPABILITIES).read_bytes())
-        fixture = json.loads((V3 / "personal.fixture.json").read_bytes())
-        operations = json.loads((V3 / "operations.schema.json").read_bytes())
-        fields = {"contract_major", "contract_minor", "projection_revision"}
-        for field in fields:
+        fixture = load("personal.fixture.json")
+        for field in EDITION:
             self.assertIs(type(caps[field]), int)
             self.assertEqual(caps[field], fixture[field])
-        self.assertEqual(caps["operations"], operations["properties"]["op"]["enum"])
+        self.assertEqual(caps["operations"], OPERATIONS.schema["properties"]["op"]["enum"])
 
     def test_only_the_personal_guide_resolves_with_both_notices(self):
         skill = (pack.ROOT / pack.SKILL).read_text(encoding="utf-8")
