@@ -3,22 +3,16 @@
   "description": "Authenticated fixture intents. Message operations preserve their predecessor fields. Task mutations bind the admitted record and exact contract version. Principal and current authority come from the verifier.",
   "$defs": {
     "uuid": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      "$ref": "records.schema.json#/$defs/uuid"
     },
     "positive": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 2147483647
+      "$ref": "records.schema.json#/$defs/positive"
     },
     "label": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 200
+      "$ref": "records.schema.json#/$defs/label"
     },
     "hash": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "$ref": "records.schema.json#/$defs/hash"
     },
     "task_operation": {
       "type": "object",
@@ -131,13 +125,7 @@
           "$ref": "#/$defs/uuid"
         },
         "kind": {
-          "enum": [
-            "recorded",
-            "picked_up",
-            "replied",
-            "completed",
-            "reviewed"
-          ]
+          "$ref": "records.schema.json#/$defs/kind"
         },
         "evidence_ref": {
           "$ref": "#/$defs/label"

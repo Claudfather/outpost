@@ -2,31 +2,9 @@
 
 from contextlib import contextmanager
 import json
+from graphlib import TopologicalSorter
 
-from model import FIELDS, ROOT, TASK_KEY, key, predecessor, receipt, upgrade, validate
-
-ORDER = (
-    "outposts",
-    "participants",
-    "projects",
-    "principals",
-    "messages",
-    "observations",
-    "tasks",
-    "transitions",
-    "updates",
-)
-KEYS = dict(
-    outposts=("outpost_id",),
-    participants=("outpost_id", "instance_id"),
-    projects=("outpost_id", "project_id"),
-    principals=("outpost_id", "principal_id"),
-    messages=("outpost_id", "message_id"),
-    observations=("outpost_id", "observation_id"),
-    tasks=TASK_KEY,
-    transitions=(*TASK_KEY, "revision"),
-    updates=("outpost_id", "update_id"),
-)
+from model import FIELDS, KEYS, normalized, ROOT, TASK_KEY, key, predecessor, receipt, upgrade, validate
 
 
 @contextmanager
@@ -40,10 +18,6 @@ def transaction(db):
         raise
 
 
-def normalized(records):
-    return {t: sorted(records[t], key=lambda row: key(row, KEYS[t])) for t in ORDER}
-
-
 def insert(db, table, row):
     cols = tuple(row) if table == "requests" else FIELDS[table]
     vals = [json.dumps(row[c], ensure_ascii=False) if c == "links" else row[c] for c in cols]
@@ -53,8 +27,13 @@ def insert(db, table, row):
 def fill(db, records):
     validate(records)
     tasks = {key(t, TASK_KEY): t for t in records["tasks"]}
-    for table in ORDER:
-        for row in records[table]:
+    for table in KEYS:
+        rows = records[table]
+        if table == "messages":
+            messages = {key(m, ("outpost_id", "message_id")): m for m in rows}
+            graph = {k: [(k[0], m["parent_id"])] if m["parent_id"] else [] for k, m in messages.items()}
+            rows = (messages[k] for k in TopologicalSorter(graph).static_order())
+        for row in rows:
             if table in ("messages", "updates", "transitions"):
                 task = tasks[key(row, TASK_KEY)] if row.get("action") == "post" else None
                 insert(db, "requests", receipt(table, row, task))
@@ -63,7 +42,7 @@ def fill(db, records):
 
 def dump(db):
     data = {}
-    for table in ORDER:
+    for table in KEYS:
         cols = FIELDS[table]
         query = f"SELECT {', '.join(cols)} FROM {table}"
         data[table] = [dict(zip(cols, r)) for r in db.execute(query)]

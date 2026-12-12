@@ -247,8 +247,32 @@
       "reconciliation_required": {
         "id": "display-reconciliation_required",
         "type": "checkbox"
+      },
+      "closed_by": {
+        "id": "display-closed_by",
+        "type": "rich_text"
+      },
+      "closing_claim": {
+        "id": "display-closing_claim",
+        "type": "rich_text"
+      },
+      "outcome": {
+        "id": "display-outcome",
+        "type": "rich_text"
       }
-    }
+    },
+    "project_sources": [
+      {
+        "outpost_id": "00000000-0000-4000-8000-000000000001",
+        "project_id": "00000000-0000-4000-8000-000000000020",
+        "data_source_id": "00000000-0000-4000-8000-000000000706"
+      },
+      {
+        "outpost_id": "00000000-0000-4000-8000-000000000001",
+        "project_id": "00000000-0000-4000-8000-000000000021",
+        "data_source_id": "00000000-0000-4000-8000-000000000715"
+      }
+    ]
   },
   "transitions": {
     "data_source_id": "00000000-0000-4000-8000-000000000707",

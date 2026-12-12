@@ -3,7 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass, field
 
-from model import TASK_KEY, key, receipt, reduce_task, validate
+from model import TASK_KEY, TASK_OPERATIONS, key, receipt, reduce_task, validate
 
 
 class Unavailable(PermissionError):
@@ -19,6 +19,7 @@ class Authority:
     # These are supplied by the verifier and owner, never by a board record.
     bindings: dict = field(default_factory=dict)  # (outpost, principal) -> current fingerprint
     grants: dict = field(default_factory=dict)  # (outpost, project, principal) -> authority_ref
+    generations: dict = field(default_factory=dict)  # verified enrollment generation for each principal
     verbs: dict = field(default_factory=dict)  # verified grant -> permitted mutation operations
     owners: set = field(default_factory=set)
     automatic: set = field(default_factory=set)
@@ -40,7 +41,7 @@ class Board:
         validate(records)
         self.records = deepcopy(records)
         self.authority = authority
-        self.confirmed_here = set()
+        self.confirmed_here = {}
 
     def grant(self, scope, verified):
         grant = self.authority.actor(scope, verified)
@@ -88,6 +89,25 @@ class Board:
             raise Unavailable("unavailable")
         return r["target_id"]
 
+    def submit_task(self, command, verified):
+        """Check the wire envelope against current independent authority before admitting its record."""
+        TASK_OPERATIONS.validate(command)
+        tenant, project, principal, generation = key(
+            command, ("outpost_id", "project_id", "principal_id", "generation")
+        )
+        if verified[0] != principal or self.authority.generations.get((tenant, principal)) != generation:
+            raise Unavailable("unavailable")
+        op = command["op"]
+        if op == "inspect":
+            return self.inspect((tenant, project), verified, command["request_id"])
+        if op not in ("task_post", "task_transition", "task_update"):
+            raise ValueError("expected task mutation or inspect")
+        new_task = command["record"] if op == "task_post" else None
+        row = command["transition"] if new_task is not None else command["record"]
+        if key(row, ("outpost_id", "project_id", "actor_id")) != (tenant, project, principal):
+            raise Unavailable("unavailable")
+        return self.apply("updates" if op == "task_update" else "transitions", row, verified, new_task)
+
     def apply(self, table, row, verified, new_task=None):
         grant = self.grant((row["outpost_id"], row["project_id"]), verified)
         r = receipt(table, row, new_task)
@@ -98,8 +118,6 @@ class Board:
             if previous != r:
                 raise Conflict("request conflict")
             return previous["target_id"]
-        if table not in ("messages", "transitions", "updates"):
-            raise ValueError("unknown operation")
         if row["authority_ref"] != self.authority.grants[grant] or row["actor_fingerprint"] != verified[1]:
             raise Unavailable("unavailable")
         if r["operation"] not in self.authority.verbs.get(grant, ()):
@@ -107,6 +125,11 @@ class Board:
         if table == "messages":
             if (row["outpost_id"], row["project_id"], row["recipient_id"]) not in self.authority.grants:
                 raise Unavailable("unavailable")
+        references = row.get("links", [])
+        if row.get("result_ref"):
+            references = [row["result_ref"]]
+        if any((*grant, ref) not in self.authority.visible_links for ref in references):
+            raise Unavailable("unavailable")
         candidate = deepcopy(self.records)
         direction = None
         action = row.get("action")
@@ -141,15 +164,14 @@ class Board:
         if direction:
             self.authority.directions.remove(direction)
         if action == "claim":
-            self.confirmed_here.add(
-                (
-                    *key(row, TASK_KEY),
-                    row["claim_id"],
-                    verified[0],
-                    self.authority.grants[grant],
-                    verified[1],
-                )
+            self.confirmed_here[key(row, TASK_KEY)] = (
+                row["claim_id"],
+                verified[0],
+                self.authority.grants[grant],
+                verified[1],
             )
+        elif action in ("recover", "release", "close"):
+            self.confirmed_here.pop(key(row, TASK_KEY), None)
         return r["target_id"]
 
     def may_start(self, scope, verified, claim):
@@ -158,8 +180,9 @@ class Board:
         return (
             state.claim == claim
             and state.holder == verified[0]
-            and (*scope, claim, verified[0], self.authority.grants[grant], verified[1])
-            in self.confirmed_here
+            and "claim" in self.authority.verbs.get(grant, ())
+            and self.confirmed_here.get(scope)
+            == (claim, verified[0], self.authority.grants[grant], verified[1])
         )
 
     def can_read_source(self, task, actor):
@@ -191,13 +214,15 @@ class Board:
             result.update(
                 source_message_id=task["source_message_id"], source_revision=task["source_revision"]
             )
+        if state.closed_by:
+            result.update(
+                closed_by=state.closed_by, closing_claim=state.closing_claim, outcome=state.outcome
+            )
         if state.result and (*grant, state.result) in self.authority.visible_links:
             result["result_ref"] = state.result
-        for u in sorted(self.records["updates"], key=lambda u: (u["recorded_at"], u["update_id"])):
-            if key(u, TASK_KEY) == scope:
-                note = {k: u[k] for k in ("update_id", "actor_id", "recorded_at", "claim_id", "body")}
-                note["links"] = [
-                    link for link in u["links"] if (*grant, link) in self.authority.visible_links
-                ]
-                result["updates"].append(note)
+        updates = (u for u in self.records["updates"] if key(u, TASK_KEY) == scope)
+        for u in sorted(updates, key=lambda u: (u["recorded_at"], u["update_id"])):
+            note = {k: u[k] for k in ("update_id", "actor_id", "recorded_at", "claim_id", "body")}
+            note["links"] = [link for link in u["links"] if (*grant, link) in self.authority.visible_links]
+            result["updates"].append(note)
         return result

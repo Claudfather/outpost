@@ -6,7 +6,7 @@ import json
 from uuid import uuid4
 
 from model import TASK_KEY, Unresolved, key, load, predecessor, upgrade, validate
-from relational import normalized
+from model import normalized
 
 BINDINGS = load("notion-binding.fixture.json")
 JSON_FIELDS = {"links", "work_log_blocks"}
@@ -76,8 +76,30 @@ def work_text(update):
     return f"{update['recorded_at']} · {update['actor_id']} · {update['update_id']}\n" + update["body"]
 
 
+def task_sources(bindings):
+    rows = bindings["tasks"]["project_sources"]
+    sources = {key(r, ("outpost_id", "project_id")): r["data_source_id"] for r in rows}
+    protected = {b["data_source_id"] for t, b in bindings.items() if t != "tasks"}
+    if (
+        len(rows) != len(sources)
+        or len(rows) != len(set(sources.values()))
+        or protected.intersection(sources.values())
+        or bindings["tasks"]["data_source_id"] not in sources.values()
+    ):
+        raise ValueError("ambiguous project source binding")
+    return sources
+
+
+def work_blocks(row):
+    return [
+        {"object": "block", "id": str(uuid4()), "type": "paragraph", "paragraph": {"rich_text": [part]}}
+        for part in text_parts(work_text(row))
+    ]
+
+
 def export(records, bindings=BINDINGS):
     states = validate(records)
+    sources = task_sources(bindings)
     pages = []
     tasks = {}
     task_rows = {key(t, TASK_KEY): t for t in records["tasks"]}
@@ -90,6 +112,9 @@ def export(records, bindings=BINDINGS):
                 view.update(
                     status=state.status,
                     claimant=state.holder,
+                    closed_by=state.closed_by,
+                    closing_claim=state.closing_claim,
+                    outcome=state.outcome,
                     reconciliation_required=bool(state.held_claim),
                 )
             if table == "transitions":
@@ -98,21 +123,14 @@ def export(records, bindings=BINDINGS):
                     source_message_id=t.get("source_message_id"), source_revision=t.get("source_revision")
                 )
             if table == "updates":
-                view["work_log_blocks"] = []
-                # Each block is plain project-audience text. Protected links stay on the private update.
-                for part in text_parts(work_text(row)):
-                    block_id = str(uuid4())
-                    tasks[key(row, TASK_KEY)]["children"].append(
-                        {
-                            "object": "block",
-                            "id": block_id,
-                            "type": "paragraph",
-                            "paragraph": {"rich_text": [part]},
-                        }
-                    )
-                    view["work_log_blocks"].append(block_id)
+                blocks = work_blocks(row)
+                tasks[key(row, TASK_KEY)]["children"].extend(blocks)
+                view["work_log_blocks"] = [b["id"] for b in blocks]
             p = page(bindings[table], view)
             if table == "tasks":
+                if scope[:2] not in sources:
+                    raise ValueError("unbound task audience")
+                p["parent"]["data_source_id"] = sources[scope[:2]]
                 tasks[scope] = p
             pages.append(p)
     return pages
@@ -122,6 +140,8 @@ def restore(pages, bindings=BINDINGS):
     sources = {b["data_source_id"]: t for t, b in bindings.items()}
     if len(sources) != len(bindings):
         raise ValueError("duplicate source binding")
+    projects = task_sources(bindings)
+    sources.update({source: "tasks" for source in projects.values()})
     records = {t: [] for t in bindings}
     sources_by_task, blocks_by_task, work = {}, {}, []
     ids = set()
@@ -129,14 +149,26 @@ def restore(pages, bindings=BINDINGS):
         if p["id"] in ids:
             raise ValueError("duplicate page ID")
         ids.add(p["id"])
-        table = sources[p["parent"]["data_source_id"]]
+        if p["parent"].get("type") != "data_source_id":
+            raise ValueError("unexpected parent type")
+        source = p["parent"]["data_source_id"]
+        table = sources[source]
         row = values(p, bindings[table])
         if table == "tasks":
             scope = key(row, TASK_KEY)
+            if projects.get(scope[:2]) != source:
+                raise ValueError("unbound task audience")
             blocks_by_task[scope] = {b["id"]: b for b in p["children"]}
             if len(blocks_by_task[scope]) != len(p["children"]):
                 raise Unresolved("duplicate block")
-            for field in ("status", "claimant", "reconciliation_required"):
+            for field in (
+                "status",
+                "claimant",
+                "reconciliation_required",
+                "closed_by",
+                "closing_claim",
+                "outcome",
+            ):
                 del row[field]
         elif table == "transitions":
             source = row.pop("source_message_id"), row.pop("source_revision")
@@ -225,10 +257,11 @@ def append_update(pages, row, bindings=BINDINGS):
     records["updates"].append(row)
     validate(records)
     task_binding = bindings["tasks"]
+    source_id = task_sources(bindings)[key(row, TASK_KEY)[:2]]
     target = next(
         p
         for p in pages
-        if p["parent"]["data_source_id"] == task_binding["data_source_id"]
+        if p["parent"]["data_source_id"] == source_id
         and key(values(p, task_binding), TASK_KEY) == key(row, TASK_KEY)
     )
     # An append can land before its protected record. User-authored markers can also exist.
@@ -237,10 +270,7 @@ def append_update(pages, row, bindings=BINDINGS):
         parts = b.get("paragraph", {}).get("rich_text", [])
         if row["update_id"] in "".join(x.get("text", {}).get("content", "") for x in parts):
             raise Unresolved("unresolved update")
-    blocks = [
-        {"object": "block", "id": str(uuid4()), "type": "paragraph", "paragraph": {"rich_text": [part]}}
-        for part in text_parts(work_text(row))
-    ]
+    blocks = work_blocks(row)
     record = page(bindings["updates"], dict(row, work_log_blocks=[b["id"] for b in blocks]))
     target["children"].extend(blocks)
     pages.append(record)

@@ -9,21 +9,19 @@ import unittest
 from unittest.mock import patch
 
 import psycopg
-from jsonschema import Draft202012Validator, FormatChecker, ValidationError
-from referencing import Registry, Resource
+from jsonschema import ValidationError
 
 from admission import Authority, Board, Conflict, Unavailable
 import notion
 import relational as sql
 import test_contract as legacy_checks
 from model import (
-    SCHEMA,
+    TASK_OPERATIONS,
     TASK_KEY,
     Unresolved,
     conversation,
     example,
     key,
-    load,
     predecessor,
     receipt,
     upgrade,
@@ -64,8 +62,12 @@ def authority():
             "recover",
             "reconcile",
         }
+        result.generations[OUTPOST, actor] = 1
         result.bindings[OUTPOST, actor] = p["fingerprint"]
         result.grants[OUTPOST, P, actor] = "fixture-grant-" + str(int(actor[-12:]))
+    result.visible_links.update(
+        {(OUTPOST, P, B, "restricted-review"), (OUTPOST, P, B, "restricted-result")}
+    )
     result.owners.add((OUTPOST, P, H))
     return result
 
@@ -97,22 +99,18 @@ def assert_roundtrip(case, records, name):
     control["updates"][0]["links"] = []
     case.assertEqual(hidden, Board(control, authority()).view(SCOPE, verified(C)))
     case.assertEqual(board.view(SCOPE, verified(A))["source_message_id"], uid(30))
-    board.authority.visible_links.add((OUTPOST, P, B, "restricted-review"))
     case.assertEqual(board.view(SCOPE, verified(B))["updates"][0]["links"], ["restricted-review"])
 
 
 class Contract(unittest.TestCase):
     def test_schemas_and_binding(self):
-        registry = Registry().with_resource("records.schema.json", Resource.from_contents(SCHEMA))
-        ops = Draft202012Validator(
-            load("operations.schema.json"), registry=registry, format_checker=FormatChecker()
-        )
+        ops = TASK_OPERATIONS
         envelope = dict(outpost_id=OUTPOST, project_id=P, principal_id=A, generation=1)
         ops.validate(
             dict(**envelope, op="task_post", version=2, record=TASK, transition=DATA["transitions"][0])
         )
         ops.validate(dict(**envelope, op="task_transition", version=2, record=DATA["transitions"][1]))
-        ops.validate(dict(**envelope, op="task_update", version=2, record=DATA["updates"][0]))
+        ops.validate(dict(envelope, principal_id=B, op="task_update", version=2, record=DATA["updates"][0]))
         ops.validate(dict(**envelope, op="inspect", request_id=uid(150)))
         old = upgrade(OLD)
         self.assertEqual(conversation(old), OLD)
@@ -180,6 +178,13 @@ class Contract(unittest.TestCase):
         board.apply("transitions", last, verified(B))
         board.apply("transitions", close, verified(B))
         self.assertEqual(board.state(SCOPE).closed_by, B)
+        text_only = Board(at(7), authority())
+        text_only.apply("transitions", dict(close, result_ref=None), verified(B))
+        summary = text_only.view(SCOPE, verified(C))
+        self.assertEqual(
+            (summary["closed_by"], summary["closing_claim"], summary["outcome"]),
+            (B, close["claim_id"], close["detail"]),
+        )
         with self.assertRaises(Conflict):
             board.apply("transitions", dict(close, detail="changed outcome"), verified(B))
 
@@ -210,6 +215,30 @@ class Contract(unittest.TestCase):
         del board.authority.grants[OUTPOST, P, A]
         with self.assertRaises(Unavailable):
             board.inspect(SCOPE, (A, "a" * 64), claim["request_id"])
+
+    def test_envelope_binds_identity_scope_and_generation(self):
+        board = Board(at(2), authority())
+        update = DATA["updates"][0]
+        command = dict(
+            outpost_id=OUTPOST,
+            project_id=P,
+            principal_id=B,
+            generation=1,
+            op="task_update",
+            version=2,
+            record=update,
+        )
+        for edits, actor in [
+            (dict(principal_id=A), A),
+            (dict(project_id=uid(21)), B),
+            (dict(generation=2), B),
+        ]:
+            with self.subTest(edits), self.assertRaises(Unavailable):
+                board.submit_task(dict(command, **edits), verified(actor))
+        self.assertEqual(board.submit_task(command, verified(B)), update["update_id"])
+        self.assertEqual(len(board.records["updates"]), 1)
+        with self.assertRaisesRegex(ValueError, "unknown operation"):
+            board.apply("typo", board.records["transitions"][1], verified(A))
 
     def test_reader_can_inspect_but_needs_a_write_grant(self):
         board = Board(at(2), authority())
@@ -258,6 +287,8 @@ class Contract(unittest.TestCase):
         board = Board(at(2), authority())
         note = DATA["updates"][0]
         before = board.state(SCOPE)
+        with self.assertRaises(Unavailable):
+            board.apply("updates", dict(note, links=["inaccessible-reference"]), verified(B))
         board.apply("updates", note, verified(B))
         board.apply("updates", dict(note, recorded_at="2026-01-02T12:50:00.000Z"), verified(B))
         self.assertEqual(board.inspect(SCOPE, verified(B), note["request_id"]), note["update_id"])
@@ -313,6 +344,44 @@ class Notion(unittest.TestCase):
         task_page["properties"]["label from another editor"] = task_page["properties"].pop("title")
         task_page["properties"]["status"]["select"] = {"name": "open"}
         assert_roundtrip(self, notion.restore(list(reversed(pages))), "Notion-shaped")
+
+    def test_project_task_pages_require_their_physical_project_source(self):
+        records = deepcopy(DATA)
+        project = uid(21)
+        records["tasks"].append(
+            dict(
+                TASK,
+                project_id=project,
+                title="Restricted title",
+                source_message_id=None,
+                source_revision=None,
+            )
+        )
+        records["transitions"].append(dict(DATA["transitions"][0], project_id=project, request_id=uid(903)))
+        records["updates"].append(
+            dict(
+                DATA["updates"][1],
+                project_id=project,
+                request_id=uid(904),
+                update_id=uid(905),
+                body="Restricted note",
+            )
+        )
+        pages = notion.export(records)
+        sources = notion.task_sources(notion.BINDINGS)
+        public_pages = [p for p in pages if p["parent"]["data_source_id"] == sources[OUTPOST, P]]
+        self.assertNotIn("Restricted", json.dumps(public_pages))
+        private = next(p for p in pages if p["parent"]["data_source_id"] == sources[OUTPOST, project])
+        self.assertIn("Restricted note", json.dumps(private))
+        assert_records = notion.restore(pages)
+        self.assertEqual(assert_records, sql.normalized(records))
+        private["parent"]["data_source_id"] = sources[OUTPOST, P]
+        with self.assertRaisesRegex(ValueError, "unbound task audience"):
+            notion.restore(pages)
+        isolated = deepcopy(notion.BINDINGS)
+        isolated["tasks"]["project_sources"].pop()
+        with self.assertRaisesRegex(ValueError, "unbound task audience"):
+            notion.export(records, isolated)
 
     def test_populated_notion_migration_keeps_physical_ids_bindings_and_blocks(self):
         pages = predecessor.notion_export(OLD)
@@ -407,6 +476,18 @@ class Relational:
         )
         with self.assertRaisesRegex(ValueError, "unresolved request ledger"):
             sql.dump(self.db)
+
+    def test_migration_preserves_nested_replies_with_reverse_sorting_ids(self):
+        old = deepcopy(OLD)
+        root, reply = old["bottles"]
+        root.update(bottle_id=uid(930), thread_id=uid(930))
+        reply.update(bottle_id=uid(730), thread_id=uid(930), parent_id=uid(930))
+        old["bottles"].append(dict(reply, bottle_id=uid(330), parent_id=uid(730), request_id=uid(999)))
+        old["observations"][0]["bottle_id"] = uid(930)
+        predecessor.install(self.db)
+        predecessor.fill(self.db, old)
+        sql.migrate(self.db)
+        self.assertEqual(sql.dump(self.db), sql.normalized(upgrade(old)))
 
     def test_populated_migration_rollback_and_future_refusal(self):
         predecessor.install(self.db)

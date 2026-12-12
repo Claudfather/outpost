@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "v1" / "tests"))
@@ -20,12 +21,34 @@ def load(name):
 
 SCHEMA = load("records.schema.json")
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+TASK_OPERATIONS = Draft202012Validator(
+    load("operations.schema.json"),
+    registry=Registry().with_resource("records.schema.json", Resource.from_contents(SCHEMA)),
+    format_checker=FormatChecker(),
+)
 FIELDS = {name: SCHEMA["$defs"][name]["required"] for name in SCHEMA["required"]}
 TASK_KEY = ("outpost_id", "project_id", "task_id")
 
 
 def key(row, fields):
     return tuple(row[field] for field in fields)
+
+
+KEYS = dict(
+    outposts=("outpost_id",),
+    participants=("outpost_id", "instance_id"),
+    projects=("outpost_id", "project_id"),
+    principals=("outpost_id", "principal_id"),
+    messages=("outpost_id", "message_id"),
+    observations=("outpost_id", "observation_id"),
+    tasks=TASK_KEY,
+    transitions=(*TASK_KEY, "revision"),
+    updates=("outpost_id", "update_id"),
+)
+
+
+def normalized(records):
+    return {t: sorted(records[t], key=lambda row: key(row, KEYS[t])) for t in KEYS}
 
 
 def translate(data, old, new):
@@ -69,6 +92,8 @@ class State:
     claim: str | None = None
     holder: str | None = None
     held_claim: str | None = None
+    closing_claim: str | None = None
+    outcome: str | None = None
     closed_by: str | None = None
     result: str | None = None
 
@@ -110,7 +135,14 @@ def reduce_task(task, history):
             elif action == "release" and actor == state.holder and row["detail"]:
                 state = State(after, "open")
             elif action == "close" and actor == state.holder and (row["detail"] or row["result_ref"]):
-                state = State(after, "closed", closed_by=actor, result=row["result_ref"])
+                state = State(
+                    after,
+                    "closed",
+                    closing_claim=claim,
+                    outcome=row["detail"],
+                    closed_by=actor,
+                    result=row["result_ref"],
+                )
             else:
                 raise Unresolved("invalid claim transition")
         else:
@@ -134,8 +166,10 @@ def receipt(table, row, task=None):
         actor, target, op = row["sender_id"], row["message_id"], row["operation"]
     elif table == "updates":
         actor, target, op = row["actor_id"], row["update_id"], "update"
-    else:
+    elif table == "transitions":
         actor, target, op = row["actor_id"], row["task_id"], row["action"]
+    else:
+        raise ValueError("unknown operation")
     return dict(
         outpost_id=row["outpost_id"],
         actor_id=actor,
@@ -184,8 +218,8 @@ def validate(records):
     history = defaultdict(list)
     for table in ("messages", "transitions", "updates"):
         for row in records[table]:
-            r = receipt(table, row)
-            req = key(r, ("outpost_id", "actor_id", "request_id"))
+            actor_field = "sender_id" if table == "messages" else "actor_id"
+            req = key(row, ("outpost_id", actor_field, "request_id"))
             if req in seen:
                 raise ValueError("request conflict")
             seen.add(req)
