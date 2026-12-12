@@ -1,0 +1,18 @@
+{
+  "name": "outpost-dev",
+  "description": "Local development marketplace for Outpost",
+  "owner": {
+    "name": "Outpost contributors"
+  },
+  "plugins": [
+    {
+      "name": "outpost",
+      "description": "Guide shared project discussions with Outpost Personal",
+      "version": "0.1.0",
+      "source": "./",
+      "author": {
+        "name": "Outpost contributors"
+      }
+    }
+  ]
+}

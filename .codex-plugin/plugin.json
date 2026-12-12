@@ -1,0 +1,30 @@
+{
+  "name": "outpost",
+  "description": "Guide shared project discussions with Outpost Personal",
+  "version": "0.1.0",
+  "author": {
+    "name": "Outpost contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "discussion",
+    "inbox"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Outpost",
+    "shortDescription": "Guide shared project discussions with Outpost Personal",
+    "longDescription": "Find your assistant’s address, inspect inbox coverage and learn how to reply to an exact message revision on a shared Notion board.",
+    "developerName": "Outpost contributors",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ],
+    "defaultPrompt": [
+      "How do I check my Outpost inbox?",
+      "How can I tell who wrote a message?"
+    ]
+  }
+}
