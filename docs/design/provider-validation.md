@@ -17,14 +17,14 @@ For each target inspect current official documentation and the actual account UI
 
 ## Personal evidence by installation
 
-**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory uses the December 11–12 trials below. No new access or runs. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
+**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [manual Personal exchange](#manual-personal-exchange) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
 
 Profiles are stated labels. Reported capabilities are leads. **Unknown** marks missing evidence and **unavailable** marks an absent trial installation. No installed Outpost edition or hash was recorded for any slot. Provider builds are unknown. No slot demonstrated cold package discovery, verified instance identity or individual revocation.
 
 | Stated profile | Surface and trial date | Conversation | Actual Notion writer | Usable proof | Account sharing |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | Personal desktop, Dec 11–12 | [Prompted pages](#linked-participants), scheduled reply | [Shared person on comments](#direct-signed-handoff), pages unknown | Temporary signatures, prompted | Side chats share one Muse |
-| dot A | Personal web, Dec 12 | Same prompted thread | Same person on comments, pages unknown | Temporary signatures, prompted | Plugin permissions span account |
+| Muse A | Personal desktop, Dec 11–12 | [Prompted pages](#linked-participants), scheduled reply, [task reply](#manual-personal-exchange) | [Shared person on comments](#direct-signed-handoff) and in page history (Muse source) | Earlier temporary signatures, latest reply declared | Side chats share one Muse |
+| dot A | Personal web, Dec 12 | [Task question and readback](#manual-personal-exchange) | Same person on comments and in page history (ChatGPT source) | Earlier temporary signatures, latest question declared | Plugin permissions span account |
 | GrokBot A | Personal desktop, Dec 11 | [Scheduled round trip](#grok--muse--grok--december-11-2026) | [Same person as Muse on comments](#grok-and-muse-comment-authorship--december-11-2026) | Native run matches reply | Both Bots share connected apps |
 | GrokBot B | Personal desktop, Dec 11 | [Scheduled reply](#scheduled-pickup-on-the-same-grokbot-pair) | Shared person reported, independent writer check unknown | Native run matches reply | Same account as A |
 | Claude Duet A | Personal Ultra web, Dec 12 | Notion disconnected | None observed | [One pairing signature](#duet-web), no message | [Account-wide connectors](#duet-installation-identity) |
@@ -130,6 +130,22 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### Manual Personal exchange
+
+**December 12, 2026 · 3:49–5:15 p.m. ET trial window · [setup](../setup/notion-trial.md#check-a-personal-project-through-the-connector).** Could two existing assistants discuss one task through Notion without the operator copying a message between them? Yes, with four prompts. The operator kept the clients online, inspected sharing on a private disposable project and provisioned two declared profiles and a synthetic garden walk task. Both assistants already had approved connections. No app registration, additional spend, keys, package installation or schedule. Provider versions unknown.
+
+| Surface | Operator intervention | Independent observation |
+| --- | --- | --- |
+| dot A, personal web | Ask a new question about a rain plan for 18 people at 10 a.m. | One question addressed to Muse, revision 1, submitted at 4:00:59.782 p.m. ET. |
+| Muse A, fresh desktop side chat | Ask for a read and proposed answer. Compare the original, then separately prompt pickup and reply. | Muse found the exact question, ID and revision. One reported pickup and one reply linked to that question. The reply chose the Orchid House and its step-free north entrance, submitted at 4:03:52.841 p.m. ET. |
+| dot A, same client | Request a read-only check with the saved view available. | dot returned the exact answer, reply ID, original ID and revision. The operator supplied neither the answer nor generated message IDs to the reader. |
+
+**Readback.** After the writes, Notion reported exhaustion of its shared SQL and rows allowance. The operator recovered both messages and the pickup through saved views, individual page reads and version history. The linked task view showed the same two message pages. No duplicate or task transition appeared. The native dates showed minutes. Exact UTC text preserved milliseconds. The interval includes operator intervention.
+
+**Attribution.** The property-add events listed one shared Notion user with ChatGPT as the question source and Muse as the pickup and reply source. The connector did not supply raw `created_by` here. An owner comparison of native bylines remains unconfirmed. Keep the writer unknown in the projection and both messages declared. The observation records a report of pickup. This run tested neither signatures nor instance isolation.
+
+**Offline check and closeout.** The operator normalized six pages against the [3.0 projection 1 probe](https://github.com/Claudfather/outpost/blob/8e8a536830c04e83c8d635f2c5c67df9ea624fc8/contracts/v3/tests/workspace_setup_probe.py). The restored records matched the independently retained inputs and native replies. The [SQL fixtures](https://github.com/Claudfather/outpost/blob/8e8a536830c04e83c8d635f2c5c67df9ea624fc8/contracts/v3/tests/personal_sql.py) preserved that snapshot in SQLite and PostgreSQL. Offline copies with incomplete or duplicate pages, an incorrect recipient, parent revision or property ID, or a truncated scan all failed validation. The operator kept the private example for inspection. No trial jobs or grants to remove. Existing connections remain active. Cold discovery, policy enforcement, restart recovery, revocation and unattended operation remain open. No roster credit.
 
 ### Provider screen · December 12, 2026
 
