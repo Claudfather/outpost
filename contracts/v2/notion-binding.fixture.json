@@ -1,0 +1,387 @@
+{
+  "outposts": {
+    "data_source_id": "00000000-0000-4000-8000-000000000700",
+    "properties": {
+      "outpost_id": {
+        "id": "title",
+        "type": "title"
+      },
+      "contract_major": {
+        "id": "p%3A1",
+        "type": "number"
+      },
+      "contract_minor": {
+        "id": "p%3A2",
+        "type": "number"
+      },
+      "projection_revision": {
+        "id": "p%3A3",
+        "type": "number"
+      }
+    }
+  },
+  "participants": {
+    "data_source_id": "00000000-0000-4000-8000-000000000701",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "instance_id": {
+        "id": "title",
+        "type": "title"
+      },
+      "display_name": {
+        "id": "p%3A2",
+        "type": "rich_text"
+      },
+      "provider": {
+        "id": "p%3A3",
+        "type": "rich_text"
+      },
+      "surface": {
+        "id": "p%3A4",
+        "type": "rich_text"
+      },
+      "enrollment_ref": {
+        "id": "p%3A5",
+        "type": "rich_text"
+      },
+      "generation": {
+        "id": "p%3A6",
+        "type": "number"
+      },
+      "state": {
+        "id": "p%3A7",
+        "type": "select"
+      }
+    }
+  },
+  "projects": {
+    "data_source_id": "00000000-0000-4000-8000-000000000702",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "project_id": {
+        "id": "title",
+        "type": "title"
+      },
+      "audience_ref": {
+        "id": "p%3A2",
+        "type": "rich_text"
+      },
+      "external_ref": {
+        "id": "p%3A3",
+        "type": "rich_text"
+      }
+    }
+  },
+  "messages": {
+    "data_source_id": "00000000-0000-4000-8000-000000000703",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "project_id": {
+        "id": "p%3A1",
+        "type": "rich_text"
+      },
+      "message_id": {
+        "id": "title",
+        "type": "title"
+      },
+      "revision": {
+        "id": "p%3A3",
+        "type": "number"
+      },
+      "thread_id": {
+        "id": "p%3A4",
+        "type": "rich_text"
+      },
+      "parent_id": {
+        "id": "p%3A5",
+        "type": "rich_text"
+      },
+      "parent_revision": {
+        "id": "p%3A6",
+        "type": "number"
+      },
+      "sender_id": {
+        "id": "p%3A7",
+        "type": "rich_text"
+      },
+      "recipient_id": {
+        "id": "p%3A8",
+        "type": "rich_text"
+      },
+      "request_id": {
+        "id": "p%3A9",
+        "type": "rich_text"
+      },
+      "operation": {
+        "id": "p%3A10",
+        "type": "select"
+      },
+      "body": {
+        "id": "p%3A11",
+        "type": "rich_text"
+      },
+      "fingerprint": {
+        "id": "p%3A12",
+        "type": "rich_text"
+      },
+      "submitted_at": {
+        "id": "p%3A13",
+        "type": "date"
+      },
+      "authority_ref": {
+        "id": "p%3Aauthority",
+        "type": "rich_text"
+      },
+      "actor_fingerprint": {
+        "id": "p%3Aidentity",
+        "type": "rich_text"
+      }
+    }
+  },
+  "observations": {
+    "data_source_id": "00000000-0000-4000-8000-000000000704",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "project_id": {
+        "id": "p%3A1",
+        "type": "rich_text"
+      },
+      "observation_id": {
+        "id": "title",
+        "type": "title"
+      },
+      "message_id": {
+        "id": "p%3A3",
+        "type": "rich_text"
+      },
+      "revision": {
+        "id": "p%3A4",
+        "type": "number"
+      },
+      "reporter_id": {
+        "id": "p%3A5",
+        "type": "rich_text"
+      },
+      "kind": {
+        "id": "p%3A6",
+        "type": "select"
+      },
+      "observed_at": {
+        "id": "p%3A7",
+        "type": "date"
+      },
+      "evidence_ref": {
+        "id": "p%3A8",
+        "type": "rich_text"
+      }
+    }
+  },
+  "principals": {
+    "data_source_id": "00000000-0000-4000-8000-000000000705",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "principal_id": {
+        "id": "title",
+        "type": "title"
+      },
+      "kind": {
+        "id": "p%3A2",
+        "type": "rich_text"
+      },
+      "fingerprint": {
+        "id": "p%3A3",
+        "type": "rich_text"
+      }
+    }
+  },
+  "tasks": {
+    "data_source_id": "00000000-0000-4000-8000-000000000706",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "project_id": {
+        "id": "p%3A1",
+        "type": "rich_text"
+      },
+      "task_id": {
+        "id": "p%3A2",
+        "type": "rich_text"
+      },
+      "creator_id": {
+        "id": "p%3A3",
+        "type": "rich_text"
+      },
+      "title": {
+        "id": "title",
+        "type": "title"
+      },
+      "criteria": {
+        "id": "p%3A5",
+        "type": "rich_text"
+      },
+      "status": {
+        "id": "display-status",
+        "type": "select"
+      },
+      "claimant": {
+        "id": "display-claimant",
+        "type": "rich_text"
+      },
+      "reconciliation_required": {
+        "id": "display-reconciliation_required",
+        "type": "checkbox"
+      }
+    }
+  },
+  "transitions": {
+    "data_source_id": "00000000-0000-4000-8000-000000000707",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "project_id": {
+        "id": "p%3A1",
+        "type": "rich_text"
+      },
+      "task_id": {
+        "id": "p%3A2",
+        "type": "rich_text"
+      },
+      "actor_id": {
+        "id": "p%3A3",
+        "type": "rich_text"
+      },
+      "request_id": {
+        "id": "p%3A4",
+        "type": "rich_text"
+      },
+      "authority_ref": {
+        "id": "p%3A5",
+        "type": "rich_text"
+      },
+      "recorded_at": {
+        "id": "p%3A6",
+        "type": "date"
+      },
+      "action": {
+        "id": "title",
+        "type": "title"
+      },
+      "expected_revision": {
+        "id": "p%3A8",
+        "type": "number"
+      },
+      "revision": {
+        "id": "p%3A9",
+        "type": "number"
+      },
+      "claim_id": {
+        "id": "p%3A10",
+        "type": "rich_text"
+      },
+      "detail": {
+        "id": "p%3A11",
+        "type": "rich_text"
+      },
+      "result_ref": {
+        "id": "p%3A12",
+        "type": "rich_text"
+      },
+      "source_message_id": {
+        "id": "source-source_message_id",
+        "type": "rich_text"
+      },
+      "source_revision": {
+        "id": "source-source_revision",
+        "type": "number"
+      },
+      "actor_fingerprint": {
+        "id": "p%3Aidentity",
+        "type": "rich_text"
+      },
+      "disposition": {
+        "id": "p%3Adisposition",
+        "type": "rich_text"
+      },
+      "claim_mode": {
+        "id": "p%3Aclaim-mode",
+        "type": "rich_text"
+      }
+    }
+  },
+  "updates": {
+    "data_source_id": "00000000-0000-4000-8000-000000000708",
+    "properties": {
+      "outpost_id": {
+        "id": "p%3A0",
+        "type": "rich_text"
+      },
+      "project_id": {
+        "id": "p%3A1",
+        "type": "rich_text"
+      },
+      "task_id": {
+        "id": "p%3A2",
+        "type": "rich_text"
+      },
+      "actor_id": {
+        "id": "p%3A3",
+        "type": "rich_text"
+      },
+      "request_id": {
+        "id": "p%3A4",
+        "type": "rich_text"
+      },
+      "authority_ref": {
+        "id": "p%3A5",
+        "type": "rich_text"
+      },
+      "recorded_at": {
+        "id": "p%3A6",
+        "type": "date"
+      },
+      "update_id": {
+        "id": "title",
+        "type": "title"
+      },
+      "claim_id": {
+        "id": "p%3A8",
+        "type": "rich_text"
+      },
+      "body": {
+        "id": "p%3A9",
+        "type": "rich_text"
+      },
+      "links": {
+        "id": "p%3A10",
+        "type": "rich_text"
+      },
+      "work_log_blocks": {
+        "id": "work-log-blocks",
+        "type": "rich_text"
+      },
+      "actor_fingerprint": {
+        "id": "p%3Aidentity",
+        "type": "rich_text"
+      }
+    }
+  }
+}

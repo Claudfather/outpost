@@ -1,0 +1,246 @@
+"""Offline Notion projection. Synthetic source IDs have a fixed audience (see README)."""
+
+from copy import deepcopy
+from datetime import datetime, timezone
+import json
+from uuid import uuid4
+
+from model import TASK_KEY, Unresolved, key, load, predecessor, upgrade, validate
+from relational import normalized
+
+BINDINGS = load("notion-binding.fixture.json")
+JSON_FIELDS = {"links", "work_log_blocks"}
+
+
+def text_parts(text):
+    return [
+        {"type": "text", "text": {"content": text[i : i + 2000], "link": None}}
+        for i in range(0, len(text), 2000)
+    ]
+
+
+def encode(kind, value):
+    if value is None:
+        return {kind: [] if kind in ("rich_text", "title") else None, "type": kind}
+    if kind in ("rich_text", "title"):
+        return {kind: text_parts(value), "type": kind}
+    return predecessor.notion_value(kind, value)
+
+
+def decode(prop, kind):
+    if prop["type"] != kind:
+        raise ValueError("incompatible property type")
+    v = prop[kind]
+    if v is None:
+        return None
+    if kind in ("rich_text", "title"):
+        if any(x["type"] != "text" or x["text"].get("link") for x in v):
+            raise ValueError("unexpected linked content")
+        return "".join(x["text"]["content"] for x in v) if v else None
+    if kind == "date":
+        d = datetime.fromisoformat(v["start"].replace("Z", "+00:00"))
+        if d.tzinfo is None or d.microsecond % 1000 or v.get("end") is not None:
+            raise ValueError("invalid date")
+        return d.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return v["name"] if kind == "select" else v
+
+
+def page(binding, values):
+    props = {}
+    for field, spec in binding["properties"].items():
+        value = values[field]
+        if field in JSON_FIELDS:
+            value = json.dumps(value, ensure_ascii=False)
+        props[field] = dict(encode(spec["type"], value), id=spec["id"])
+    return {
+        "object": "page",
+        "id": str(uuid4()),
+        "parent": {"type": "data_source_id", "data_source_id": binding["data_source_id"]},
+        "properties": props,
+        "children": [],
+    }
+
+
+def values(page, binding):
+    props = {p["id"]: p for p in page["properties"].values()}
+    if len(props) != len(page["properties"]):
+        raise ValueError("duplicate property binding")
+    row = {}
+    for field, spec in binding["properties"].items():
+        value = decode(props[spec["id"]], spec["type"])
+        row[field] = json.loads(value) if field in JSON_FIELDS else value
+    return row
+
+
+def work_text(update):
+    return f"{update['recorded_at']} · {update['actor_id']} · {update['update_id']}\n" + update["body"]
+
+
+def export(records, bindings=BINDINGS):
+    states = validate(records)
+    pages = []
+    tasks = {}
+    task_rows = {key(t, TASK_KEY): t for t in records["tasks"]}
+    for table, rows in normalized(records).items():
+        for row in rows:
+            view = dict(row)
+            if table == "tasks":
+                scope = key(row, TASK_KEY)
+                state = states[scope]
+                view.update(
+                    status=state.status,
+                    claimant=state.holder,
+                    reconciliation_required=bool(state.held_claim),
+                )
+            if table == "transitions":
+                t = task_rows[key(row, TASK_KEY)] if row["action"] == "post" else {}
+                view.update(
+                    source_message_id=t.get("source_message_id"), source_revision=t.get("source_revision")
+                )
+            if table == "updates":
+                view["work_log_blocks"] = []
+                # Each block is plain project-audience text. Protected links stay on the private update.
+                for part in text_parts(work_text(row)):
+                    block_id = str(uuid4())
+                    tasks[key(row, TASK_KEY)]["children"].append(
+                        {
+                            "object": "block",
+                            "id": block_id,
+                            "type": "paragraph",
+                            "paragraph": {"rich_text": [part]},
+                        }
+                    )
+                    view["work_log_blocks"].append(block_id)
+            p = page(bindings[table], view)
+            if table == "tasks":
+                tasks[scope] = p
+            pages.append(p)
+    return pages
+
+
+def restore(pages, bindings=BINDINGS):
+    sources = {b["data_source_id"]: t for t, b in bindings.items()}
+    if len(sources) != len(bindings):
+        raise ValueError("duplicate source binding")
+    records = {t: [] for t in bindings}
+    sources_by_task, blocks_by_task, work = {}, {}, []
+    ids = set()
+    for p in pages:
+        if p["id"] in ids:
+            raise ValueError("duplicate page ID")
+        ids.add(p["id"])
+        table = sources[p["parent"]["data_source_id"]]
+        row = values(p, bindings[table])
+        if table == "tasks":
+            scope = key(row, TASK_KEY)
+            blocks_by_task[scope] = {b["id"]: b for b in p["children"]}
+            if len(blocks_by_task[scope]) != len(p["children"]):
+                raise Unresolved("duplicate block")
+            for field in ("status", "claimant", "reconciliation_required"):
+                del row[field]
+        elif table == "transitions":
+            source = row.pop("source_message_id"), row.pop("source_revision")
+            if row["action"] == "post":
+                sources_by_task[key(row, TASK_KEY)] = source
+            elif source != (None, None):
+                raise Unresolved("unexpected source")
+        elif table == "updates":
+            work.append((row, row.pop("work_log_blocks")))
+        records[table].append(row)
+    for t in records["tasks"]:
+        t["source_message_id"], t["source_revision"] = sources_by_task.get(key(t, TASK_KEY), (None, None))
+    for update, ids in work:
+        blocks = blocks_by_task.get(key(update, TASK_KEY), {})
+        if not isinstance(ids, list) or not ids or len(set(ids)) != len(ids):
+            raise Unresolved("unresolved update")
+        fragments = []
+        for ident in ids:
+            block = blocks.get(ident)
+            if not block or block["type"] != "paragraph":
+                raise Unresolved("unresolved update")
+            parts = block["paragraph"]["rich_text"]
+            fragments.append(decode({"type": "rich_text", "rich_text": parts}, "rich_text") or "")
+        if "".join(fragments) != work_text(update):
+            raise Unresolved("unresolved update")
+    validate(records)
+    return normalized(records)
+
+
+def migrate(pages, bindings, old_bindings=None):
+    """Return staged pages/bindings. On refusal the original installation stays intact."""
+    if old_bindings is None:
+        old_bindings = predecessor.BINDINGS
+    original = deepcopy(pages)
+    old_sources = {b["data_source_id"]: t for t, b in old_bindings.items()}
+    outpost_source = old_bindings["outposts"]["data_source_id"]
+    edition = {
+        (r["contract_major"], r["contract_minor"], r["projection_revision"])
+        for p in original
+        if p["parent"]["data_source_id"] == outpost_source
+        for r in [values(p, old_bindings["outposts"])]
+    }
+    if edition == {(2, 0, 1)}:
+        restore(original, bindings)
+        return original, deepcopy(bindings)
+    if edition != {(1, 0, 2)}:
+        raise ValueError("unsupported version")
+    old = {t: [] for t in old_bindings}
+    result = deepcopy(bindings)
+    for table, b in old_bindings.items():
+        target = "messages" if table == "bottles" else table
+        result[target]["data_source_id"] = b["data_source_id"]
+        for field, spec in b["properties"].items():
+            result[target]["properties"]["message_id" if field == "bottle_id" else field] = deepcopy(spec)
+    for p in original:
+        table = old_sources[p["parent"]["data_source_id"]]
+        old[table].append(values(p, old_bindings[table]))
+        if table == "outposts":
+            props = {prop["id"]: prop for prop in p["properties"].values()}
+            for f, n in (("contract_major", 2), ("projection_revision", 1)):
+                props[old_bindings[table]["properties"][f]["id"]]["number"] = n
+        if table == "bottles":
+            for field in ("authority_ref", "actor_fingerprint"):
+                spec = result["messages"]["properties"][field]
+                if any(prop["id"] == spec["id"] for prop in p["properties"].values()):
+                    raise ValueError("occupied migration property ID")
+                label = field
+                while label in p["properties"]:
+                    label += "_"
+                p["properties"][label] = dict(encode(spec["type"], None), id=spec["id"])
+    data = upgrade(old)
+    original.extend(page(result["principals"], p) for p in data["principals"])
+    if restore(original, result) != normalized(data):
+        raise ValueError("incomplete migration")
+    return original, result
+
+
+def append_update(pages, row, bindings=BINDINGS):
+    """Project an already admitted note. Inspect its stable ID before issuing any append."""
+    records = restore(pages, bindings)
+    for old in records["updates"]:
+        if (old["outpost_id"], old["update_id"]) == (row["outpost_id"], row["update_id"]):
+            if old != row:
+                raise Unresolved("conflicting update")
+            return
+    records["updates"].append(row)
+    validate(records)
+    task_binding = bindings["tasks"]
+    target = next(
+        p
+        for p in pages
+        if p["parent"]["data_source_id"] == task_binding["data_source_id"]
+        and key(values(p, task_binding), TASK_KEY) == key(row, TASK_KEY)
+    )
+    # An append can land before its protected record. User-authored markers can also exist.
+    # Neither supplies authenticated authorship. Leave ambiguity for reconciliation.
+    for b in target["children"]:
+        parts = b.get("paragraph", {}).get("rich_text", [])
+        if row["update_id"] in "".join(x.get("text", {}).get("content", "") for x in parts):
+            raise Unresolved("unresolved update")
+    blocks = [
+        {"object": "block", "id": str(uuid4()), "type": "paragraph", "paragraph": {"rich_text": [part]}}
+        for part in text_parts(work_text(row))
+    ]
+    record = page(bindings["updates"], dict(row, work_log_blocks=[b["id"] for b in blocks]))
+    target["children"].extend(blocks)
+    pages.append(record)
