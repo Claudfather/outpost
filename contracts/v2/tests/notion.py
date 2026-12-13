@@ -136,6 +136,10 @@ def export(records, bindings=BINDINGS):
     return pages
 
 
+def inactive(item):
+    return item.get("in_trash", False) is not False or item.get("archived", False) is not False
+
+
 def restore(pages, bindings=BINDINGS):
     sources = {b["data_source_id"]: t for t, b in bindings.items()}
     if len(sources) != len(bindings):
@@ -146,7 +150,7 @@ def restore(pages, bindings=BINDINGS):
     posts, blocks_by_task, work = {}, {}, []
     ids = set()
     for p in pages:
-        if p.get("in_trash", False) is not False or p.get("archived", False) is not False:
+        if inactive(p):
             raise ValueError("inactive Notion page")
         if p["id"] in ids:
             raise ValueError("duplicate page ID")
@@ -197,7 +201,7 @@ def restore(pages, bindings=BINDINGS):
         fragments = []
         for ident in ids:
             block = blocks.get(ident)
-            if not block or block["type"] != "paragraph":
+            if not block or inactive(block) or block["type"] != "paragraph":
                 raise Unresolved("unresolved update")
             parts = block["paragraph"]["rich_text"]
             fragments.append(decode({"type": "rich_text", "rich_text": parts}, "rich_text") or "")

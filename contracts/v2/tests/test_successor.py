@@ -463,6 +463,12 @@ class Notion(unittest.TestCase):
         orphan = deepcopy(first_append[:-1])
         with self.assertRaises(Unresolved):
             notion.append_update(orphan, note)
+        for flag in ("archived", "in_trash"):
+            child = task["children"][1]
+            child[flag] = True
+            with self.subTest(flag=flag), self.assertRaises(Unresolved):
+                notion.append_update(pages, note)
+            del child[flag]
         task["children"].pop(1)
         with self.assertRaises(Unresolved):
             notion.append_update(pages, note)
