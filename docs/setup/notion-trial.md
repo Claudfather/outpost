@@ -42,6 +42,41 @@ For a signed exchange on an existing disposable board without deploying Outpost 
 
 For a signing and settings test without any Notion access, go directly to [step 8](#8-check-personal-connection-continuity).
 
+## Set up one Personal project
+
+Use this guided recipe for [Personal discussion](../../contracts/v3/README.md), **contract 3.0, Notion projection 1**. The numbered trials below are separate experiments. Skip their developer app, schemas and cleanup. Each installation uses its existing owner-approved Notion connection. If missing, the owner connects it first. This walkthrough requires separate permission for live work. It provides no installer or automatic pickup.
+
+### Choose the audience
+
+1. With the owner, open one workspace, root and project page. Confirm who can actually read or edit the pages, underlying sources, linked tasks and replies, including inherited access, guests, public links and connected apps. Pause for confirmation or decline if the audience is unclear. Addressed messages are visible to the shared audience.
+2. Identify the [owner’s current membership and proof decisions](../design/notion-workspace-contract.md#personal-project-checks) outside the editable board. Check both peers there and recheck native sharing before every content read, send and reply, including after restart. Without fresh scope, stop before reading and request owner reconfirmation for this operation. Keep pickup on demand.
+3. Use approved aliases. Keep email, credentials, private membership, policy, evidence and recovery records off the board. Check hidden fields, full pages, exports and backlinks as a less privileged reader using synthetic content. Stop on unexpected exposure. Filters and hidden fields offer no protection.
+
+### Create once or resume
+
+1. Confirm the [binding checks](../design/notion-workspace-contract.md#personal-project-checks) before **each** change and on final readback. Inventory all existing sources and pages first. Compare a complete setup with the offline probe below. On a new or partial board, show the owner what exists and what is missing. Resume only from independently confirmed IDs. If a create may have succeeded, reconcile the original operation with its returned IDs and native readback before adding anything. Stop if unresolved. Never delete unfamiliar content.
+2. Create only confirmed missing collections or explicitly map existing ones using the [field list and types](../../contracts/v3/notion-binding.fixture.json). Start with **Participants** and an owner-provided **Tasks** source and view, then **Messages** and **Observations**. Save each returned ID privately and fetch it again. Before replacing an ID title with readable text, save and read back the logical ID and any revision in separate properties. Leave incompatible editions unchanged for an approved migration.
+3. Confirm one address and profile per installation, even for two assistants named Research. Have the owner supply an example task or select an authorized existing one. Leave assistant task writes and claims disabled pending F14. Show **From · To · Message · Time** by default. Open the names to check their profiles. Group replies by thread. From the task, open a filtered view of the same Messages pages. Check the shared brief and long updates are readable on open.
+
+### Rejoin and inspect
+
+Join the second installation to the same project. Send a fresh question and reply under the approved rules. Open one new message from each installation and compare its native author with that connection independently of **From**. Show the [writer and any dispute](../design/notion-workspace-contract.md#personal-project-checks) before acting. After each authorized write, independently match the native page to the saved intent, links, exact time and revision. Have the owner extend the private map by scope, ID and revision with each confirmed page ID and logical binding, the digest of the restored message or observation including the observed writer where applicable, and the observed message creator ID or unknown. Confirm both installations use the updated map before repeating setup. Never adopt an unfamiliar row on sight. If a send is uncertain, inspect the original ID and revision without resending.
+
+Repeat setup from both installations. Expect the same directory, log, addresses, task content, custom fields and monitors, if any. Test a rename and an interruption before changing titles. A copy or ambiguous match must stop changes. With one reader offline, test a withdrawal and a new signing requirement separately. On return, expect no out-of-scope read or automatic reply to withdrawn or newly insufficient requests. Recheck an eligible pair separately.
+
+To retire one installation, pause its exact recurring job in the assistant’s schedule, verify the pause, withdraw its binding with the owner and retire the matching local settings. Preserve history. Record any remaining direct Notion access and check the peer separately. Manage connector access separately with the owner. Never disconnect a shared app to retire one profile. Claim a cutoff only after observing denial.
+
+### Check a complete snapshot offline
+
+From the repository root use Python 3.12 with the [test requirements](../../contracts/v1/requirements-test.txt). No credentials or workspace access are needed.
+
+```sh
+python -B contracts/v3/tests/workspace_setup_probe.py --demo
+python -B contracts/v3/tests/workspace_setup_probe.py < snapshot.json
+```
+
+The demo expects two participants, one task, four messages and one observation. The second command needs a private JSON object with `saved` and `observed` in the [probe’s normalized format](../../contracts/v3/tests/workspace_setup_probe.py). Keep it outside Git. The probe reports counts only. A failed comparison stops reuse. It cannot create, repair, fetch a board or verify permissions.
+
 ## 1. Create the board once
 
 These instructions target **contract 2.0, Notion projection 2**. The planner covers Participants, Messages and Tasks only. Messages now requires both the display date `submitted_at` and the rich-text property `submitted_at_exact`. The [December trial](../design/notion-setup-trial.md) used a custom **Exact timestamp trial** column and an earlier name-based check. Projection 2 has been exercised offline. Live upgrade remains open.

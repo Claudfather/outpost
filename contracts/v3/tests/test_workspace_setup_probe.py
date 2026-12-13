@@ -3,7 +3,7 @@ import json
 import unittest
 from uuid import uuid4
 
-from personal import load, normalized
+from personal import KEYS, load, normalized
 from workspace_setup_probe import encode, restore
 
 
@@ -163,3 +163,56 @@ class PersonalProbe(unittest.TestCase):
         question["created_by"]["id"] = other
         with self.assertRaisesRegex(ValueError, "native message creator"):
             restore(self.saved, self.observed)
+
+    def test_repeated_empty_partial_and_populated_checks_preserve_custom_fields(self):
+        empty = self.data | {key: [] for key in KEYS}
+        for data in (empty, self.data):
+            saved, observed = encode(data)
+            observed["tables"]["participants"]["properties"]["Custom"] = {"id": "other", "type": "number"}
+            for page in observed["pages"]:
+                if saved["pages"][page["id"]]["table"] == "participants":
+                    page["properties"]["Custom"] = {"id": "other", "type": "number", "number": 5}
+            before = deepcopy(observed)
+            for _ in range(2):
+                self.assertEqual(restore(saved, observed), normalized(data))
+                partial = deepcopy(observed)
+                del partial["tables"]["messages"]
+                with self.assertRaises(ValueError):
+                    restore(saved, partial)
+            self.assertEqual(observed, before)
+
+    def test_command_outputs_counts_only_and_holds_ambiguous_input(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        from workspace_setup_probe import main
+
+        snapshot = json.dumps({"saved": self.saved, "observed": self.observed})
+        with patch("sys.argv", ["probe"]), redirect_stdout(StringIO()) as output:
+            with patch("sys.stdin", StringIO(snapshot)):
+                main()
+            self.assertEqual(json.loads(output.getvalue()), {
+                "demo": False, "counts": {"participants": 2, "messages": 4, "observations": 1, "tasks": 1}
+            })
+            for text in ('{"saved":"private",' + snapshot[1:], snapshot[:-1], '[]',
+                         snapshot.replace("Research", "private").replace('"has_more": false', '"has_more": true')):
+                with patch("sys.stdin", StringIO(text)), self.assertRaisesRegex(SystemExit, "^Hold") as error:
+                    main()
+                self.assertNotIn("private", str(error.exception))
+            self.assertNotIn("private", output.getvalue())
+
+    def test_rejoin_requires_independent_confirmation_of_each_new_message(self):
+        # The synthetic fixture supplies the owner's separate record of the new reply.
+        page = self.pages("messages")[-1]["id"]
+        earlier = deepcopy(self.saved)
+        del earlier["pages"][page]
+        del earlier["message_creators"][page]
+        with self.assertRaises(ValueError):
+            restore(earlier, self.observed)
+        earlier["pages"][page] = self.saved["pages"][page]
+        with self.assertRaises(ValueError):
+            restore(earlier, self.observed)
+        earlier["message_creators"][page] = self.saved["message_creators"][page]
+        for _ in range(2):
+            self.assertEqual(restore(deepcopy(earlier), self.observed), normalized(self.data))

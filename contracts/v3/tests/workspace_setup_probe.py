@@ -1,7 +1,9 @@
 """Offline Personal snapshot. Saved IDs are independent of editable Notion properties."""
 
+import argparse
 from copy import deepcopy
 import json
+import sys
 from uuid import uuid4
 
 from personal import EDITION, SCOPE, KEYS, digest, load, normalized, validate
@@ -183,3 +185,33 @@ def restore(saved, observed):
         return normalized(result)
     except (KeyError, TypeError, AttributeError, OverflowError) as exc:
         raise ValueError("incomplete or ambiguous snapshot") from exc
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate field")
+    return fields
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check normalized Personal bindings offline from stdin.")
+    parser.add_argument("--demo", action="store_true", help="use the synthetic project instead")
+    args = parser.parse_args()
+    try:
+        if args.demo:
+            saved, observed = encode(load("personal.fixture.json"))
+        else:
+            snapshot = json.load(sys.stdin, object_pairs_hook=unique_fields)
+            if not isinstance(snapshot, dict) or snapshot.keys() != {"saved", "observed"}:
+                raise ValueError("expected saved and observed")
+            saved, observed = snapshot["saved"], snapshot["observed"]
+        data = restore(saved, observed)
+    except (ValueError, RecursionError, OSError):
+        # The private snapshot can include account metadata and message text.
+        sys.exit("Hold. Recheck the complete snapshot against the original bindings.")
+    print(json.dumps({"demo": args.demo, "counts": {k: len(data[k]) for k in KEYS}}))
+
+
+if __name__ == "__main__":
+    main()
