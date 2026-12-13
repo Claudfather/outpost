@@ -5,10 +5,44 @@ from datetime import datetime, timezone
 import json
 from uuid import uuid4
 
-from model import TASK_KEY, Unresolved, intent, key, load, normalized, predecessor, upgrade, validate
+from model import (KEYS, TASK_KEY, UUID, Unresolved, intent, key, load, normalized,
+                   predecessor, upgrade, validate)
 
 BINDINGS = load("notion-binding.fixture.json")
 JSON_FIELDS = {"links", "work_log_blocks"}
+TIMES = {
+    "messages": "submitted_at",
+    "observations": "observed_at",
+    "transitions": "recorded_at",
+    "updates": "recorded_at",
+}
+NOTION_EDITION = (2, 0, 2)
+VERSION_FIELDS = ("contract_major", "contract_minor", "projection_revision")
+
+
+def check_bindings(bindings):
+    for table, field in TIMES.items():
+        props = bindings[table]["properties"]
+        if (
+            props.get(field, {}).get("type") != "date"
+            or props.get(field + "_exact", {}).get("type") != "rich_text"
+        ):
+            raise ValueError("missing or incompatible time binding")
+        ids = [spec.get("id") for spec in props.values()]
+        if not all(isinstance(i, str) and i for i in ids) or len(ids) != len(set(ids)):
+            raise ValueError("ambiguous property binding")
+
+
+def exact_time(row, field):
+    exact = row.pop(field + "_exact")
+    if not isinstance(exact, str):
+        raise ValueError("missing exact time")
+    instant = datetime.strptime(exact, "%Y-%m-%dT%H:%M:%S.%fZ")
+    if instant.isoformat(timespec="milliseconds") + "Z" != exact:
+        raise ValueError("noncanonical exact time")
+    if row[field] not in (exact, exact[:17] + "00.000Z"):
+        raise ValueError("conflicting display and exact time")
+    row[field] = exact
 
 
 def text_parts(text):
@@ -33,7 +67,9 @@ def decode(prop, kind):
     if v is None:
         return None
     if kind in ("rich_text", "title"):
-        if any(x["type"] != "text" or x["text"].get("link") for x in v):
+        if any(
+            x["type"] != "text" or x.get("href") is not None or x["text"].get("link") is not None for x in v
+        ):
             raise ValueError("unexpected linked content")
         return "".join(x["text"]["content"] for x in v) if v else None
     if kind == "date":
@@ -44,16 +80,16 @@ def decode(prop, kind):
     return v["name"] if kind == "select" else v
 
 
-def page(binding, values):
+def page(binding, values, *, page_id=None):
     props = {}
     for field, spec in binding["properties"].items():
-        value = values[field]
+        value = values[field.removesuffix("_exact")]
         if field in JSON_FIELDS:
             value = json.dumps(value, ensure_ascii=False)
         props[field] = dict(encode(spec["type"], value), id=spec["id"])
     return {
         "object": "page",
-        "id": str(uuid4()),
+        "id": str(uuid4()) if page_id is None else page_id,
         "parent": {"type": "data_source_id", "data_source_id": binding["data_source_id"]},
         "properties": props,
         "children": [],
@@ -66,6 +102,8 @@ def values(page, binding):
         raise ValueError("duplicate property binding")
     row = {}
     for field, spec in binding["properties"].items():
+        if spec["id"] not in props:
+            raise ValueError("missing bound property")
         value = decode(props[spec["id"]], spec["type"])
         row[field] = json.loads(value) if field in JSON_FIELDS else value
     return row
@@ -97,6 +135,7 @@ def work_blocks(row):
 
 
 def export(records, bindings=BINDINGS):
+    check_bindings(bindings)
     states = validate(records)
     sources = task_sources(bindings)
     pages = []
@@ -105,6 +144,8 @@ def export(records, bindings=BINDINGS):
     for table, rows in normalized(records).items():
         for row in rows:
             view = dict(row)
+            if table == "outposts":
+                view["projection_revision"] = NOTION_EDITION[2]
             if table == "tasks":
                 scope = key(row, TASK_KEY)
                 state = states[scope]
@@ -141,6 +182,7 @@ def inactive(item):
 
 
 def restore(pages, bindings=BINDINGS):
+    check_bindings(bindings)
     sources = {b["data_source_id"]: t for t, b in bindings.items()}
     if len(sources) != len(bindings):
         raise ValueError("duplicate source binding")
@@ -158,8 +200,16 @@ def restore(pages, bindings=BINDINGS):
         if p["parent"].get("type") != "data_source_id":
             raise ValueError("unexpected parent type")
         source = p["parent"]["data_source_id"]
+        if source not in sources:
+            raise ValueError("unbound source")
         table = sources[source]
         row = values(p, bindings[table])
+        if table == "outposts":
+            if key(row, VERSION_FIELDS) != NOTION_EDITION:
+                raise ValueError("unsupported version")
+            row["projection_revision"] = 1  # Logical and SQL projection are unchanged.
+        if table in TIMES:
+            exact_time(row, TIMES[table])
         if table == "tasks":
             scope = key(row, TASK_KEY)
             if projects.get(scope[:2]) != source:
@@ -211,52 +261,142 @@ def restore(pages, bindings=BINDINGS):
     return normalized(records)
 
 
-def migrate(pages, bindings, old_bindings=None):
-    """Return staged pages/bindings. On refusal the original installation stays intact."""
-    if old_bindings is None:
-        old_bindings = predecessor.BINDINGS
-    original = deepcopy(pages)
-    old_sources = {b["data_source_id"]: t for t, b in old_bindings.items()}
-    outpost_source = old_bindings["outposts"]["data_source_id"]
-    edition = {
-        (r["contract_major"], r["contract_minor"], r["projection_revision"])
-        for p in original
-        if p["parent"]["data_source_id"] == outpost_source
-        for r in [values(p, old_bindings["outposts"])]
-    }
-    if edition == {(2, 0, 1)}:
-        restore(original, bindings)
-        return original, deepcopy(bindings)
-    if edition != {(1, 0, 2)}:
+class PrecisionGap(Unresolved):
+    """Legacy dates can be inspected, but cannot establish a pickup cursor."""
+
+    def __init__(self, gaps):
+        self.gaps = gaps
+        super().__init__(f"missing exact time evidence for {len(gaps)} properties")
+
+
+def add_property(p, binding, field, value):
+    spec = binding["properties"][field]
+    if any(prop["id"] == spec["id"] for prop in p["properties"].values()):
+        raise ValueError("occupied migration property ID")
+    # A custom field can already use our preferred label.
+    label = field
+    while label in p["properties"]:
+        label += "_"
+    p["properties"][label] = dict(encode(spec["type"], value), id=spec["id"])
+
+
+def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=None):
+    """Stage the new physical projection. Only the verified return value can replace the old one.
+
+    originals is an independently verified logical export of the *source* edition.
+    checkpoint holds only the physical IDs allocated for new principal pages.
+    """
+    check_bindings(bindings)
+    outpost = (old_bindings or bindings)["outposts"]
+    versions = [
+        key(values(p, outpost), VERSION_FIELDS)
+        for p in pages
+        if p["parent"]["data_source_id"] == outpost["data_source_id"]
+    ]
+    # Numeric equality below accepts integral JSON numbers but also True == 1.
+    if any(type(field) not in (int, float) for version in versions for field in version):
         raise ValueError("unsupported version")
-    old = {t: [] for t in old_bindings}
+    editions = set(versions)
+    if editions == {NOTION_EDITION}:
+        restore(pages, bindings)
+        return deepcopy(pages), deepcopy(bindings)
+    legacy = editions == {(1, 0, 2)}
+    if not legacy and editions != {(2, 0, 1)}:
+        raise ValueError("unsupported version")
+
+    if old_bindings is None:
+        old_bindings = predecessor.BINDINGS if legacy else bindings
     result = deepcopy(bindings)
-    for table, b in old_bindings.items():
-        target = "messages" if table == "bottles" else table
-        result[target]["data_source_id"] = b["data_source_id"]
-        for field, spec in b["properties"].items():
-            result[target]["properties"]["message_id" if field == "bottle_id" else field] = deepcopy(spec)
-    for p in original:
-        table = old_sources[p["parent"]["data_source_id"]]
-        old[table].append(values(p, old_bindings[table]))
+    # Copy the actual bound IDs. Only newly introduced fields use the target IDs.
+    for name, source in old_bindings.items():
+        target = result["messages" if name == "bottles" else name]
+        target["data_source_id"] = source["data_source_id"]
+        if "project_sources" in source:
+            target["project_sources"] = deepcopy(source["project_sources"])
+        for field, spec in source["properties"].items():
+            if not field.endswith("_exact"):
+                target["properties"]["message_id" if field == "bottle_id" else field] = deepcopy(spec)
+    check_bindings(result)
+
+    expected = None
+    evidence = {}
+    if originals is not None:
+        expected = upgrade(originals) if legacy else originals
+        validate(expected)
+        for table, field in TIMES.items():
+            for row in expected[table]:
+                evidence[table, key(row, KEYS[table])] = row[field]
+
+    previous = {}
+    for table, field in TIMES.items():
+        columns = result[table]["properties"].copy()
+        del columns[field + "_exact"]
+        previous[table] = {"properties": columns}
+
+    # Early projection 1 boards predate the protected post digest. Only the
+    # independently retained originals can supply it, never the editable page.
+    backfill_posts = not legacy and "post_intent_hash" not in old_bindings["transitions"]["properties"]
+    post_hashes = {}
+    if backfill_posts:
+        del previous["transitions"]["properties"]["post_intent_hash"]
+        if expected is not None:
+            tasks = {key(t, TASK_KEY): t for t in expected["tasks"]}
+            for row in expected["transitions"]:
+                if row["action"] == "post":
+                    post_hashes[key(row, KEYS["transitions"])] = intent(row, tasks[key(row, TASK_KEY)])
+
+    staged = deepcopy(pages)
+    sources = {b["data_source_id"]: table for table, b in result.items()}
+    gaps = []
+    for p in staged:
+        source = p["parent"]["data_source_id"]
+        table = sources.get(source)
         if table == "outposts":
-            props = {prop["id"]: prop for prop in p["properties"].values()}
-            for f, n in (("contract_major", 2), ("projection_revision", 1)):
-                props[old_bindings[table]["properties"][f]["id"]]["number"] = n
-        if table == "bottles":
+            props = {v["id"]: v for v in p["properties"].values()}
+            for field, number in zip(VERSION_FIELDS, NOTION_EDITION):
+                props[outpost["properties"][field]["id"]]["number"] = number
+        if table not in TIMES:
+            continue
+        binding = result[table]
+        if legacy and table == "messages":
             for field in ("authority_ref", "actor_fingerprint"):
-                spec = result["messages"]["properties"][field]
-                if any(prop["id"] == spec["id"] for prop in p["properties"].values()):
-                    raise ValueError("occupied migration property ID")
-                label = field
-                while label in p["properties"]:
-                    label += "_"
-                p["properties"][label] = dict(encode(spec["type"], None), id=spec["id"])
-    data = upgrade(old)
-    original.extend(page(result["principals"], p) for p in data["principals"])
-    if restore(original, result) != normalized(data):
-        raise ValueError("incomplete migration")
-    return original, result
+                add_property(p, binding, field, None)
+        field = TIMES[table]
+        old = values(p, previous[table])
+        instant = evidence.get((table, key(old, KEYS[table])))
+        if instant is None:
+            gaps.append(
+                dict(
+                    source_id=source,
+                    page_id=p["id"],
+                    property_id=binding["properties"][field]["id"],
+                    field=field,
+                    display=old[field],
+                    precision="minute",
+                )
+            )
+            continue
+        add_property(p, binding, field + "_exact", instant)
+        if backfill_posts and table == "transitions":
+            add_property(p, binding, "post_intent_hash", post_hashes.get(key(old, KEYS[table])))
+    if gaps:
+        raise PrecisionGap(gaps)
+    if expected is None:
+        raise Unresolved("missing independent source export")
+    if legacy:
+        saved = checkpoint if checkpoint is not None else {}
+        if not isinstance(saved, dict) or any(
+            not UUID.is_valid(value) or len(value) != 36 for value in saved.values()
+        ):
+            raise ValueError("invalid checkpoint")
+        for principal in expected["principals"]:
+            ident = ":".join(key(principal, KEYS["principals"]))
+            if ident not in saved:
+                saved[ident] = str(uuid4())
+            staged.append(page(result["principals"], principal, page_id=saved[ident]))
+    if restore(staged, result) != normalized(expected):
+        raise Unresolved("incomplete migration or source mismatch")
+    return staged, result
 
 
 def append_update(pages, row, bindings=BINDINGS):

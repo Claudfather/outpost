@@ -3,7 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass, field
 
-from model import TASK_KEY, TASK_OPERATIONS, key, receipt, reduce_task, validate
+from model import POSITIVE, TASK_KEY, TASK_OPERATIONS, UUID, key, receipt, reduce_task, validate
 
 
 class Unavailable(PermissionError):
@@ -14,6 +14,21 @@ class Conflict(ValueError):
     pass
 
 
+@dataclass(frozen=True)
+class Permission:
+    verified: tuple
+    generation: int
+    authority_ref: str
+
+
+@dataclass(frozen=True)
+class Direction:
+    scope: tuple
+    expected_revision: int
+    claimant: Permission
+    director: Permission
+
+
 @dataclass
 class Authority:
     # These are supplied by the verifier and owner, never by a board record.
@@ -21,9 +36,10 @@ class Authority:
     grants: dict = field(default_factory=dict)  # (outpost, project, principal) -> authority_ref
     generations: dict = field(default_factory=dict)  # verified enrollment generation for each principal
     verbs: dict = field(default_factory=dict)  # verified grant -> permitted mutation operations
+    humans: set = field(default_factory=set)  # independently verified (outpost, principal)
     owners: set = field(default_factory=set)
     automatic: set = field(default_factory=set)
-    directions: set = field(default_factory=set)  # (outpost, project, task, principal, revision)
+    directions: dict = field(default_factory=dict)  # (outpost, instance, request UUID) -> Direction
     visible_links: set = field(default_factory=set)  # (outpost, project, principal, reference)
 
     def actor(self, scope, verified):
@@ -43,12 +59,13 @@ class Board:
         self.authority = authority
         self.confirmed_here = {}
 
-    def grant(self, scope, verified):
+    def grant(self, scope, verified, *, kind=None):
         grant = self.authority.actor(scope, verified)
         if not any(
             p["outpost_id"] == grant[0]
             and p["principal_id"] == verified[0]
             and p["fingerprint"] == verified[1]
+            and (kind is None or p["kind"] == kind)
             for p in self.records["principals"]
         ):
             raise Unavailable("unavailable")
@@ -58,6 +75,63 @@ class Board:
         ):
             raise Unavailable("unavailable")
         return grant
+
+    def _permission(self, scope, verified, kind, verb):
+        grant = self.grant(scope, verified, kind=kind)
+        actor = scope[0], verified[0]
+        generation = self.authority.generations.get(actor)
+        if (
+            not POSITIVE.is_valid(generation)
+            or (kind == "human") != (actor in self.authority.humans)
+            or verb not in self.authority.verbs.get(grant, ())
+        ):
+            raise Unavailable("unavailable")
+        if kind == "assistant" and not any(
+            (p["outpost_id"], p["instance_id"]) == actor and p["generation"] == generation
+            for p in self.records["participants"]
+        ):
+            raise Unavailable("unavailable")
+        return Permission(verified, generation, self.authority.grants[grant])
+
+    def direct(self, scope, verified, instance, generation, expected_revision, request_id):
+        """The human approves one request. The instance must still authenticate at checkout."""
+        UUID.validate(request_id)
+        POSITIVE.validate(generation)
+        POSITIVE.validate(expected_revision)
+        director = self._permission(scope, verified, "human", "direct")
+        target = instance, self.authority.bindings.get((scope[0], instance))
+        claimant = self._permission(scope, target, "assistant", "claim")
+        state = self.state(scope)
+        if (
+            generation != claimant.generation
+            or state.revision != expected_revision
+            or state.status != "open"
+            or state.held_claim
+        ):
+            raise Unavailable("unavailable")
+        request = scope[0], instance, request_id
+        direction = Direction(scope, expected_revision, claimant, director)
+        if self.find((*scope[:2], instance), request_id, across_projects=True):
+            raise Conflict("request conflict")
+        if self.authority.directions.setdefault(request, direction) != direction:
+            raise Conflict("direction conflict")
+
+    def _claim_permission(self, scope, verified, mode, direction):
+        kind = "human" if mode == "human" else "assistant"
+        claimant = self._permission(scope, verified, kind, "claim")
+        if mode == "directed":
+            director = direction.director
+            if (
+                direction.claimant != claimant
+                or self._permission(scope, director.verified, "human", "direct") != director
+            ):
+                raise Unavailable("unavailable")
+        elif mode == "automatic":
+            if (*scope[:2], verified[0]) not in self.authority.automatic:
+                raise Unavailable("unavailable")
+        elif mode != "human":
+            raise Unavailable("unavailable")
+        return claimant
 
     def task(self, scope):
         return next((t for t in self.records["tasks"] if key(t, TASK_KEY) == scope), None)
@@ -130,60 +204,60 @@ class Board:
             references = [row["result_ref"]]
         if any((*grant, ref) not in self.authority.visible_links for ref in references):
             raise Unavailable("unavailable")
-        candidate = deepcopy(self.records)
-        direction = None
         action = row.get("action")
+        request = grant[0], verified[0], row["request_id"]
+        direction = self.authority.directions.get(request)
+        if direction and not (
+            table == "transitions" and action == "claim" and row["claim_mode"] == "directed"
+        ):
+            raise Unavailable("unavailable")
         if action == "post":
             if new_task is None or key(new_task, TASK_KEY) != key(row, TASK_KEY):
                 raise ValueError("missing task")
             if new_task["source_message_id"] and not self.can_read_source(new_task, verified[0]):
                 raise Unavailable("unavailable")
-            candidate["tasks"].append(deepcopy(new_task))
         elif new_task is not None:
             raise ValueError("unexpected task")
         if action == "claim":
-            who = next(
-                p
-                for p in candidate["principals"]
-                if key(p, ("outpost_id", "principal_id")) == (grant[0], grant[2])
-            )
-            if (who["kind"] == "human") != (row["claim_mode"] == "human"):
-                raise Unavailable("unavailable")
-            if who["kind"] == "assistant":
-                if row["claim_mode"] == "directed":
-                    direction = (*key(row, TASK_KEY), verified[0], row["expected_revision"])
-                    if direction not in self.authority.directions:
-                        raise Unavailable("unavailable")
-                elif row["claim_mode"] != "automatic" or grant not in self.authority.automatic:
+            scope = key(row, TASK_KEY)
+            mode = row["claim_mode"]
+            if mode == "directed":
+                if (
+                    direction is None
+                    or direction.scope != scope
+                    or direction.expected_revision != row["expected_revision"]
+                ):
                     raise Unavailable("unavailable")
+            claimant = self._claim_permission(scope, verified, mode, direction)
         if action in ("recover", "reconcile") and grant not in self.authority.owners:
             raise Unavailable("unavailable")
+        candidate = deepcopy(self.records)
+        if new_task is not None:
+            candidate["tasks"].append(deepcopy(new_task))
         candidate[table].append(deepcopy(row))
         validate(candidate)
         self.records = candidate
-        if direction:
-            self.authority.directions.remove(direction)
         if action == "claim":
-            self.confirmed_here[key(row, TASK_KEY)] = (
-                row["claim_id"],
-                verified[0],
-                self.authority.grants[grant],
-                verified[1],
-            )
+            if direction:
+                del self.authority.directions[request]
+            self.confirmed_here[scope] = row["claim_id"], claimant, mode, direction
         elif action in ("recover", "release", "close"):
             self.confirmed_here.pop(key(row, TASK_KEY), None)
         return r["target_id"]
 
     def may_start(self, scope, verified, claim):
-        grant = self.grant(scope, verified)
+        self.grant(scope, verified)
         state = self.state(scope)
-        return (
-            state.claim == claim
-            and state.holder == verified[0]
-            and "claim" in self.authority.verbs.get(grant, ())
-            and self.confirmed_here.get(scope)
-            == (claim, verified[0], self.authority.grants[grant], verified[1])
-        )
+        confirmation = self.confirmed_here.get(scope)
+        if not confirmation or state.claim != claim or state.holder != verified[0]:
+            return False
+        accepted, claimant, mode, direction = confirmation
+        try:
+            return (
+                accepted == claim and self._claim_permission(scope, verified, mode, direction) == claimant
+            )
+        except Unavailable:
+            return False
 
     def can_read_source(self, task, actor):
         return any(

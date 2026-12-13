@@ -2,7 +2,7 @@
 
 Input is one JSON snapshot on stdin. This fixture has no credentials or network access.
 The caller gets suggested creates *only* for a fresh, empty trial page. It can also
-inspect native readback using the saved database and data-source IDs.
+inspect native readback using saved database, data-source and property IDs.
 """
 
 import json
@@ -38,6 +38,35 @@ def creation(table, fields):
     return {"title": table.capitalize(), "schema": "CREATE TABLE (" + ", ".join(columns) + ")"}
 
 
+def by_property_id(table, properties):
+    # IDs (including "title") are scoped to one data source. Labels can change.
+    if not isinstance(properties, dict):
+        raise ValueError(f"{table} needs a property map")
+    indexed = {}
+    for prop in properties.values():
+        prop_id = prop.get("id") if isinstance(prop, dict) else None
+        if not isinstance(prop_id, str) or not prop_id.strip() or prop_id in indexed:
+            raise ValueError(f"{table} has missing or ambiguous property IDs")
+        indexed[prop_id] = prop
+    return indexed
+
+
+def inspect_properties(table, fields, saved, observed):
+    by_property_id(table, saved)
+    by_id = by_property_id(table, observed)
+    for name, kind in fields.items():
+        spec = saved.get(name, {})
+        field = by_id.get(spec.get("id"), {})
+        if spec.get("type") != kind or field.get("type") != kind:
+            raise ValueError(f"missing or incompatible binding for {table}.{name}")
+        if kind == "select":
+            select = field.get("select", {})
+            options = select.get("options", []) if isinstance(select, dict) else []
+            available = {opt["name"] for opt in options}
+            if not set(SELECT_OPTIONS[table, name]) <= available:
+                raise ValueError(f"missing contract option for {table}.{name}")
+
+
 def inspect(snapshot):
     fields = layout()
     root = snapshot["selected_root"]
@@ -46,9 +75,11 @@ def inspect(snapshot):
         raise ValueError("unexpected root")
     binding = snapshot["binding"]
     if binding is None:
-        if children or not snapshot.get("fresh_empty_page"):
+        if children != [] or snapshot.get("fresh_empty_page") is not True:
             raise ValueError("unbound page or uncertain prior create")
         return {"mode": "create", "creates": [creation(table, fields[table]) for table in TABLES]}
+    if not isinstance(binding, dict) or binding.get("projection_revision") != 2:
+        raise ValueError("inspect the saved edition before migrating to Notion projection 2")
     if binding["root"] != root or set(binding["tables"]) != set(TABLES):
         raise ValueError("incomplete or mismatched binding")
     for rows in (children, list(binding["tables"].values())):
@@ -56,19 +87,12 @@ def inspect(snapshot):
             ids = [row[field] for row in rows]
             if not all(isinstance(id_, str) and id_ for id_ in ids) or len(set(ids)) != len(rows):
                 raise ValueError("ambiguous collection identity")
-    for table, pair in binding["tables"].items():
-        if children.count(pair) != 1:
+    for table, saved in binding["tables"].items():
+        pair = {"database": saved["database"], "source": saved["source"]}
+        if pair not in children:
             raise ValueError("bound collection missing or ambiguous")
         observed = snapshot["schemas"].get(pair["source"], {})
-        for name, kind in fields[table].items():
-            field = observed.get(name, {})
-            expected_type = "text" if kind == "rich_text" else kind
-            if field.get("type") != expected_type:
-                raise ValueError("required property needs stable-ID inspection")
-            if kind == "select":
-                available = {opt["name"] for opt in field.get("options", [])}
-                if not set(SELECT_OPTIONS[table, name]) <= available:
-                    raise ValueError("missing contract option")
+        inspect_properties(table, fields[table], saved.get("properties"), observed)
     return {"mode": "reuse", "creates": []}
 
 

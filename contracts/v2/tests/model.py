@@ -21,6 +21,8 @@ def load(name):
 
 SCHEMA = load("records.schema.json")
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+UUID = VALIDATOR.evolve(schema=SCHEMA["$defs"]["uuid"])
+POSITIVE = VALIDATOR.evolve(schema=SCHEMA["$defs"]["positive"])
 TASK_OPERATIONS = Draft202012Validator(
     load("operations.schema.json"),
     registry=Registry().with_resource("records.schema.json", Resource.from_contents(SCHEMA)),
