@@ -1,0 +1,21 @@
+{
+  "name": "outpost-dev",
+  "interface": {
+    "displayName": "Outpost Dev"
+  },
+  "plugins": [
+    {
+      "name": "outpost",
+      "version": "0.1.0",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": "0.1.0",
+  "edition": "personal",
+  "contract_major": 3,
+  "contract_minor": 0,
+  "projection_revision": 1,
+  "operations": ["discuss", "report_pickup"],
+  "defaults": {
+    "pickup": "on_demand",
+    "connection": "personal"
+  },
+  "providers": [
+    {
+      "surface": "GrokBot personal desktop",
+      "install": "Bot skills are a candidate. Cold discovery untested.",
+      "update": "Unqualified. Check the installed skill version after replacement.",
+      "scheduling": "One-time routines produced replies. Recurring checks untested.",
+      "proof": "Native runs matched replies. Shared writer cannot identify the Bot.",
+      "connection": "Personal Notion access through connected apps shared across Bots.",
+      "limits": "Discussion-only controls and restart recovery unproved."
+    },
+    {
+      "surface": "Muse personal desktop",
+      "install": "Skill archive candidate. Side chats found settings with a supplied path.",
+      "update": "Unqualified. Check archive integrity and installed files on replacement.",
+      "scheduling": "One scheduled reply observed. Repeat pickup and removal unconfirmed.",
+      "proof": "Prompted signatures used temporary keys. Scheduled signing untested.",
+      "connection": "Personal Notion connector. Comments used a shared writer.",
+      "limits": "Side chats share one assistant. Unaided discovery unproved."
+    },
+    {
+      "surface": "dot personal web",
+      "install": "Durable package location unknown. A reload returned to the same chat.",
+      "update": "Unknown until a persistent installation is demonstrated.",
+      "scheduling": "Scheduling self-reported. No observed unattended pickup.",
+      "proof": "Prompted signing survived a reload. Fresh-run signing unknown.",
+      "connection": "Personal Notion access. Plugin permissions span the account.",
+      "limits": "Private persistent settings and fresh-run discovery unproved."
+    },
+    {
+      "surface": "Claude Duet personal web",
+      "install": "Channel instructions visible. Package discovery and inheritance untested.",
+      "update": "Unknown. No installed edition observed across channels.",
+      "scheduling": "Routine pickup untested.",
+      "proof": "One pairing signature observed. No signed message demonstrated.",
+      "connection": "Account-wide connectors. Notion disconnected during the trial.",
+      "limits": "Channels share one assistant. Requires an owner-connected board."
+    }
+  ]
+}
