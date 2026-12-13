@@ -1,0 +1,218 @@
+{
+  "principals": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "principal_id": "00000000-0000-4000-8000-000000000010",
+      "kind": "assistant",
+      "fingerprint": "c8e221d983cf6a49ec48a6a7e190b34260796f20fe9159fac0472d996c560261"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "principal_id": "00000000-0000-4000-8000-000000000011",
+      "kind": "assistant",
+      "fingerprint": "1ebdae5cede50d12bbf27b095645f85b4724bd1fd715cf333d76406e2fa3b34d"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "principal_id": "00000000-0000-4000-8000-000000000012",
+      "kind": "assistant",
+      "fingerprint": "dc88e5cc1954015b050c3e56a9c0ddc88bcb7c021af703e40b0e5f314dd90e70"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "principal_id": "00000000-0000-4000-8000-000000000060",
+      "kind": "human",
+      "fingerprint": "41092267356c2ff7ba33aa3603570dfebd4d98c600b246cd1d9bdfcfd7a996a6"
+    }
+  ],
+  "tasks": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "creator_id": "00000000-0000-4000-8000-000000000010",
+      "title": "Review the install guide",
+      "criteria": "Record whether the guide works from a clean install.",
+      "source_message_id": "00000000-0000-4000-8000-000000000030",
+      "source_revision": 1
+    }
+  ],
+  "transitions": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000010",
+      "request_id": "00000000-0000-4000-8000-000000000150",
+      "authority_ref": "fixture-grant-10",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "post",
+      "expected_revision": 0,
+      "revision": 1,
+      "claim_id": null,
+      "detail": null,
+      "result_ref": null,
+      "actor_fingerprint": "c8e221d983cf6a49ec48a6a7e190b34260796f20fe9159fac0472d996c560261",
+      "disposition": null,
+      "claim_mode": null
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000010",
+      "request_id": "00000000-0000-4000-8000-000000000151",
+      "authority_ref": "fixture-grant-10",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "claim",
+      "expected_revision": 1,
+      "revision": 2,
+      "claim_id": "00000000-0000-4000-8000-000000000070",
+      "detail": null,
+      "result_ref": null,
+      "actor_fingerprint": "c8e221d983cf6a49ec48a6a7e190b34260796f20fe9159fac0472d996c560261",
+      "disposition": null,
+      "claim_mode": "automatic"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000060",
+      "request_id": "00000000-0000-4000-8000-000000000152",
+      "authority_ref": "fixture-grant-60",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "recover",
+      "expected_revision": 2,
+      "revision": 3,
+      "claim_id": "00000000-0000-4000-8000-000000000070",
+      "detail": "Contact lost; reconcile prior attempt.",
+      "result_ref": null,
+      "actor_fingerprint": "41092267356c2ff7ba33aa3603570dfebd4d98c600b246cd1d9bdfcfd7a996a6",
+      "disposition": null,
+      "claim_mode": null
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000060",
+      "request_id": "00000000-0000-4000-8000-000000000153",
+      "authority_ref": "fixture-grant-60",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "reconcile",
+      "expected_revision": 3,
+      "revision": 4,
+      "claim_id": "00000000-0000-4000-8000-000000000070",
+      "detail": "Checked prior work; offer again.",
+      "result_ref": null,
+      "actor_fingerprint": "41092267356c2ff7ba33aa3603570dfebd4d98c600b246cd1d9bdfcfd7a996a6",
+      "disposition": "reoffer",
+      "claim_mode": null
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000010",
+      "request_id": "00000000-0000-4000-8000-000000000154",
+      "authority_ref": "fixture-grant-10",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "claim",
+      "expected_revision": 4,
+      "revision": 5,
+      "claim_id": "00000000-0000-4000-8000-000000000071",
+      "detail": null,
+      "result_ref": null,
+      "actor_fingerprint": "c8e221d983cf6a49ec48a6a7e190b34260796f20fe9159fac0472d996c560261",
+      "disposition": null,
+      "claim_mode": "automatic"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000010",
+      "request_id": "00000000-0000-4000-8000-000000000155",
+      "authority_ref": "fixture-grant-10",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "release",
+      "expected_revision": 5,
+      "revision": 6,
+      "claim_id": "00000000-0000-4000-8000-000000000071",
+      "detail": "Ready for another reader.",
+      "result_ref": null,
+      "actor_fingerprint": "c8e221d983cf6a49ec48a6a7e190b34260796f20fe9159fac0472d996c560261",
+      "disposition": null,
+      "claim_mode": null
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000011",
+      "request_id": "00000000-0000-4000-8000-000000000156",
+      "authority_ref": "fixture-grant-11",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "claim",
+      "expected_revision": 6,
+      "revision": 7,
+      "claim_id": "00000000-0000-4000-8000-000000000072",
+      "detail": null,
+      "result_ref": null,
+      "actor_fingerprint": "1ebdae5cede50d12bbf27b095645f85b4724bd1fd715cf333d76406e2fa3b34d",
+      "disposition": null,
+      "claim_mode": "automatic"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000011",
+      "request_id": "00000000-0000-4000-8000-000000000157",
+      "authority_ref": "fixture-grant-11",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "action": "close",
+      "expected_revision": 7,
+      "revision": 8,
+      "claim_id": "00000000-0000-4000-8000-000000000072",
+      "detail": "Review feedback incorporated.",
+      "result_ref": "restricted-result",
+      "actor_fingerprint": "1ebdae5cede50d12bbf27b095645f85b4724bd1fd715cf333d76406e2fa3b34d",
+      "disposition": null,
+      "claim_mode": null
+    }
+  ],
+  "updates": [
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000011",
+      "request_id": "00000000-0000-4000-8000-000000000170",
+      "authority_ref": "fixture-grant-11",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "update_id": "00000000-0000-4000-8000-000000000100",
+      "claim_id": "00000000-0000-4000-8000-000000000070",
+      "body": "I tested the first step.\nIt needs an example.",
+      "links": [
+        "restricted-review"
+      ],
+      "actor_fingerprint": "1ebdae5cede50d12bbf27b095645f85b4724bd1fd715cf333d76406e2fa3b34d"
+    },
+    {
+      "outpost_id": "00000000-0000-4000-8000-000000000001",
+      "project_id": "00000000-0000-4000-8000-000000000020",
+      "task_id": "00000000-0000-4000-8000-000000000050",
+      "actor_id": "00000000-0000-4000-8000-000000000060",
+      "request_id": "00000000-0000-4000-8000-000000000171",
+      "authority_ref": "fixture-grant-60",
+      "recorded_at": "2026-01-02T12:40:00.000Z",
+      "update_id": "00000000-0000-4000-8000-000000000101",
+      "claim_id": null,
+      "body": "Added the example to the brief.",
+      "links": [],
+      "actor_fingerprint": "41092267356c2ff7ba33aa3603570dfebd4d98c600b246cd1d9bdfcfd7a996a6"
+    }
+  ]
+}

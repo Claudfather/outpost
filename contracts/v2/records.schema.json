@@ -1,0 +1,643 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "outposts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/outposts"
+      }
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/participants"
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/projects"
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/messages"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observations"
+      }
+    },
+    "principals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/principals"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tasks"
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transitions"
+      }
+    },
+    "updates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/updates"
+      }
+    }
+  },
+  "required": [
+    "outposts",
+    "participants",
+    "projects",
+    "messages",
+    "observations",
+    "principals",
+    "tasks",
+    "transitions",
+    "updates"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "instant": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lifecycle": {
+      "enum": [
+        "active",
+        "revoked"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "message",
+        "reply"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "recorded",
+        "picked_up",
+        "replied",
+        "completed",
+        "reviewed"
+      ]
+    },
+    "zero": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "outposts": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "contract_major": {
+          "const": 2
+        },
+        "contract_minor": {
+          "const": 0
+        },
+        "projection_revision": {
+          "const": 1
+        }
+      },
+      "required": [
+        "outpost_id",
+        "contract_major",
+        "contract_minor",
+        "projection_revision"
+      ],
+      "additionalProperties": false
+    },
+    "participants": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "display_name": {
+          "$ref": "#/$defs/label"
+        },
+        "provider": {
+          "$ref": "#/$defs/label"
+        },
+        "surface": {
+          "$ref": "#/$defs/label"
+        },
+        "enrollment_ref": {
+          "$ref": "#/$defs/label"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive"
+        },
+        "state": {
+          "$ref": "#/$defs/lifecycle"
+        }
+      },
+      "required": [
+        "outpost_id",
+        "instance_id",
+        "display_name",
+        "provider",
+        "surface",
+        "enrollment_ref",
+        "generation",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "projects": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "audience_ref": {
+          "$ref": "#/$defs/label"
+        },
+        "external_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/label"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "outpost_id",
+        "project_id",
+        "audience_ref",
+        "external_ref"
+      ],
+      "additionalProperties": false
+    },
+    "messages": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "message_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "thread_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sender_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "recipient_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "operation": {
+          "$ref": "#/$defs/operation"
+        },
+        "body": {
+          "$ref": "#/$defs/body"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/hash"
+        },
+        "submitted_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "authority_ref": {
+          "$ref": "#/$defs/maybe_text"
+        },
+        "actor_fingerprint": {
+          "$ref": "#/$defs/fingerprint_or_null"
+        }
+      },
+      "required": [
+        "outpost_id",
+        "project_id",
+        "message_id",
+        "revision",
+        "thread_id",
+        "parent_id",
+        "parent_revision",
+        "sender_id",
+        "recipient_id",
+        "request_id",
+        "operation",
+        "body",
+        "fingerprint",
+        "submitted_at",
+        "authority_ref",
+        "actor_fingerprint"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "reply"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parent_id": {
+                "$ref": "#/$defs/uuid"
+              },
+              "parent_revision": {
+                "$ref": "#/$defs/positive"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "parent_id": {
+                "type": "null"
+              },
+              "parent_revision": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "observations": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "observation_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "message_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "reporter_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "evidence_ref": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": [
+        "outpost_id",
+        "project_id",
+        "observation_id",
+        "message_id",
+        "revision",
+        "reporter_id",
+        "kind",
+        "observed_at",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "maybe_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maybe_text": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fingerprint_or_null": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hash"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "links": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "principals": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "principal_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "kind": {
+          "enum": [
+            "human",
+            "assistant"
+          ]
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/fingerprint_or_null"
+        }
+      },
+      "required": [
+        "outpost_id",
+        "principal_id",
+        "kind",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "tasks": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "task_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "creator_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "title": {
+          "$ref": "#/$defs/label"
+        },
+        "criteria": {
+          "$ref": "#/$defs/text"
+        },
+        "source_message_id": {
+          "$ref": "#/$defs/maybe_id"
+        },
+        "source_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "outpost_id",
+        "project_id",
+        "task_id",
+        "creator_id",
+        "title",
+        "criteria",
+        "source_message_id",
+        "source_revision"
+      ],
+      "additionalProperties": false
+    },
+    "transitions": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "task_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "actor_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "authority_ref": {
+          "$ref": "#/$defs/label"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "action": {
+          "enum": [
+            "post",
+            "claim",
+            "release",
+            "recover",
+            "reconcile",
+            "close"
+          ]
+        },
+        "expected_revision": {
+          "$ref": "#/$defs/zero"
+        },
+        "revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "claim_id": {
+          "$ref": "#/$defs/maybe_id"
+        },
+        "detail": {
+          "$ref": "#/$defs/maybe_text"
+        },
+        "result_ref": {
+          "$ref": "#/$defs/maybe_text"
+        },
+        "actor_fingerprint": {
+          "$ref": "#/$defs/hash"
+        },
+        "disposition": {
+          "enum": [
+            "hold",
+            "reoffer",
+            null
+          ]
+        },
+        "claim_mode": {
+          "enum": [
+            "human",
+            "directed",
+            "automatic",
+            null
+          ]
+        }
+      },
+      "required": [
+        "outpost_id",
+        "project_id",
+        "task_id",
+        "actor_id",
+        "request_id",
+        "authority_ref",
+        "recorded_at",
+        "action",
+        "expected_revision",
+        "revision",
+        "claim_id",
+        "detail",
+        "result_ref",
+        "actor_fingerprint",
+        "disposition",
+        "claim_mode"
+      ],
+      "additionalProperties": false
+    },
+    "updates": {
+      "type": "object",
+      "properties": {
+        "outpost_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "project_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "task_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "actor_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "authority_ref": {
+          "$ref": "#/$defs/label"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "update_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "claim_id": {
+          "$ref": "#/$defs/maybe_id"
+        },
+        "body": {
+          "$ref": "#/$defs/text"
+        },
+        "links": {
+          "$ref": "#/$defs/links"
+        },
+        "actor_fingerprint": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "outpost_id",
+        "project_id",
+        "task_id",
+        "actor_id",
+        "request_id",
+        "authority_ref",
+        "recorded_at",
+        "update_id",
+        "claim_id",
+        "body",
+        "links",
+        "actor_fingerprint"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
