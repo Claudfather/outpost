@@ -64,6 +64,9 @@ def find_comment(api, bearer, board, bot_id, event):
             "Comment missing or ambiguous. Inspect the original request before further writes."
         )
     comment, text = matches[0]
+    comment_id = comment.get("id")
+    if not isinstance(comment_id, str) or not comment_id.strip():
+        raise TrialError("Missing comment identity")
     parent = comment["parent"]
     parent_type = parent.get("type")
     valid = (
@@ -72,11 +75,11 @@ def find_comment(api, bearer, board, bot_id, event):
         and parent.get(parent_type) == board
         and comment["created_by"]["id"] == bot_id
         and comment.get("display_name", {}).get("resolved_name") == event["byline"]
-        and event.get("comment_id", comment["id"]) == comment["id"]
+        and event.get("comment_id", comment_id) == comment_id
     )
     if not valid:
         raise TrialError("Comment identity, target, body or byline did not match")
-    return comment["id"]
+    return comment_id
 
 
 def exercise(args, data, record, bearer, bot_id, workspace_id, api=request):
@@ -112,7 +115,10 @@ def exercise(args, data, record, bearer, bot_id, workspace_id, api=request):
             if status in (200, 201) and item.get("id"):
                 event["comment_id"] = item["id"]
                 record()
-        event["comment_id"] = find_comment(api, bearer, args.board, bot_id, event)
+        observed_id = find_comment(api, bearer, args.board, bot_id, event)
+        if any(prior.get("comment_id") == observed_id for prior in data["comments"][:-1]):
+            raise TrialError("Comment identity already used for another request")
+        event["comment_id"] = observed_id
         event["status"] = "observed"
         record()
 
