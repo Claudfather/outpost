@@ -204,8 +204,13 @@ class Board:
             references = [row["result_ref"]]
         if any((*grant, ref) not in self.authority.visible_links for ref in references):
             raise Unavailable("unavailable")
-        direction = None
         action = row.get("action")
+        request = grant[0], verified[0], row["request_id"]
+        direction = self.authority.directions.get(request)
+        if direction and not (
+            table == "transitions" and action == "claim" and row["claim_mode"] == "directed"
+        ):
+            raise Unavailable("unavailable")
         if action == "post":
             if new_task is None or key(new_task, TASK_KEY) != key(row, TASK_KEY):
                 raise ValueError("missing task")
@@ -217,8 +222,6 @@ class Board:
             scope = key(row, TASK_KEY)
             mode = row["claim_mode"]
             if mode == "directed":
-                request = grant[0], verified[0], row["request_id"]
-                direction = self.authority.directions.get(request)
                 if (
                     direction is None
                     or direction.scope != scope

@@ -149,6 +149,19 @@ class Directions(unittest.TestCase):
                 board.submit_task(dict(command, generation=generation), verified(A))
         self.assertEqual(board.state(SCOPE).status, "open")
 
+    def test_pending_direction_reserves_the_request_across_mutations(self):
+        note = dict(DATA["updates"][1], actor_id=A, actor_fingerprint=FINGERS[A],
+                    request_id=REQUEST, authority_ref=CLAIM["authority_ref"], links=[])
+        for table, row in (("updates", note), ("transitions", dict(CLAIM, claim_mode="automatic"))):
+            board = manual_board()
+            board.authority.automatic.add(ASSISTANT)
+            direct(board)
+            with self.subTest(table=table):
+                with self.assertRaises(Unavailable):
+                    board.apply(table, row, verified(A))
+                self.assertEqual(board.records, at(1))
+                self.assertEqual(board.apply("transitions", CLAIM, verified(A)), T)
+
     def test_automatic_opt_out_fences_start_even_with_a_pending_direction(self):
         board = manual_board()
         board.authority.automatic.add(ASSISTANT)

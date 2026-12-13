@@ -389,6 +389,23 @@ class Notion(unittest.TestCase):
         self.assertEqual(notion.restore(upgraded, bound), normalized(data))
         self.assertEqual(notion.migrate(upgraded, bound), (upgraded, bound))
 
+    def test_migration_rejects_boolean_editions(self):
+        pages, old = legacy_projection(DATA)
+        outpost = next(p for p in pages if "projection_revision" in p["properties"])
+        outpost["properties"]["projection_revision"]["number"] = True
+        with self.assertRaisesRegex(ValueError, "unsupported version"):
+            notion.migrate(pages, notion.BINDINGS, old, originals=DATA)
+
+    def test_migration_rejects_malformed_checkpoint_without_reallocation(self):
+        pages = predecessor.notion_export(OLD)
+        saved = {}
+        notion.migrate(pages, notion.BINDINGS, originals=OLD, checkpoint=saved)
+        first = next(iter(saved))
+        for bad_id in (None, False, "", "not-a-uuid", saved[first] + "\n"):
+            changed = {**saved, first: bad_id}
+            with self.subTest(value=bad_id), self.assertRaisesRegex(ValueError, "checkpoint"):
+                notion.migrate(pages, notion.BINDINGS, originals=OLD, checkpoint=changed)
+
     def test_migration_rejects_field_collisions_and_newer_editions(self):
         pages, old = legacy_projection(DATA)
         collision = deepcopy(notion.BINDINGS)

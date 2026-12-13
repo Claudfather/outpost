@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import json
 from uuid import uuid4
 
-from model import KEYS, TASK_KEY, Unresolved, key, load, normalized, predecessor, upgrade, validate
+from model import KEYS, TASK_KEY, UUID, Unresolved, key, load, normalized, predecessor, upgrade, validate
 
 BINDINGS = load("notion-binding.fixture.json")
 JSON_FIELDS = {"links", "work_log_blocks"}
@@ -88,7 +88,7 @@ def page(binding, values, *, page_id=None):
         props[field] = dict(encode(spec["type"], value), id=spec["id"])
     return {
         "object": "page",
-        "id": page_id or str(uuid4()),
+        "id": str(uuid4()) if page_id is None else page_id,
         "parent": {"type": "data_source_id", "data_source_id": binding["data_source_id"]},
         "properties": props,
         "children": [],
@@ -273,11 +273,14 @@ def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=No
     """
     check_bindings(bindings)
     outpost = (old_bindings or bindings)["outposts"]
-    editions = {
+    versions = [
         key(values(p, outpost), VERSION_FIELDS)
         for p in pages
         if p["parent"]["data_source_id"] == outpost["data_source_id"]
-    }
+    ]
+    if any(type(field) is not int for version in versions for field in version):
+        raise ValueError("unsupported version")
+    editions = set(versions)
     if editions == {NOTION_EDITION}:
         restore(pages, bindings)
         return deepcopy(pages), deepcopy(bindings)
@@ -352,6 +355,10 @@ def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=No
         raise Unresolved("missing independent source export")
     if legacy:
         saved = checkpoint if checkpoint is not None else {}
+        if not isinstance(saved, dict) or any(
+            not UUID.is_valid(value) or len(value) != 36 for value in saved.values()
+        ):
+            raise ValueError("invalid checkpoint")
         for principal in expected["principals"]:
             ident = ":".join(key(principal, KEYS["principals"]))
             if ident not in saved:
