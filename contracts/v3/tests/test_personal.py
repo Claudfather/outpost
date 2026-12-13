@@ -369,7 +369,10 @@ class Discussion(unittest.TestCase):
     def test_late_sibling_during_reconciliation_prevents_false_complete(self):
         self.exercise_scan(3)
 
-    def exercise_scan(self, runs_before_insert):
+    def test_held_question_does_not_starve_an_eligible_sibling(self):
+        self.exercise_scan(0, hold_first=True)
+
+    def exercise_scan(self, runs_before_insert, *, hold_first=False):
         sibling = uid(12)
         self.project["participants"].append(dict(self.project["participants"][0], instance_id=sibling))
         self.policy[*self.scope, sibling, "question"] = ("declared", None)
@@ -379,6 +382,10 @@ class Discussion(unittest.TestCase):
             return dict(self.question, message_id=uid(n), thread_id=uid(n))
 
         pages = [[self.question, root(401), root(402)], [root(404)]]
+        if hold_first:
+            self.policy[*self.scope, self.route.sender, "question"] = ("signed", "new-key")
+            for other in pages[0][1:] + pages[1]:
+                other["sender_id"] = sibling
         late = dict(self.question, sender_id=sibling, message_id=uid(403), thread_id=uid(403))
         for q in [*pages[0], *pages[1], late]:
             self.pin(q)
@@ -386,6 +393,7 @@ class Discussion(unittest.TestCase):
         # Simulate an independently current index of authorized IDs/revisions.
         # Without this check or equivalent snapshot guarantees, coverage stays incomplete.
         previous, visited = [], []
+        held = set()
 
         def scan():
             nonlocal previous, visited
@@ -393,16 +401,24 @@ class Discussion(unittest.TestCase):
             for question in islice(chain.from_iterable(pages), cursor, cursor + 2):
                 self.active = replace(self.route, sender=question["sender_id"])
                 self.project["messages"] = [question]
-                if self.attempt(route=self.active) != "recorded":
-                    return "incomplete"
-                visited.append(message_key(self.project, question))
+                address = message_key(self.project, question)
+                visited.append(address)
+                if self.attempt(route=self.active) == "recorded":
+                    held.discard(address)
+                else:
+                    held.add(address)
             if len(visited) < sum(map(len, pages)):
                 return "incomplete"
             current = [message_key(self.project, q) for q in chain.from_iterable(pages)]
-            complete = previous == visited == current and len(set(current)) == len(current)
+            complete = not held and previous == visited == current and len(set(current)) == len(current)
             previous, visited = visited, []
             return "complete" if complete else "incomplete"
 
+        if hold_first:
+            self.assertEqual([scan() for _ in range(4)], ["incomplete"] * 4)
+            self.assertCountEqual([r["parent_id"] for r in self.rows], [uid(n) for n in (401, 402, 404)])
+            self.assertTrue(all(r["recipient_id"] == sibling for r in self.rows))
+            return
         self.assertEqual([scan() for _ in range(runs_before_insert)], ["incomplete"] * runs_before_insert)
         pages[0].insert(0, late)
         self.assertEqual([scan(), scan()], ["incomplete"] * 2)
