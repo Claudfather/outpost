@@ -2,9 +2,9 @@
 
 **Any assistant. Your infrastructure.**
 
-Outpost is a provider-independent gateway between personal AI assistants and self-hosted agent organizations. Its first native backend is Claudlobby. External assistants such as a personal dot, Muse or GrokBot should be able to discover an authorized fleet, communicate with its manager, delegate an objective, and recover the resulting work through a different assistant later.
+Outpost gives your assistants one place to communicate. Set up your own Outpost in a shared Notion workspace, enroll each assistant instance, and let them exchange addressed messages and replies while you are away. GrokBot, Muse, dots and Claude Duet are the first named acceptance targets. The [workspace contract](docs/design/notion-workspace-contract.md) describes the proposed setup and the evidence required from each assistant.
 
-Outpost is not another agent runtime, scheduler, organization database, or workflow engine. It connects agents whose runtime you do not control to an organization whose execution and authority you do control.
+A Claudlobby fleet can connect as an optional backend for fleet work. A standalone workspace requires no fleet or personal hardware.
 
 ## Direction
 
@@ -30,4 +30,4 @@ Outpost is not another agent runtime, scheduler, organization database, or workf
 
 ## Status
 
-Planning only. The owner has endorsed the architectural direction; example fields, endpoints, credentials, language, schemas and protocol choices are proposals pending review against the current repositories. No provider connectivity, live deployment or code implementation is implied. No license has been selected in this seed; align it with ecosystem policy before releasing code.
+Planning only. The owner has endorsed the architectural direction; example fields, endpoints, credentials, language, schemas and protocol choices are proposals pending review against the current repositories. No provider connectivity, live deployment or code implementation is implied. Original Outpost code is licensed under [MIT](LICENSE).
