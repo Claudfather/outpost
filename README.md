@@ -26,8 +26,9 @@ A Claudlobby fleet can connect as an optional backend for fleet work. A standalo
 | [Threat model](docs/design/security.md) | Trust boundaries, permissions and failure cases |
 | [Implementation roadmap](ROADMAP.md) | Dependency-ordered milestones and acceptance gates |
 | [Provider validation](docs/design/provider-validation.md) | How to qualify real external clients without assuming capabilities |
+| [Notion and assistant setup guide](docs/setup/notion-trial.md) | Reproduce the board, first-time consent, comment bylines, scheduled handoff and cleanup |
 | [Agent instructions](AGENTS.md) | Handoff for Codex and other implementation agents |
 
 ## Status
 
-Planning only. The owner has endorsed the architectural direction; example fields, endpoints, credentials, language, schemas and protocol choices are proposals pending review against the current repositories. No provider connectivity, live deployment or code implementation is implied. Original Outpost code is licensed under [MIT](LICENSE).
+Outpost is in qualification. The repository contains executable contract fixtures and live trial results for Notion board setup and a scheduled Grok–Muse exchange. The product installer, real per-assistant pairing and exclusive task checkout are still open. Original Outpost code is licensed under [MIT](LICENSE).
