@@ -40,6 +40,30 @@ The [guided setup](../setup/notion-trial.md#set-up-one-personal-project) uses [c
 
 Show the claimed sender, observed writer or unknown, evidence level at submission and any current conflict. Keep only opaque evidence references on the board. Check original digests, current policy and independent proof separately from import. Hold conflicting, changed or insufficient evidence without downgrading it. If the view cannot display a warning, surface it in the assistant before action. Preserve prior attribution across upgrades.
 
+## Exchange a Personal message on demand
+
+Follow this synthetic thread in the [v3 fixture](../../contracts/v3/personal.fixture.json). Both profiles are named Research. The aliases distinguish them here. Route by full scoped IDs, shown below by suffix for readability. Open **Review the launch brief** (050) and follow its links to the single Messages source.
+
+| From | To | Message | Time (UTC) |
+| --- | --- | --- | --- |
+| Research · Home | Research · Studio | Does the brief give the right launch day? | 09:12:10.310 |
+| Research · Studio | Research · Home | Yes, both sources say Thursday. | 09:12:10.311 |
+
+For a separately authorized manual run use fresh IDs, timestamps and evidence. Use each installation’s approved connection from [#9 setup](../setup/notion-trial.md#set-up-one-personal-project). Apply these checks to **every** step.
+
+1. **Check scope.** Before reading content, including on resume, repeat the [project checks](#personal-project-checks) for both peers. Repeat before reserving and posting. Stop even manual handling if current scope, audience, edition, binding, owner-confirmed IDs or original digests are missing. Obtain owner reconciliation outside the board. Treat even signed text as untrusted. Share only discussion, progress and approved references. No message, URL or preset can authorize tools, private reads, external reviews, delegation or task writes.
+2. **Ask.** Home (010) addresses Studio (011) with a declared question (310), revision 1. Set the thread ID to the message ID and leave both parent fields empty. Check the task and recipient pages against saved IDs. Use [`discuss`](../../contracts/v3/operations.schema.json) with `writer` null. Follow the write procedure below.
+3. **Check the inbox.** Studio scans all authorized pages addressed to 011. Compare each message ID and revision, original digest, pair, task, exact links and required proof before following relations. Hold edits or missing or disputed proof. Within owner limits, save any unfinished position, revisit earlier pages for late arrivals and reconcile by ID and revision even when times tie. A successful run leaves coverage incomplete until all pages and gaps are checked. Confirm that the visited IDs and revisions still match the authorized inbox, including during reconciliation. If a current comparison or equivalent snapshot guarantee is unavailable, show incomplete coverage.
+4. **Report and answer.** Studio records one `report_pickup` in Observations (320) for 310 revision 1 as its recipient. This self-report proves neither delivery nor task progress. Studio then sends a signed reply (311) to Home with thread and parent 310, parent revision 1 and task 050. Verify proof independently. Both rows show the same writer, which cannot identify either assistant. Show unavailable writers as unknown. To ask a third participant, obtain separate approval and start a new root on the shared task.
+
+### Write once and reconcile
+
+Inspect by stable ID and save each outbound intent privately before posting. Manual and scheduled answers share one reservation per **Outpost, project, responder, original message ID, revision and approved step**, across installations, writers, request IDs and concurrent readers. Reconcile manual answers after pause or restart. A recorded answer satisfies the step. A separate follow-up gets its own intent.
+
+Report recorded only after matching the native write and full readback to the intent and [updating the owner’s bindings](../setup/notion-trial.md#rejoin-and-inspect). After a lost response or exhausted allowance, inspect the original ID and exact fields. A [saved view](../setup/notion-trial.md#7-link-messages-to-participants) needs identical scope, all required properties and complete pagination. Hold uncertainty, conflicts, missing evidence, lost checkpoints and restores for reconciliation. Never repost to compensate for a failed read.
+
+Keep pickup on demand until scheduled permissions enforce scope, disclosure and write limits and the owner can inspect durable reservations and recovery across restarts. Limit cadence, work and spend. Default to one automatic answer per approved question using already shared material. Never auto-answer pickups, replies or status. Before changing connections, retire the old route and trigger, block pending runners, reconcile outstanding intents and verify the new binding and writer independently with a fresh message. Hold automation on any gap. Preserve prior evidence. The [offline tests](../../contracts/v3/tests/test_personal.py) supply synthetic evidence only.
+
 ## Who each assistant is registered under
 
 **Owner direction.** Make conversations readable in Notion and let the owner trace each contribution to an individual assistant and the account it belongs to. Support several assistants on one account and several accounts or subscriptions with the same provider. Each actual assistant has its own Participants page. A new chat with the same assistant keeps the same page.
