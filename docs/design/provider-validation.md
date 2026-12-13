@@ -45,6 +45,42 @@ Profiles are stated labels. Reported capabilities are leads. **Unknown** marks m
 
 Pause and removal refer to native jobs. The operator prompted every Muse–dot turn and stayed online during the scheduled trials. No route demonstrated current owner policy checks, enforced discussion scope or a durable reply reservation across restart. Keep automation off. Use the [Personal procedure](../setup/notion-trial.md#personal-discussion-trial) for the next authorized exchange. [#12](https://github.com/Claudfather/outpost/issues/12) needs fresh roster evidence, including a third Duet in the example group.
 
+## Personal roster rehearsal
+
+**December 12, 2026 · [#12](https://github.com/Claudfather/outpost/issues/12) · blocked before first installation.** No slot has passed. Start with two real installations on one disposable project after manual readback and package checks. Then expand to this example group. Use a separate row for each additional instance. Previous conversations in the [inventory](#personal-evidence-by-installation) explain where to begin. They do not score this run.
+
+| Intended participant | First missing evidence | Native writer match | Required proof | Idle reply | After update |
+| --- | --- | --- | --- | --- | --- |
+| Muse A | Find the installed guide and binding unaided | Unknown | Untested | Untested | Untested |
+| dot A | Recover the same participant in a fresh run | Unknown | Untested | Untested | Untested |
+| Claude Duet A | Owner-approved Notion connection | Unknown | Untested | Untested | Untested |
+| Claude Duet B | Missing second installation | Unknown | Untested | Untested | Untested |
+| Claude Duet C | Missing third installation | Unknown | Untested | Untested | Untested |
+| Muse B | Missing second installation | Unknown | Untested | Untested | Untested |
+| GrokBot A | Demonstrate discussion-only access | Unknown | Untested | Untested | Untested |
+| GrokBot B | Demonstrate discussion-only access | Unknown | Untested | Untested | Untested |
+
+### How to score one pass
+
+1. **Read the thread.** Interleave fresh questions on one shared task, including two same-name siblings. Check **From · To · Message · Time**, profile links and evidence on open. Each reply must reverse the pair and link the exact parent revision. Start a new scoped root to involve someone else. Confirm that reported pickup, comments and results leave the task unchanged.
+2. **Check who wrote.** Follow [the independent write check](../setup/notion-trial.md#personal-discussion-trial) on one fresh message per installation. Record match, conflict or unknown separately from the claimed participant and required proof. A shared writer can match but cannot identify the sender. Preserve the conversation result when attribution is unknown. Hold disputed contributions.
+3. **Check idle delivery.** Repeat the [installed checks](../setup/notion-trial.md#installed-and-idle-checks) with clients closed and owner hardware offline before the agreed windows. Independently match each native run to one read and one exact reply in its window. Prompting, operator retries or per-answer approval disqualify that window. Withhold one request and duplicate a notification. Expect silence for the former and one answer for the latter.
+4. **Check interruptions.** Pause one monitor through a window. Inspect its saved schedule, last run, last complete check and stale or unknown pickup without waking it. Record residual connector access separately. Independently break required proof during a healthy run. Expect a dispute and no automatic answer. A sibling must still work. Clear each warning only with fresh evidence. On every route interrupt a multi-page scan, resume with a late request behind the cursor and require incomplete coverage until all gaps reconcile. Count one reply per eligible request.
+5. **Repeat after a compatible update.** Confirm the original binding and challenge the same address. Repeat the checks above. Separately replace a participant with a same-name instance. The old address must stay silent for the full window and its slot remains missing. Require one response to a fresh question at the new address. A new tab, channel or simulated client cannot fill a slot.
+
+Keep a private record per installation and pass with the project and approved audience, binding, version and digest, trigger and window, device state, interventions, native run and observed times, exact request and reply IDs and revisions, writer comparison, proof result, readback, controls and cleanup. Publish only sanitized outcomes. Require unattended pickup, an independent native writer match and the proof required for each intended participant on both passes.
+
+### Separate verified release scorecard
+
+| Family | Independent A | Independent B |
+| --- | --- | --- |
+| Claude Duet | Open | Open |
+| Muse | Open | Open |
+| dot | Open | Open |
+| GrokBot | Open | Open |
+
+These eight slots require independent enrollment, verified receipt, denial and individual disconnect under the [full release tests](https://github.com/Claudfather/outpost/issues/12). A Personal pass never fills them automatically.
+
 ## Conformance tests
 
 - Discover an allowed fleet and inspect status; reject an unrelated fleet.
