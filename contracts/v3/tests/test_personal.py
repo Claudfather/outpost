@@ -87,6 +87,14 @@ class Personal(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.doc)
 
+    def test_bad_sender_rule_holds_only_that_contribution(self):
+        sender = (*self.scope, self.b, "reply")
+        for invalid in (True, ("signed",), ("signed", True), ("signed", " ")):
+            with self.subTest(invalid=invalid):
+                levels = assess(self.doc, self.policy | {sender: invalid}, lambda *_: True, self.originals)
+                self.assertEqual(levels[self.reply["message_id"]], "hold")
+                self.assertEqual(levels[self.question["message_id"]], "declared")
+
     def test_scope_identity_and_historical_evidence(self):
         # The verified receipt is supplied independently, never reconstructed on import.
         prior = statement(self.doc, self.history)

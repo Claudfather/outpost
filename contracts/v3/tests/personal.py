@@ -127,11 +127,12 @@ def assess(data, policy, proof, originals):
         expected = policy.get(sender)
         outcome = "hold"
         unchanged = originals.get(message_key(data, m)) == digest(m)
-        if unchanged and expected and policy.get(receiver) is True:
+        if unchanged and isinstance(expected, tuple) and len(expected) == 2 and policy.get(receiver) is True:
             level, binding = expected
             if level == "declared" and m["attribution"] == level and binding is None:
                 outcome = "declared"
-            elif level in ("signed", "verified") and m["attribution"] == level and binding:
+            elif (level in ("signed", "verified") and m["attribution"] == level
+                  and isinstance(binding, str) and binding.strip()):
                 if proof(binding, statement(data, m)) is True:
                     outcome = level
         outcomes[m["message_id"]] = outcome
