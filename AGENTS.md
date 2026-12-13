@@ -2,6 +2,8 @@
 
 Read README.md, PROJECT_MISSION.md, the three RFCs, security checklist and ROADMAP.md before working. The user endorsed the direction, not every illustrative schema or deployment decision. Preserve the ecosystem boundaries and note any contradictory current evidence.
 
+For repeat development iterations, use [the Outpost development loop](.claude/skills/outpost-dev-loop/SKILL.md). Invoke it as `$outpost-dev-loop` in Codex or `/outpost-dev-loop` in Claude Code.
+
 ## Initial task
 
 1. Inspect current `Claudfather/Claudlobby` source, tests, docs and project instructions at an exact commit. Inspect the current Claudfather.ai repository/host contract if access permits. Identify actual current command owners, schema validators, registry and UI assumptions, external operation context seams, and receipt handling. Do not claim access or validation you did not obtain.
