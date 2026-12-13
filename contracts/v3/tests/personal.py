@@ -1,5 +1,6 @@
 """Offline conformance for one Personal project. No admission or execution APIs."""
 
+from datetime import datetime
 from hashlib import sha256
 import json
 from graphlib import TopologicalSorter
@@ -15,12 +16,23 @@ def load(name):
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
+FORMATS = FormatChecker()
+
+
+@FORMATS.checks("date-time", raises=ValueError)
+def canonical_instant(value):
+    if not isinstance(value, str):
+        return True  # The schema enforces the field type.
+    instant = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%fZ")
+    return instant.isoformat(timespec="milliseconds") + "Z" == value
+
+
 SCHEMA = load("records.schema.json")
-RECORDS = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+RECORDS = Draft202012Validator(SCHEMA, format_checker=FORMATS)
 OPERATIONS = Draft202012Validator(
     load("operations.schema.json"),
     registry=Registry().with_resource("records.schema.json", Resource.from_contents(SCHEMA)),
-    format_checker=FormatChecker(),
+    format_checker=FORMATS,
 )
 SCOPE = ("outpost_id", "project_id")
 EDITION = ("contract_major", "contract_minor", "projection_revision")

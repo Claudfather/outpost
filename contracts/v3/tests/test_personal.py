@@ -53,6 +53,22 @@ class Personal(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate(dict(self.doc, **{field: 4}))
 
+    def test_message_fields_are_portable_before_projection(self):
+        scope = {k: v for k, v in self.doc.items() if k not in KEYS}
+        self.question.update(writer=None, submitted_at="2024-02-29T23:59:59.123Z", body="two\nlines")
+        intent = dict(scope, op="discuss", record=self.question)
+        RECORDS.validate(self.doc)
+        OPERATIONS.validate(intent)
+        for field, value in (
+            ("submitted_at", "2025-02-29T23:59:59.123Z"),
+            ("submitted_at", "2024-02-29T24:00:00.000Z"),
+            ("submitted_at", "2024-02-29T12:00:00.000Z\n"),
+            ("body", "before\x00after"),
+        ):
+            with self.subTest(field=field, value=value), patch.dict(self.question, {field: value}):
+                self.assertFalse(RECORDS.is_valid(self.doc))
+                self.assertFalse(OPERATIONS.is_valid(intent))
+
     def test_no_submission_or_pickup_can_grant_or_change_task_state(self):
         validate(self.doc)
         board = Board(DATA, authority())
