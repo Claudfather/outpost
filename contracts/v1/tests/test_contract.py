@@ -128,6 +128,17 @@ class LogicalContract(unittest.TestCase):
         with self.assertRaises(KeyError):
             notion_import(pages)
 
+    def test_notion_rejects_inactive_pages_before_restoring_replies(self):
+        pages = notion_export(DATA)
+        parent = next(page for page in pages if "submitted_at" in page["properties"])
+        for flag in ("in_trash", "archived"):
+            with self.subTest(flag=flag):
+                parent[flag] = True
+                with self.assertRaisesRegex(ValueError, "inactive"):
+                    notion_import(pages)
+                parent[flag] = False
+                self.assertEqual(notion_import(pages), DATA)
+
     def test_notion_invalid_edges_have_one_result_and_no_child(self):
         parent_only = dict(DATA, bottles=[ROOT_BOTTLE])
         original = notion_export(parent_only)
