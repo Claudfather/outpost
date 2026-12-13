@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Outpost Personal project snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_major",
+    "contract_minor",
+    "projection_revision",
+    "outpost_id",
+    "project_id",
+    "participants",
+    "tasks",
+    "messages",
+    "observations"
+  ],
+  "properties": {
+    "contract_major": { "const": 3 },
+    "contract_minor": { "const": 0 },
+    "projection_revision": { "const": 1 },
+    "outpost_id": { "$ref": "#/$defs/uuid" },
+    "project_id": { "$ref": "#/$defs/uuid" },
+    "participants": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/participant" }
+    },
+    "tasks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/task" }
+    },
+    "messages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/message" }
+    },
+    "observations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/observation" }
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f-]{36}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^@\\u0000-\\u001f]+$"
+    },
+    "instant": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instance_id",
+        "display_name",
+        "provider",
+        "role",
+        "registered_under",
+        "account_label",
+        "capabilities",
+        "status",
+        "reported_at"
+      ],
+      "properties": {
+        "instance_id": { "$ref": "#/$defs/uuid" },
+        "display_name": { "$ref": "#/$defs/label" },
+        "provider": { "$ref": "#/$defs/label" },
+        "role": { "$ref": "#/$defs/label" },
+        "registered_under": { "$ref": "#/$defs/label" },
+        "account_label": { "$ref": "#/$defs/label" },
+        "capabilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/label" },
+          "uniqueItems": true
+        },
+        "status": { "$ref": "#/$defs/label" },
+        "reported_at": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "title"
+      ],
+      "properties": {
+        "task_id": { "$ref": "#/$defs/uuid" },
+        "title": { "$ref": "#/$defs/label" }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "revision",
+        "thread_id",
+        "parent_id",
+        "parent_revision",
+        "sender_id",
+        "recipient_id",
+        "task_id",
+        "purpose",
+        "body",
+        "submitted_at",
+        "writer",
+        "attribution",
+        "evidence_ref"
+      ],
+      "properties": {
+        "message_id": { "$ref": "#/$defs/uuid" },
+        "revision": { "$ref": "#/$defs/revision" },
+        "thread_id": { "$ref": "#/$defs/uuid" },
+        "parent_id": {
+          "anyOf": [
+            { "$ref": "#/$defs/uuid" },
+            { "type": "null" }
+          ]
+        },
+        "parent_revision": {
+          "anyOf": [
+            { "$ref": "#/$defs/revision" },
+            { "type": "null" }
+          ]
+        },
+        "sender_id": { "$ref": "#/$defs/uuid" },
+        "recipient_id": { "$ref": "#/$defs/uuid" },
+        "task_id": {
+          "anyOf": [
+            { "$ref": "#/$defs/uuid" },
+            { "type": "null" }
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "question",
+            "reply",
+            "note"
+          ]
+        },
+        "body": {
+          "type": "string",
+          "not": { "pattern": "\\u0000" },
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "submitted_at": { "$ref": "#/$defs/instant" },
+        "writer": {
+          "anyOf": [
+            { "$ref": "#/$defs/label" },
+            { "type": "null" }
+          ]
+        },
+        "attribution": {
+          "enum": [
+            "unknown",
+            "declared",
+            "signed",
+            "verified"
+          ]
+        },
+        "evidence_ref": {
+          "anyOf": [
+            { "$ref": "#/$defs/label" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "message_id",
+        "revision",
+        "reporter_id",
+        "kind",
+        "observed_at"
+      ],
+      "properties": {
+        "observation_id": { "$ref": "#/$defs/uuid" },
+        "message_id": { "$ref": "#/$defs/uuid" },
+        "revision": { "$ref": "#/$defs/revision" },
+        "reporter_id": { "$ref": "#/$defs/uuid" },
+        "kind": {
+          "const": "reported_pickup"
+        },
+        "observed_at": { "$ref": "#/$defs/instant" }
+      }
+    }
+  }
+}
