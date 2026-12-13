@@ -409,6 +409,9 @@ class Notion(unittest.TestCase):
         outpost["properties"]["projection_revision"]["number"] = True
         with self.assertRaisesRegex(ValueError, "unsupported version"):
             notion.migrate(pages, notion.BINDINGS, old, originals=DATA)
+        outpost["properties"]["projection_revision"]["number"] = 1.0
+        upgraded, bindings = notion.migrate(pages, notion.BINDINGS, old, originals=DATA)
+        self.assertEqual(notion.restore(upgraded, bindings), normalized(DATA))
 
     def test_migration_rejects_malformed_checkpoint_without_reallocation(self):
         pages = predecessor.notion_export(OLD)

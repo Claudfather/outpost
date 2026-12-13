@@ -129,6 +129,8 @@ def notion_import(pages):
     records = {table: [] for table in KEYS}
     sources = {binding["data_source_id"]: table for table, binding in BINDINGS.items()}
     for page in pages:
+        if page.get("in_trash", False) is not False or page.get("archived", False) is not False:
+            raise ValueError("inactive Notion page")
         table = sources[page["parent"]["data_source_id"]]
         properties = {prop["id"]: prop for prop in page["properties"].values()}
         if len(properties) != len(page["properties"]):

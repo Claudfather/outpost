@@ -293,7 +293,8 @@ def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=No
         for p in pages
         if p["parent"]["data_source_id"] == outpost["data_source_id"]
     ]
-    if any(type(field) is not int for version in versions for field in version):
+    # Numeric equality below accepts integral JSON numbers but also True == 1.
+    if any(type(field) not in (int, float) for version in versions for field in version):
         raise ValueError("unsupported version")
     editions = set(versions)
     if editions == {NOTION_EDITION}:

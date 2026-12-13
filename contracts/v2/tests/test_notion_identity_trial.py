@@ -33,6 +33,27 @@ class IdentityTrial(unittest.TestCase):
         exercise(self.args, self.data, self.data.update, "trial-bearer", WRITER, workspace, api)
 
     def test_three_admitted_signatures_share_one_writer_even_after_lost_response(self):
+        writes = self.post_comments()
+        events = self.data["comments"]
+        self.assertEqual([e["comment_id"] for e in events], ["1", "2", "3"])
+        self.assertEqual([e["byline"] for e in events], ["Reference A", "Reference B", "Reference B"])
+        self.assertEqual(len({e["actor_fingerprint"] for e in events}), 2)
+        self.assertTrue(all(e["status"] == "observed" for e in events))
+        self.assertEqual(self.data["reference_states"], [False, True])
+        self.assertEqual(self.data["notion_writer"], WRITER)
+        self.assertEqual(len(writes), 3)
+
+    def test_invalid_or_reused_comment_id_stops_before_another_post(self):
+        for comment_id, expected in ((None, 1), ("  ", 1), (True, 1), ("shared", 2)):
+            with self.subTest(comment_id=comment_id):
+                self.data = {"comments": []}
+                with self.assertRaises(TrialError):
+                    self.post_comments(lambda _: comment_id)
+                self.assertEqual(len(self.data["comments"]), expected)
+                self.assertEqual(self.data["comments"][-1]["status"], "unconfirmed")
+                self.assertNotIn("reference_pair", self.data)
+
+    def post_comments(self, make_id=str):
         writes = []
 
         def api(method, route, bearer, payload=None):
@@ -46,7 +67,7 @@ class IdentityTrial(unittest.TestCase):
                 item = observed(
                     payload["rich_text"][0]["text"]["content"],
                     payload["display_name"]["custom"]["name"],
-                    str(len(writes) + 1),
+                    make_id(len(writes) + 1),
                 )
                 writes.append(item)
                 if len(writes) == 1:
@@ -56,14 +77,7 @@ class IdentityTrial(unittest.TestCase):
             return 200, {"results": writes, "has_more": False}
 
         self.run_trial(api)
-        events = self.data["comments"]
-        self.assertEqual([e["comment_id"] for e in events], ["1", "2", "3"])
-        self.assertEqual([e["byline"] for e in events], ["Reference A", "Reference B", "Reference B"])
-        self.assertEqual(len({e["actor_fingerprint"] for e in events}), 2)
-        self.assertTrue(all(e["status"] == "observed" for e in events))
-        self.assertEqual(self.data["reference_states"], [False, True])
-        self.assertEqual(self.data["notion_writer"], WRITER)
-        self.assertEqual(len(writes), 3)
+        return writes
 
     def test_scope_mismatch_stops_before_any_write(self):
         board = {"id": BOARD, "parent": {"page_id": PARENT}}
