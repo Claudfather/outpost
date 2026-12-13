@@ -59,6 +59,32 @@ Query the full Messages source, fetch each returned page, and match the three me
 
 ## 3. Register the temporary app and select one page
 
+### Run the signed identity trial from a checkout
+
+Use this procedure to reproduce the three reference-client comments on an existing disposable board. The command pairs two temporary signing keys, checks the signed messages, assigns display names from enrollment, writes and independently reads the comments, then revokes the board grant. To exercise the same signing and revocation scenario offline, install Python 3.10+ and OpenSSH with `ssh-keygen -Y` and run this from the repository root.
+
+```sh
+python3 -B contracts/v2/tests/notion_identity_trial.py fixture
+```
+
+For a live run, the operator registers a temporary **OAuth** connection in the personal test workspace using the redirect URI in the table below. Under **Installable in** select only the development workspace. For this command enable **Read content**, **Read comments** and **Insert comments**. Turn off **Update content**, **Insert content**, template duplication and user information. The broader capabilities in the table are for the separate schema experiments. Record the workspace ID, selected board ID, its actual unselected parent page ID and the app's OAuth client ID locally. Substitute those IDs for the four variables below. The secret goes into the local password field when prompted.
+
+```sh
+outpost_trial_dir=$(mktemp -d "${TMPDIR:-/tmp}/outpost-identity.XXXXXXXX")
+python3 -B contracts/v2/tests/notion_identity_trial.py live \
+  --workspace "$OUTPOST_TRIAL_WORKSPACE" --board "$OUTPOST_TRIAL_BOARD" \
+  --control-page "$OUTPOST_TRIAL_PARENT" --client-id "$OUTPOST_TRIAL_CLIENT_ID" \
+  --receipt "$outpost_trial_dir/receipt.json"
+```
+
+1. Open the localhost address printed by the command on the same computer. Enter the temporary client secret, choose **Prepare Notion consent**, then **Choose disposable Notion board**. In Notion, confirm the workspace, select only the child board, and click **Allow access**. The command waits up to 30 minutes for this step.
+2. Expect three verified reference comments, one Notion writer and a revoked grant. In the private receipt, compare the first two actor fingerprints and the returned comment IDs. Reference A and Reference B have distinct fingerprints. The final comment is B's signed message to itself after A was disconnected. Each observed comment has an independent API readback of the exact board, writer, byline, request marker and text.
+3. An interrupted or uncertain run keeps its original receipt outside the checkout. Inspect any unconfirmed request marker on the board before considering another run. Each invocation makes fresh keys and request IDs. If the receipt shows an active or uncertain grant, remove the temporary connection through Notion. After any live trial, remove the temporary app registration in **Developer connections** and verify that it disappears from the list. Keep the private receipt to reconcile the retained trial records.
+
+The command models owner confirmation of the two reference keys. Real assistants still need enrollment that proves which instance controls each key, including after restarting. A person connecting a released Outpost should authorize their board once. The developer registration is performed by the app operator. [Observed results](../design/notion-setup-trial.md#signed-reference-comments-through-one-board-connection)
+
+### Settings for the earlier schema and byline experiments
+
 | Where | Setting used in the live run |
 | --- | --- |
 | Notion **Developer tools → Developer connections → New connection** | In the personal development workspace, enter **Outpost setup trial** and select **OAuth**. |
