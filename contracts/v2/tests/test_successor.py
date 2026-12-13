@@ -389,6 +389,20 @@ class Notion(unittest.TestCase):
         self.assertEqual(notion.restore(upgraded, bound), normalized(data))
         self.assertEqual(notion.migrate(upgraded, bound), (upgraded, bound))
 
+    def test_early_task_projection_requires_original_post_for_digest(self):
+        pages, old = legacy_projection(DATA)
+        del old["transitions"]["properties"]["post_intent_hash"]
+        for p in pages:
+            p["properties"].pop("post_intent_hash", None)
+        with self.assertRaises(notion.PrecisionGap):
+            notion.migrate(pages, notion.BINDINGS, old)
+        upgraded, bindings = notion.migrate(pages, notion.BINDINGS, old, originals=DATA)
+        self.assertEqual(notion.restore(upgraded, bindings), normalized(DATA))
+        task = next(p for p in pages if "criteria" in p["properties"])
+        task["properties"]["criteria"]["rich_text"] = notion.text_parts("Edited")
+        with self.assertRaisesRegex(Unresolved, "post intent"):
+            notion.migrate(pages, notion.BINDINGS, old, originals=DATA)
+
     def test_migration_rejects_boolean_editions(self):
         pages, old = legacy_projection(DATA)
         outpost = next(p for p in pages if "projection_revision" in p["properties"])
@@ -454,6 +468,19 @@ class Notion(unittest.TestCase):
             child = dict(DATA["messages"][1], **changes)
             with self.assertRaisesRegex(predecessor.InvalidReference, "unavailable reference"):
                 notion.export(dict(DATA, messages=[DATA["messages"][0], child]))
+
+    def test_restore_requires_the_active_task_and_original_post(self):
+        pages = notion.export(at(1))
+        task = next(p for p in pages if "criteria" in p["properties"])
+        for flag in ("in_trash", "archived"):
+            with self.subTest(flag=flag):
+                task[flag] = True
+                with self.assertRaisesRegex(ValueError, "inactive"):
+                    notion.restore(pages)
+                task[flag] = False
+        task["properties"]["criteria"]["rich_text"] = notion.text_parts("Different work")
+        with self.assertRaisesRegex(Unresolved, "post intent"):
+            notion.restore(list(reversed(pages)))
 
     def test_roundtrip_and_task_page(self):
         pages = notion.export(DATA)
@@ -574,6 +601,12 @@ class Notion(unittest.TestCase):
         orphan = deepcopy(first_append[:-1])
         with self.assertRaises(Unresolved):
             notion.append_update(orphan, note)
+        for flag in ("archived", "in_trash"):
+            child = task["children"][1]
+            child[flag] = True
+            with self.subTest(flag=flag), self.assertRaises(Unresolved):
+                notion.append_update(pages, note)
+            del child[flag]
         task["children"].pop(1)
         with self.assertRaises(Unresolved):
             notion.append_update(pages, note)
@@ -617,6 +650,15 @@ class Relational:
             legacy_checks.SCOPE.scope,
         )
         self.assertEqual([row[0] for row in rows], [uid(991), uid(30)])
+
+    def test_integral_revision_survives_ledger_roundtrip(self):
+        rows = at(1)
+        rows["transitions"][0]["revision"] = 1.0
+        rows["tasks"][0]["source_revision"] = 1.0
+        validate(rows)
+        sql.install(self.db)
+        sql.fill(self.db, rows)
+        self.assertEqual(sql.dump(self.db), normalized(at(1)))
 
     def test_roundtrip_and_mutation_ledger(self):
         sql.install(self.db)

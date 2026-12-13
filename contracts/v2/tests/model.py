@@ -156,9 +156,14 @@ def reduce_task(task, history):
 
 def intent(row, task=None):
     # The admitted input is immutable. Observation time is assigned by the writer.
-    fields = {k: v for k, v in row.items() if k != "recorded_at"}
+    # JSON Schema allows 1.0 for integer fields. Both SQL stores read it back as 1.
+    def canonical(fields):
+        return {k: int(v) if isinstance(v, float) and v.is_integer() else v for k, v in fields.items()}
+
+    fields = canonical(row)
+    fields.pop("recorded_at", None)
     if task is not None:
-        fields["task"] = task
+        fields["task"] = canonical(task)
     serialized = json.dumps([2, fields], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return predecessor.digest(serialized)
 

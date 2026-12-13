@@ -349,6 +349,10 @@
         "id": "source-source_revision",
         "type": "number"
       },
+      "post_intent_hash": {
+        "id": "post-intent-hash",
+        "type": "rich_text"
+      },
       "actor_fingerprint": {
         "id": "p%3Aidentity",
         "type": "rich_text"

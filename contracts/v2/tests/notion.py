@@ -5,7 +5,8 @@ from datetime import datetime, timezone
 import json
 from uuid import uuid4
 
-from model import KEYS, TASK_KEY, UUID, Unresolved, key, load, normalized, predecessor, upgrade, validate
+from model import (KEYS, TASK_KEY, UUID, Unresolved, intent, key, load, normalized,
+                   predecessor, upgrade, validate)
 
 BINDINGS = load("notion-binding.fixture.json")
 JSON_FIELDS = {"links", "work_log_blocks"}
@@ -159,7 +160,8 @@ def export(records, bindings=BINDINGS):
             if table == "transitions":
                 t = task_rows[key(row, TASK_KEY)] if row["action"] == "post" else {}
                 view.update(
-                    source_message_id=t.get("source_message_id"), source_revision=t.get("source_revision")
+                    source_message_id=t.get("source_message_id"), source_revision=t.get("source_revision"),
+                    post_intent_hash=intent(row, t) if t else None,
                 )
             if table == "updates":
                 blocks = work_blocks(row)
@@ -175,6 +177,10 @@ def export(records, bindings=BINDINGS):
     return pages
 
 
+def inactive(item):
+    return item.get("in_trash", False) is not False or item.get("archived", False) is not False
+
+
 def restore(pages, bindings=BINDINGS):
     check_bindings(bindings)
     sources = {b["data_source_id"]: t for t, b in bindings.items()}
@@ -183,9 +189,11 @@ def restore(pages, bindings=BINDINGS):
     projects = task_sources(bindings)
     sources.update({source: "tasks" for source in projects.values()})
     records = {t: [] for t in bindings}
-    sources_by_task, blocks_by_task, work = {}, {}, []
+    posts, blocks_by_task, work = {}, {}, []
     ids = set()
     for p in pages:
+        if inactive(p):
+            raise ValueError("inactive Notion page")
         if p["id"] in ids:
             raise ValueError("duplicate page ID")
         ids.add(p["id"])
@@ -220,15 +228,22 @@ def restore(pages, bindings=BINDINGS):
                 del row[field]
         elif table == "transitions":
             source = row.pop("source_message_id"), row.pop("source_revision")
+            digest = row.pop("post_intent_hash")
             if row["action"] == "post":
-                sources_by_task[key(row, TASK_KEY)] = source
-            elif source != (None, None):
+                posts[key(row, TASK_KEY)] = row, source, digest
+            elif source != (None, None) or digest is not None:
                 raise Unresolved("unexpected source")
         elif table == "updates":
             work.append((row, row.pop("work_log_blocks")))
         records[table].append(row)
     for t in records["tasks"]:
-        t["source_message_id"], t["source_revision"] = sources_by_task.get(key(t, TASK_KEY), (None, None))
+        scope = key(t, TASK_KEY)
+        if scope not in posts:
+            raise Unresolved("missing post intent")
+        post, source, digest = posts[scope]
+        t["source_message_id"], t["source_revision"] = source
+        if intent(post, t) != digest:
+            raise Unresolved("changed post intent")
     for update, ids in work:
         blocks = blocks_by_task.get(key(update, TASK_KEY), {})
         if not isinstance(ids, list) or not ids or len(set(ids)) != len(ids):
@@ -236,7 +251,7 @@ def restore(pages, bindings=BINDINGS):
         fragments = []
         for ident in ids:
             block = blocks.get(ident)
-            if not block or block["type"] != "paragraph":
+            if not block or inactive(block) or block["type"] != "paragraph":
                 raise Unresolved("unresolved update")
             parts = block["paragraph"]["rich_text"]
             fragments.append(decode({"type": "rich_text", "rich_text": parts}, "rich_text") or "")
@@ -317,6 +332,18 @@ def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=No
         del columns[field + "_exact"]
         previous[table] = {"properties": columns}
 
+    # Early projection 1 boards predate the protected post digest. Only the
+    # independently retained originals can supply it, never the editable page.
+    backfill_posts = not legacy and "post_intent_hash" not in old_bindings["transitions"]["properties"]
+    post_hashes = {}
+    if backfill_posts:
+        del previous["transitions"]["properties"]["post_intent_hash"]
+        if expected is not None:
+            tasks = {key(t, TASK_KEY): t for t in expected["tasks"]}
+            for row in expected["transitions"]:
+                if row["action"] == "post":
+                    post_hashes[key(row, KEYS["transitions"])] = intent(row, tasks[key(row, TASK_KEY)])
+
     staged = deepcopy(pages)
     sources = {b["data_source_id"]: table for table, b in result.items()}
     gaps = []
@@ -349,6 +376,8 @@ def migrate(pages, bindings, old_bindings=None, *, originals=None, checkpoint=No
             )
             continue
         add_property(p, binding, field + "_exact", instant)
+        if backfill_posts and table == "transitions":
+            add_property(p, binding, "post_intent_hash", post_hashes.get(key(old, KEYS[table])))
     if gaps:
         raise PrecisionGap(gaps)
     if expected is None:
