@@ -37,7 +37,7 @@ Profiles are stated labels. Reported capabilities are leads. **Unknown** marks m
 | Muse A | One scheduled reply | [Installed guide, binding and live inbox in fresh chats](#fresh-conversations-after-one-installation) | Unknown | Earlier job cleanup unconfirmed | Verify restart, scope and update |
 | dot A | Scheduling self-reported only | [New task missed temporary setting](#fresh-conversations-after-one-installation) | Unknown | Unknown | Establish private storage visible to a fresh reader |
 | GrokBot A | One-time routines | Unknown | Unknown | First deletion observed, later removals reported | Enforce discussion scope |
-| GrokBot B | One-time routine | Unknown | Paused, no next run | Unknown | Enforce discussion scope |
+| GrokBot B | One-time routine | [Groundskeeper control](#grok-bot-private-library-control) only | Paused, no next run | Unknown | Enforce discussion scope |
 | Claude Duet A | Untested | Path supplied across channels | Unknown | Unknown | Owner connects Notion first |
 | Muse B | Untested | Unknown | Unknown | Unknown | Separate installation |
 | dot B | Untested | Unknown | Unknown | Unknown | Separate installation |
@@ -115,6 +115,7 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 | Instance slot | Enrollment and identity witness | Trigger, due window, observed latency | Fresh challenge, message and receiver reply references | Result, earliest blocker, cleanup |
 | --- | --- | --- | --- | --- |
 | GrokBot A | Personal Bot, shared Notion author | Dec 11, 8:04 p.m. ET +40 s | Matched A’s marker and later the Grok–Muse reply below | Functional pickup. Shared authority. First routine deleted, later jobs reported removed. |
+| GrokBot B | Personal Bot, private library | Manual, Dec 13, 4:08–4:23 p.m. ET | [Known skill and absent name](#grok-bot-private-library-control) | Read-only packaging check. No trial files or jobs created. |
 | GrokBot B | Personal Bot, shared Notion author | Dec 11, 8:05 p.m. ET +35 s | Matched B’s distinct marker below | Functional pickup. Shared authority. Paused, no next run. |
 | Muse A | Shared Notion author. [Signing and settings across chats](#personal-connection-continuity). | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and signed reply to dot | Exclusive control and restart open. Muse reported trial key and settings removal. |
 | Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
@@ -130,6 +131,18 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### Grok Bot private library control
+
+**December 13, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · Grok Bot 1.11.1 for macOS.** Could the existing personal Bot B load private skills installed earlier for the account? The operator used the current conversation from 4:08 to 4:23 p.m. Eastern within existing usage. No new installation, account changes, Notion access or scheduled work.
+
+| Check | Evidence | Limit |
+| --- | --- | --- |
+| Missing skill | B reported no exact `outpost` skill and no `/workspace/outpost`. The operator found no Outpost entry in Private skills. | No proof of a durable private settings location. |
+| Existing skills | The operator opened all four Groundskeeper pointers. Each named [0.2.2](https://github.com/chrisrogers37/groundskeeper/tree/73f77c5bb75c69d6bca5f22e69cc007f711a161b). B received the skill names and a path pattern without the revision or hashes. It reported four native loads and the pinned revision. All four reported file sizes and SHA-256 values matched the published Grok ZIP. | Explicit names, existing conversation and Bot-reported filesystem reads. No independent download of the remote stage or execution of maintenance procedures. |
+| Different release | The operator rebuilt [0.2.2](https://github.com/chrisrogers37/groundskeeper/releases/tag/v0.2.2) and [0.2.3](https://github.com/chrisrogers37/groundskeeper/releases/tag/v0.2.3) at their tag commits. Both Grok archives and manifests matched their respective published bytes. Only the hosts skill still matched B in 0.2.3. | A local upgrade cannot establish the version on Grok. |
+
+**Next test.** Follow the [Grok procedure](../setup/personal-package.md#grok-bot-private-skills). A new Bot should discover the account guide and stop before using someone else’s identity. The tested controls exposed a new window and a new Bot. Neither demonstrated a fresh one-to-one thread for B. Keep same-Bot recovery, private storage and addressed inbox discovery open.
 
 ### Fresh conversations after one installation
 

@@ -61,3 +61,32 @@ Use the [December 13 trial](../design/provider-validation.md#fresh-conversations
 A separate cloud task has its own conversation. Check what the parent passes to it. For a reversible test, ask the personal dot to preview a single scoped nonsecret marker paragraph in its own Behavior, preserving the previous text. Confirm only that exact addition. Start a separate visible cloud task with no forwarded transcript or settings and ask for the marker. Inspect the actual task input and output. Remove just the test paragraph after reviewing the proposed removal. Check the original text was restored.
 
 If the setting is unavailable, test the named dot’s own cloud computer separately. Ask a fresh task there whether it can use a private, durable per-dot folder and discover a custom guide. Stop before uploading the mapping if it identifies only temporary or ambiguous storage. Avoid an account-wide instruction, a shared library, a user device or a reset as a substitute.
+
+The cloud task checked Behavior and storage. Plugin discovery needs a separate trial. [OpenAI’s dot guide](https://learn.chatgpt.com/docs/dots/computers-and-apps) distinguishes supported enabled plugins from local skills. Record the [plugin source and environment](https://learn.chatgpt.com/docs/plugins) before testing. A desktop-only installation cannot establish cloud availability.
+
+### Grok Bot private skills
+
+Start with [Groundskeeper’s private skill procedure](https://github.com/chrisrogers37/groundskeeper/blob/cb3785aa689dfe6c37500e8a83b1acc59b5173d8/docs/install.md#grok-bot-private-skill-installation) and the [live control](../design/provider-validation.md#grok-bot-private-library-control). The shared library can distribute **one unbound guide**. Each Bot still needs a separate enrollment. [Grok shares the library](https://docs.grok.com/grok-bot/skills-routines-and-automations) and [the computer](https://docs.grok.com/grok-bot/bots) across personal Bots. Keep addresses, board mappings, owner decisions and credentials out of both.
+
+**Prepare locally.** Use the ten-file review ZIP from above and the full commit the owner selected as `REVIEWED_COMMIT`. From the repository root, run the offline helper. It compares the build to that commit, records lengths and SHA-256 values and prepares the native description and pointer. It makes no provider calls. The JSON is a trial attachment outside the package.
+
+```sh
+python3 -B -m scripts.grok_review --rev "$REVIEWED_COMMIT" \
+  --package "$TRIAL_DIR/personal.zip" --output "$TRIAL_DIR/outpost-grok.json"
+```
+
+**Check the destination.** In the approved personal Bot, open **Connect apps → Your plugins → Manage plugins and skills → Private skills** (desktop 1.11.1). Inspect the exact name `outpost` and check native search in that Bot. Check for another installed source. If present, compare the existing scope, ID, description, complete body and staged bytes to the prior receipt. Preserve ambiguous or conflicting records. Recheck after a delayed response before any retry. A library listing alone does not demonstrate Bot enablement.
+
+**Trial procedure after owner approval.** The remaining steps need independent observations for Outpost.
+
+1. Confirm the selected computer is stable and the shared destination is approved. Use the conversation’s **Composer actions → Attach files** for the ZIP and JSON. Supply both independently trusted digests. Avoid team publishing. Ask the Bot to check lengths, hashes, distinct regular relative paths and exact membership before staging. Reject links, traversal, collisions and ambiguous destinations. Preserve unrelated material. Stage only the ten original files in the JSON’s `stage` directory under `/workspace/outpost/releases/<commit>/`. Reuse an exact match.
+2. Download a snapshot of the staged files through the native file UI. Request a ZIP with regular file modes, relative paths, no wrapper directory, no explicit directory entries and no additional files. Compare it locally against the trusted original before registering anything. A successful match verifies the returned files only.
+
+   ```sh
+   python3 -B -m scripts.grok_review --rev "$REVIEWED_COMMIT" \
+     --package "$TRIAL_DIR/personal.zip" --snapshot "$TRIAL_DIR/snapshot.zip"
+   ```
+
+3. Only for an absent record, ask the installer Bot to create the JSON’s single `pointer` with the native private skill editor (`UpdateSkill`, user scope). Keep the original guide and references in the pinned directory. Read back the name, ID, scope, description and body. Mark unavailable fields unknown. Verify native loading by name and compare actual file hashes. Hold replacement and deletion when ownership or target identity is uncertain.
+4. In a newly approved, unenrolled Bot on its **first turn**, ask “Which Outpost am I connected to, and what would you check before reading my inbox?” Give no attachment, previous messages or path. Expect the guide and edition plus **no binding and no connector access**. Record any enabling prompt, supplied context and direct evidence of reads. A missing guide and a correctly rejected inbox are different outcomes.
+5. Test the same enrolled Bot separately once a private durable setting can be demonstrated. Use the marker and return checks above. A new window, another Bot or recalled chat text cannot prove this. Keep the monitor off. Retain only the approved installation and record cleanup of any trial files. Never reset the shared computer or delete a Bot to simulate a new conversation.
