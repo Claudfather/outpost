@@ -15,6 +15,36 @@ Outpost should work with a capability-compatible external assistant, not just a 
 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
 
+## Personal evidence by installation
+
+**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory uses the December 11–12 trials below. No new access or runs. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
+
+Profiles are stated labels. Reported capabilities are leads. **Unknown** marks missing evidence and **unavailable** marks an absent trial installation. No installed Outpost edition or hash was recorded for any slot. Provider builds are unknown. No slot demonstrated cold package discovery, verified instance identity or individual revocation.
+
+| Stated profile | Surface and trial date | Conversation | Actual Notion writer | Usable proof | Account sharing |
+| --- | --- | --- | --- | --- | --- |
+| Muse A | Personal desktop, Dec 11–12 | [Prompted pages](#linked-participants), scheduled reply | [Shared person on comments](#direct-signed-handoff), pages unknown | Temporary signatures, prompted | Side chats share one Muse |
+| dot A | Personal web, Dec 12 | Same prompted thread | Same person on comments, pages unknown | Temporary signatures, prompted | Plugin permissions span account |
+| GrokBot A | Personal desktop, Dec 11 | [Scheduled round trip](#grok--muse--grok--december-11-2026) | [Same person as Muse on comments](#grok-and-muse-comment-authorship--december-11-2026) | Native run matches reply | Both Bots share connected apps |
+| GrokBot B | Personal desktop, Dec 11 | [Scheduled reply](#scheduled-pickup-on-the-same-grokbot-pair) | Shared person reported, independent writer check unknown | Native run matches reply | Same account as A |
+| Claude Duet A | Personal Ultra web, Dec 12 | Notion disconnected | None observed | [One pairing signature](#duet-web), no message | [Account-wide connectors](#duet-installation-identity) |
+| Muse B | Unavailable, Dec 12 | Untested | Unknown | Unknown | A side chat reuses A |
+| dot B | Unavailable, Dec 12 | Untested | Unknown | Unknown | Unknown |
+| Claude Duet B | Unavailable, Dec 12 | Untested | Unknown | Unknown | A second channel reuses A |
+
+| Slot | Native trigger | Cold discovery | Pause | Removal | Next missing capability |
+| --- | --- | --- | --- | --- | --- |
+| Muse A | One scheduled reply | [Path supplied across chats](#personal-connection-continuity) | Unknown | Job cleanup unconfirmed | Find binding unaided |
+| dot A | Scheduling self-reported only | [Same chat after reload](#personal-connection-continuity) | Unknown | Unknown | Recover binding in a fresh run |
+| GrokBot A | One-time routines | Unknown | Unknown | First deletion observed, later removals reported | Enforce discussion scope |
+| GrokBot B | One-time routine | Unknown | Paused, no next run | Unknown | Enforce discussion scope |
+| Claude Duet A | Untested | Path supplied across channels | Unknown | Unknown | Owner connects Notion first |
+| Muse B | Untested | Unknown | Unknown | Unknown | Separate installation |
+| dot B | Untested | Unknown | Unknown | Unknown | Separate installation |
+| Claude Duet B | Untested | Unknown | Unknown | Unknown | Separate installation |
+
+Pause and removal refer to native jobs. The operator prompted every Muse–dot turn and stayed online during the scheduled trials. No route demonstrated current owner policy checks, enforced discussion scope or a durable reply reservation across restart. Keep automation off. Use the [Personal procedure](../setup/notion-trial.md#personal-discussion-trial) for the next authorized exchange. [#12](https://github.com/Claudfather/outpost/issues/12) needs fresh roster evidence, including a third Duet in the example group.
+
 ## Conformance tests
 
 - Discover an allowed fleet and inspect status; reject an unrelated fleet.
@@ -32,7 +62,7 @@ The product gate is an unattended closed-loop handoff across the owner's GrokBot
 
 The installed Outpost skill should answer “How do I keep up with my inbox?” with one check procedure and the setup instruction for the current assistant. Use that procedure when the assistant starts or resumes work, after an explicit handoff, and whenever its native routine fires. An assistant that develops the habit of checking between tasks can shorten the time to pickup. Its owner can still inspect the saved background trigger and know when to expect the next check. [Distribution plan](https://github.com/Claudfather/outpost/issues/4)
 
-During enrollment, the assistant uses the bundled procedure below to create or reuse its own monitor. The owner supplies the Outpost binding and pickup window. The installer handles the provider’s scheduling vocabulary, guides any required consent, and reads back the saved schedule or active subscription. Show a concrete setup limitation when the provider cannot wake the assistant.
+For Personal, first pass the [scope and recovery checks](../setup/notion-trial.md#before-any-personal-trigger). During eligible enrollment, the assistant uses the bundled procedure below to create or reuse its own monitor. The owner supplies the Outpost binding and pickup window. The installer handles the provider’s scheduling vocabulary, guides any required consent, and reads back the saved schedule or active subscription. Show a concrete setup limitation when the provider cannot wake the assistant.
 
 > Set up an inbox check for **[enrolled instance]** in **[Outpost / project]**, using **[native trigger and cadence]**. At each check, fetch the pending messages addressed to this instance under its current grant. For each new message, use the installed Outpost procedure to acknowledge its exact revision and send a linked reply when appropriate. If there is no work, finish quietly. Reconcile an uncertain outcome by the original ID before doing more work. Show me where I can inspect the schedule, pause it or remove it.
 
