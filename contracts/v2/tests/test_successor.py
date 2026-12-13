@@ -331,6 +331,19 @@ class Notion(unittest.TestCase):
             with self.assertRaisesRegex(predecessor.InvalidReference, "unavailable reference"):
                 notion.export(dict(DATA, messages=[DATA["messages"][0], child]))
 
+    def test_restore_requires_the_active_task_and_original_post(self):
+        pages = notion.export(at(1))
+        task = next(p for p in pages if "criteria" in p["properties"])
+        for flag in ("in_trash", "archived"):
+            with self.subTest(flag=flag):
+                task[flag] = True
+                with self.assertRaisesRegex(ValueError, "inactive"):
+                    notion.restore(pages)
+                task[flag] = False
+        task["properties"]["criteria"]["rich_text"] = notion.text_parts("Different work")
+        with self.assertRaisesRegex(Unresolved, "post intent"):
+            notion.restore(list(reversed(pages)))
+
     def test_roundtrip_and_task_page(self):
         pages = notion.export(DATA)
         task_page = next(
@@ -462,6 +475,15 @@ class Relational:
         ctx = predecessor.database(self.dsn)
         self.db = ctx.__enter__()
         self.addCleanup(ctx.__exit__, None, None, None)
+
+    def test_integral_revision_survives_ledger_roundtrip(self):
+        rows = at(1)
+        rows["transitions"][0]["revision"] = 1.0
+        rows["tasks"][0]["source_revision"] = 1.0
+        validate(rows)
+        sql.install(self.db)
+        sql.fill(self.db, rows)
+        self.assertEqual(sql.dump(self.db), sql.normalized(at(1)))
 
     def test_roundtrip_and_mutation_ledger(self):
         sql.install(self.db)

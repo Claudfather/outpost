@@ -5,8 +5,7 @@ from datetime import datetime, timezone
 import json
 from uuid import uuid4
 
-from model import TASK_KEY, Unresolved, key, load, predecessor, upgrade, validate
-from model import normalized
+from model import TASK_KEY, Unresolved, intent, key, load, normalized, predecessor, upgrade, validate
 
 BINDINGS = load("notion-binding.fixture.json")
 JSON_FIELDS = {"links", "work_log_blocks"}
@@ -120,7 +119,8 @@ def export(records, bindings=BINDINGS):
             if table == "transitions":
                 t = task_rows[key(row, TASK_KEY)] if row["action"] == "post" else {}
                 view.update(
-                    source_message_id=t.get("source_message_id"), source_revision=t.get("source_revision")
+                    source_message_id=t.get("source_message_id"), source_revision=t.get("source_revision"),
+                    post_intent_hash=intent(row, t) if t else None,
                 )
             if table == "updates":
                 blocks = work_blocks(row)
@@ -143,9 +143,11 @@ def restore(pages, bindings=BINDINGS):
     projects = task_sources(bindings)
     sources.update({source: "tasks" for source in projects.values()})
     records = {t: [] for t in bindings}
-    sources_by_task, blocks_by_task, work = {}, {}, []
+    posts, blocks_by_task, work = {}, {}, []
     ids = set()
     for p in pages:
+        if p.get("in_trash", False) is not False or p.get("archived", False) is not False:
+            raise ValueError("inactive Notion page")
         if p["id"] in ids:
             raise ValueError("duplicate page ID")
         ids.add(p["id"])
@@ -172,15 +174,22 @@ def restore(pages, bindings=BINDINGS):
                 del row[field]
         elif table == "transitions":
             source = row.pop("source_message_id"), row.pop("source_revision")
+            digest = row.pop("post_intent_hash")
             if row["action"] == "post":
-                sources_by_task[key(row, TASK_KEY)] = source
-            elif source != (None, None):
+                posts[key(row, TASK_KEY)] = row, source, digest
+            elif source != (None, None) or digest is not None:
                 raise Unresolved("unexpected source")
         elif table == "updates":
             work.append((row, row.pop("work_log_blocks")))
         records[table].append(row)
     for t in records["tasks"]:
-        t["source_message_id"], t["source_revision"] = sources_by_task.get(key(t, TASK_KEY), (None, None))
+        scope = key(t, TASK_KEY)
+        if scope not in posts:
+            raise Unresolved("missing post intent")
+        post, source, digest = posts[scope]
+        t["source_message_id"], t["source_revision"] = source
+        if intent(post, t) != digest:
+            raise Unresolved("changed post intent")
     for update, ids in work:
         blocks = blocks_by_task.get(key(update, TASK_KEY), {})
         if not isinstance(ids, list) or not ids or len(set(ids)) != len(ids):
