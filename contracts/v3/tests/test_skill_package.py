@@ -61,7 +61,12 @@ class SkillPackage(unittest.TestCase):
                 (root / name).write_bytes((pack.ROOT / name).read_bytes())
             (root / "private.txt").write_text("excluded")
             self.assertEqual(pack.build(root), pack.build())
+            catalog = json.loads((root / pack.CATALOGS[1]).read_bytes())
+            self.assertEqual(catalog["plugins"][0]["source"], {"source": "local", "path": "./"})
+            # A URL source makes Codex try to clone the unpacked archive as a Git repository.
+            catalog["plugins"][0]["source"] = {"source": "url", "url": "./"}
             for name, change in ((pack.MANIFESTS[1], {"hooks": {"extra": True}}),
+                                 (pack.CATALOGS[1], catalog),
                                  (pack.MANIFESTS[0], {"version": "0.2.0"}),
                                  (pack.CATALOGS[1], {"hooks": {}}),
                                  (pack.CAPABILITIES, {"projection_revision": True}),

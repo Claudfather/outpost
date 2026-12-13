@@ -40,7 +40,7 @@ def check_metadata(files):
 
     identity = {"name": "outpost", "version": VERSION}
     claude = {"source": "./", "author": author, "description": docs[MANIFESTS[0]]["description"]}
-    codex = {"source": {"source": "url", "url": "./"}, "category": "Developer Tools",
+    codex = {"source": {"source": "local", "path": "./"}, "category": "Developer Tools",
              "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}}
     for name, plugin, fields in zip(CATALOGS, (claude, codex), ({"owner", "description"}, {"interface"})):
         catalog = docs[name]
