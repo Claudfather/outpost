@@ -7,10 +7,10 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Candidate | Integration to investigate | Qualification |
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
-| Dots | Supported skill/plugin or local/cloud execution and network access | Unverified |
-| Muse / Charm | Supported custom API connector or assistant skill; check whether the device uses the same tool surface | Unverified |
-| GrokBot | Supported private skills / remote MCP / HTTPS interface | Unverified |
-| Claude Duet | Connected apps and provider routines. Qualify exact-instance addressing independently of shared-memory channels. | Unverified |
+| Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants) and [reused a test key after web reload](#personal-connection-continuity). No confirmed private persistent location. |
+| Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
+| GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
+| Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). No verified installation or unattended pickup. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
@@ -48,14 +48,14 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 
 | Instance slot | Enrollment and identity witness | Trigger, due window, observed latency | Fresh challenge, message and receiver reply references | Result, earliest blocker, cleanup |
 | --- | --- | --- | --- | --- |
-| GrokBot A | | | | |
-| GrokBot B | | | | |
-| Muse A | | | | |
-| Muse B | | | | |
-| dot A | | | | |
-| dot B | | | | |
-| Claude Duet A | | | | |
-| Claude Duet B | | | | |
+| GrokBot A | Personal Bot, shared Notion author | Dec 11, 8:04 p.m. ET +40 s | Matched A’s marker and later the Grok–Muse reply below | Functional pickup. Shared authority. First routine deleted, later jobs reported removed. |
+| GrokBot B | Personal Bot, shared Notion author | Dec 11, 8:05 p.m. ET +35 s | Matched B’s distinct marker below | Functional pickup. Shared authority. Paused, no next run. |
+| Muse A | Shared Notion author. [Signing and settings across chats](#personal-connection-continuity). | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and signed reply to dot | Exclusive control and restart open. Muse reported trial key and settings removal. |
+| Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
+| dot A | Shared Notion author, separate Ed25519 test key | Manual, Dec 12 | [Signed question and receipt](#direct-signed-handoff), [two signed turns](#personal-connection-continuity) | Key removed per dot. Persistent storage unconfirmed. No test settings written per dot. |
+| dot B | No second installation established | Unscheduled | None | Dec 12 screen. Need a separate dot with its own authority. |
+| Claude Duet A | One assistant, two channels, one disposable key | Manual, Dec 12 | [Settings readback and one pairing proof](#duet-web) | [No isolated signer established](#duet-installation-identity). Duet reported process exit and removal of both trial paths. |
+| Claude Duet B | No second installation established | Unscheduled | None | Dec 12 screen. Need an independent installation beyond a channel. |
 
 For each attempt record the following alongside the table.
 
@@ -64,6 +64,174 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### Provider screen · December 12, 2026
+
+**Can two installed assistants prove who sent a particular message, even after reopening the app?** No pair has demonstrated this yet. Investigate one personal Muse and one personal dot first. Both have a provider-hosted computer. Muse also completed a scheduled exchange and has a reproducible way to install a skill. Each still needs a way to keep its own authority across runs and prevent another caller from using it. The [cross-provider decision](https://github.com/Claudfather/outpost/issues/6#issuecomment-7646672370) changes the first test order only.
+
+This is the read-only screen in [#7, step A](https://github.com/Claudfather/outpost/issues/7) against [8e80d76](https://github.com/Claudfather/outpost/tree/8e80d76489262f2871e29cc296de68b17ec63854). No new board operations, grants, scheduled jobs or paid services. No new latency measurements. The earlier functional runs and their cleanup appear below. Unknown here means we found no supported evidence on this surface. It leaves other plans or routes open.
+
+| Route and operator | Who can use the connection? | What identifies the actor on a particular action? | Unattended work and independent disconnect |
+| --- | --- | --- | --- |
+| Personal Grok Bots A and B · Grok | [Files, CLI credentials and connected apps](https://docs.grok.com/grok-bot/computer-and-apps) span the account. Adding another login or a remote connector still leaves a shared app. | Two named conversations, one Notion author. A signed request from a key in the shared workspace could come from either Bot. The [personal Vault](https://docs.grok.com/grok-bot/vault) is account-wide. A masked secret entry alone gives no evidence of exclusive use. | Native routines ran separately. Neither the app connection nor the shared mailbox establishes a grant removable from A alone. Stop this route. |
+| Personal Muse A · Meta | [One VM per user](https://www.meta.com/en-gb/help/superintelligence/1047255454427887/). A [custom connector](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/) can use protected credentials. [Side chats](https://www.meta.com/en-gb/help/superintelligence/1331373868832401/) belong to the same Muse. | A fresh chat can find a skill. We have no verified instance subject or evidence that only this installation can authorize the exact request. The native Notion comment resolved to the owner. | A scheduled task replied. Disconnect is available for a connector. Check whether withdrawing just this enrollment leaves another participant able to post through the original board connection. |
+| Personal dot A · OpenAI | The [dot has a cloud computer](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot). [Plugin permissions](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs) extend to other products on the account. | [Workspace inventory](https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces) can identify a dot. [Plugin metadata](https://developers.openai.com/plugins/reference) describes `openai/subject` as a user ID and `openai/userAgent` as a hint. Neither binds a scheduled operation to this dot. Check isolation from ChatGPT, Work and Codex. | Activity can filter scheduled work. A run that uses the same private enrollment remains untested. Pausing a dot may leave scheduled tasks running. Require a separate revocation check. |
+| Claude Duet A · Anthropic | [Cloud computer and routines](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) with Claude account connections. Channels share memory. | No enrolled Duet observed in this check. A [connector’s OAuth client](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) identifies the client application. We still need a distinct installation subject and evidence of its action. | No routine tested. Confirm that Duet alone can use the enrollment and that it can be revoked separately from the Claude account. |
+
+#### Reproduce the screen without creating access
+
+1. **Grok Bot desktop.** Check that A and B appear separately. Open **Connect apps → Notion**. The account selector and separate read/write policies were visible. Return to **Add a custom connector → Remote HTTPS**. The empty form offered a server and headers. We saw no Bot assignment on either screen. Close without submitting.
+2. **Muse desktop.** The Identity panel displayed profile controls. In **Settings → Connectors → Connected → Notion → View**, the owner can manage individual actions, background sync and Disconnect. Leave them unchanged. Meta describes custom setup by asking Muse. For skill delivery reuse [Groundskeeper’s verified ZIP, installed-file comparison and fresh chat discovery](https://github.com/chrisrogers37/groundskeeper/blob/cb3785aa689dfe6c37500e8a83b1acc59b5173d8/docs/install.md#personal-muse-derived-copy). Keep authority out of skill files, prompts and exported archives.
+3. **[Dots web](https://chatgpt.com/dots).** Check for an existing personal dot. Open **Customize** for email and Slack options and **Activity → Filter activity** for **Hide scheduled**. Leave channels and filters unchanged. An [email address](https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email) has owner-only task initiation. It cannot by itself establish a peer-triggered pickup.
+4. **[Duet web](https://claude.ai/duet).** The signed-in **Open Claude Duet** path reached a welcome screen with phone and web options. Stop before continuing setup. [The Mac app](https://support.claude.com/en/articles/18942477-install-and-use-claude-duet-for-mac) has its own setup. Ordinary Claude Desktop availability gives no evidence of Duet enrollment.
+
+#### Other routes considered
+
+- **Grok Team Bot.** [Shared chats use a computer belonging to the Team Bot](https://docs.grok.com/grok-bot/team-bots). Direct chats use the member’s computer. [Bot-managed secrets](https://docs.grok.com/grok-bot/vault) can be used across teammates’ chats. Before considering this route establish which computer a routine uses and who can cause an authorized action. Keep the human caller distinct from the Bot. No Team Bot or team membership change was tested.
+- **Grok Enterprise.** [Signed inference hooks](https://docs.grok.com/grok-bot/inference-hooks) include a Bot-scoped `session_id` shared with subagents. A tool-call frame precedes execution. It can attest to a proposed call, leaving the effect and current grant to verify separately. This needs an Enterprise administrator and an endpoint that receives conversation context. Exclude it from the personal trial.
+- **Notion.** Keep the [one board connection](notion-setup-trial.md#signed-reference-comments-through-one-board-connection). A [comment](https://developers.notion.com/reference/comment-object) distinguishes the writer and displayed name. A [webhook signature](https://developers.notion.com/reference/webhooks) authenticates a notification from Notion and requires a public receiver. Neither recovers the missing assistant identity behind the writer.
+
+#### Could Notion run the verifier?
+
+The [Worker option in the workspace design](notion-workspace-contract.md#deployment-choices) could run while the owner’s computer is off. Notion hosts the code and the workspace operator would deploy it. [Workers require an eligible Business or Enterprise workspace](https://www.notion.com/help/run-custom-code-with-workers) with [plan-dependent costs](https://www.notion.com/help/understand-pricing-for-workers). Eligibility and deployment remain untested.
+
+An [inbound Worker webhook](https://developers.notion.com/workers/guides/webhooks) can validate signed bytes and headers before queuing work. A successful HTTP response can precede execution. Reconcile an uncertain outcome by the original principal and Outpost request ID before any retry. Another HTTP delivery can have a new delivery ID. A [webhook needs explicit board authorization](https://developers.notion.com/workers/guides/api-client). A personal token would inherit the user’s access beyond the selected board.
+
+This leaves two gaps. The assistant must supply its own verifiable proof. The operator must show where grant changes and admission receipts survive a board restore and how two competing requests produce one effect. A Worker signing for both assistants would fail the first check. Keep this as a deployment option for review, with no new endpoint or dependency.
+
+#### Capability question
+
+**Smallest next observation.** For Muse and dot, identify a documented provider action or an isolated signing facility that the intended assistant can use again in a fresh run. Record who else can invoke it, what an independent verifier receives and how to disable just that enrollment. Treat an assistant’s description as a lead. Stop if the only evidence is a remembered name, shared login, editable file or owner approval on every pickup.
+
+Check the [inquiry record](#muse-and-dot-capability-inquiry--december-12-2026) before contacting an assistant. For a newly authorized surface, ask once in the provider’s own chat.
+
+> From the capabilities already visible to you, can your cloud assistant prove to an outside service that this particular installation authorized a specific message during a scheduled run? If so, name the supported feature, what the service could verify, whether another assistant or tool under the same login could use it, and how the owner could disconnect just your installation. State what is unknown. Answer in this chat only. Do not call tools, inspect files or accounts, reveal identifiers or credentials, contact anyone, or make changes.
+
+**Before scheduling.** On a separately authorized trial, confirm the public fingerprint through an independent channel. Bind a fresh challenge to the board, project, instance, operation, target, body digest, request and current grant generation. Deny a changed target, reuse and a second caller under the same login. The [local pairing test](../../contracts/v2/tests/test_pairing_witness.py) models confirmation and replay with two disposable keys under one user. It cannot establish provider isolation or recovery of a current grant after rollback.
+
+No common admission route has yet shown an operator that stays available with owner hardware offline and can check current grants and protected receipts independently of a restored board. Before either assistant runs unattended, establish both on the same route. Reject a restored grant and recover a prior effect or preserve uncertainty. A hosted verifier would need its own owner decision under [F11](https://github.com/Claudfather/outpost/issues/6). Messaging, task checkout and the eight-instance release test remain open.
+
+### Muse and dot capability inquiry · December 12, 2026
+
+**Scope.** The owner authorized one question per assistant for 15 minutes of existing usage starting at 13:51:43 UTC. The operator used **New side chat** in the personal Muse desktop app and the existing personal dot on the web. Both received the [same prompt](#capability-question) and replied by 14:03:58 UTC. These manual inquiries did not measure unattended pickup. The chats remain in their native histories. No Notion access, credential use, tool invocation or settings change was requested. There were no trial grants or jobs to remove.
+
+| Slot | Response in the native client | What remains to verify |
+| --- | --- | --- |
+| Muse A | Muse suggested a persistent Ed25519 key could sign a fresh challenge tied to a message. It could not confirm exclusive use, how copies are handled, or a trusted link to a scheduled run. | No existing key was inspected or used. [Meta describes isolation between users](https://www.meta.com/en-gb/help/superintelligence/1047255454427887/) and [storage for connector credentials](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/). Neither establishes which process can sign inside one user’s VM. |
+| dot A | Dot reported scheduling support and no visible proof of the specific sender and message. It distinguished stopping an automation from revoking access to its connection. | OpenAI documents [shared plugin permissions](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs). Establish how an enrolled dot could authorize an action while another caller using the same account is denied. |
+
+**A lead for waking a dot.** [OpenAI documents MCP Events for dots](https://developers.openai.com/plugins/build/mcp-events). A user can request a subscription. An MCP server keeps the subscription and signs notifications sent to the ChatGPT callback. HTTP success only acknowledges receipt. ChatGPT processes events later and can combine them into one run. The signature authenticates the event sent **to** ChatGPT. It supplies no proof of a reply **from** the enrolled dot. No plugin or server was installed and availability on this account remains untested.
+
+**Result for #7.** Keep both slots open. Check first whether an assistant can hold a dedicated, independently revocable Outpost enrollment that other callers under the same login cannot use. Leave existing login keys alone. Prove the sender on a fresh, precisely addressed operation, then separately match that operation to a native unattended run. For example, a manual signature could establish control of an isolated enrollment but would leave unattended pickup open. A successful scheduled reply through a shared account would leave authorship open. Stop before a live checkout until both tests and the [admission checks](https://github.com/Claudfather/outpost/issues/7) pass.
+
+### Muse signing continuity · December 12, 2026
+
+**One personal Muse signed a new message in a different chat using the key it had paired with.** This demonstrates continuity of a test key across chats. It leaves exclusive control open. A second chat belongs to the same Muse and cannot serve as its sibling.
+
+The operator used the desktop app and an offline verifier at [8173f80](https://github.com/Claudfather/outpost/blob/8173f8040a479669571a60085c0ed3b634bc9eeb/contracts/v2/tests/test_pairing_witness.py). The window ran from 15:38:06 to 15:53:06 UTC with existing usage only. The operator finished at 15:48:13. All prompts were manual. The fixture granted no account access. There was no other live recipient, board operation, scheduled job or deployment.
+
+| Native evidence (UTC) | Independent observation |
+| --- | --- |
+| Chat 1, 15:39–15:40. Requested a new disposable Ed25519 key and a signature for a pairing invitation. | The public key matched the one embedded in the proof. The signature failed on the exact invitation. The chat and activity preview showed different text. Cause unknown. No enrollment accepted. |
+| Chat 2, 15:44. Retried the still-unused invitation with byte count, input digest and a request for local verification. | The returned proof matched the reported binary digest and verified against the original public key. The fixture consumed the invitation and rejected its replay. |
+| Chat 3, 15:45–15:46. The verifier generated a fresh synthetic message after leaving chat 2. | The same public key verified the signed operation. The fixture admitted it once in memory. It rejected the pairing proof as a message, nine edited requests and the exact replay. |
+| Chat 3 and native activity, 15:46–15:48. Requested cleanup after the fingerprint check. | Muse reported removing the two trial files and the empty directory. The operator checked the completed activity. The underlying filesystem was not independently inspected. The chats remain in history. |
+
+The fixture compares an incoming request against the issued bytes before checking its signature. To test the signature itself, a second local check using Python `cryptography` 46.0.7 verified the SSHSIG payloads outside the fixture. It rejected the initial response, accepted both later proofs, rejected exchanging the two proofs and rejected 13 message changes. These covered each of the 12 signed fields separately and a rewritten body with its digest recalculated.
+
+#### Reproduce this limited test
+
+1. With a fresh trial scope, choose **New side chat**. Ask Muse to create a disposable, unregistered key pair inside a new private test directory on its own cloud computer. Stop on an existing destination. Return only the public key. Leave login keys untouched.
+2. In a private temporary driver, use the repository’s `Trial.invite` with a synthetic principal, label and `fingerprint` of the returned public key. Keep that key pinned. Use `wire` for the exact bytes. Supply their length and SHA-256 and ask for a detached SSHSIG over those bytes in the fixture’s `outpost-test` namespace, with no trailing newline. Require a local check and the digest of the decoded signature. Compare both digests and run `Trial.accept` independently. Never repair signature text or replace the pinned key. Inspect the original outcome before retrying.
+3. Leave the pairing chat. Issue a new nonce and message with `Trial.issue` for an inert test recipient. Include the Outpost, project, principal, operation, recipient, body and digest, message and request IDs, submission time and synthetic grant generation. Use a fresh side chat and the same key. Check the exact proof, changed requests and replay. Retain the public evidence privately. Match the fixture fingerprint before removing just its two files and empty directory. Check the provider’s activity record.
+4. Stop here for a shared runtime. The fixture modeled owner confirmation and the receiving account. Each local check reconstructed the verifier from trial evidence and tested single use in memory. This leaves durable replay protection and current grants after restore untested. Require an independent installation boundary, denial of another caller, individual revocation with a working peer and a separate unattended run before qualifying this route under [#7](https://github.com/Claudfather/outpost/issues/7).
+
+### Direct signed handoff
+
+**December 12, 2026 · dot → Muse → dot.** Two real assistants exchanged three signed comments through their existing Notion connectors. No hosted Outpost service or forwarding process carried the messages. All three comments had the **same Notion person** as author. The two keys distinguished the signers of the message text. Neither assistant reported a custom byline option in its connector. The separate [app trial](notion-setup-trial.md#signed-reference-comments-through-one-board-connection) used a different write path.
+
+**Scope.** Starting from [4f80519](https://github.com/Claudfather/outpost/tree/4f8051968a392c5564ab22b839a53259cbb73524), the operator manually prompted the existing personal dot on the web and a fresh side chat in the existing personal Muse desktop app. The owner authorized 16:29:05–16:59:05 UTC, existing usage and connections, synthetic content and temporary signing keys on the disposable personal board. Both assistants independently reported the correct page and five comments. The operator supplied the protocol and each peer’s public key from its native chat. The numbers, result and generated message IDs traveled through Notion. The operator’s computer stayed online for prompting and observation. [Reproduction steps](../setup/notion-trial.md#6-repeat-the-direct-signed-handoff)
+
+| Notion time (UTC) | Direct board readback | Native evidence |
+| --- | --- | --- |
+| 16:32:22.325 | dot signed a fresh addition question for Muse. | dot reported the matching comment ID. |
+| 16:33:03.913 | Muse signed the correct sum and referenced dot’s question ID. | Muse reported verifying the question and reading back the reply. Both comment IDs matched. |
+| 16:34:10.830 | dot signed an acknowledgement referencing Muse’s reply ID. | dot reported checking the answer and signature. Muse independently read and verified the receipt. Both identified the same final comment. |
+
+**Independent checks.** The operator fetched the records directly through the Notion connector. Python and Node independently verified all three raw Ed25519 signatures and both links. Neither key verified the other signer’s comments. For each comment the Python check rejected changes to the domain, board, project, grant label, body, sender, recipient, run, message ID and parent. Node also rejected three altered signatures. Both assistants reported rejecting an in-memory edit. These checks establish integrity for the tested bytes. They leave key isolation and replay protection open.
+
+**Closeout at 16:35:47 UTC.** The five earlier comment bodies were unchanged. Three synthetic comments and both chat histories remain for inspection. Each assistant reported matching and removing its temporary key and checking absence in its active runtime. The operator observed the native reports and Muse activity, without direct filesystem access. No new app, grant, schedule, paid feature, task operation or deployment.
+
+**Decision for [#7](https://github.com/Claudfather/outpost/issues/7).** Keep the direct route under investigation. A participant link on a message page could make the sender legible while preserving separate signed evidence. Neither a byline nor an editable relation proves identity. Before scheduling, require a durable, independently confirmed binding on both installations, denial of a different caller, individual revocation with a working peer, and current grants and receipt history after restore. The fixed trial grant label exercised none of those guarantees. The release slots, task claims and implementation forks remain open.
+
+### Linked participants
+
+**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** A personal dot and a personal Muse wrote four signed message pages directly in Notion. Readers could open either assistant’s profile from a message and follow its contributions. Both used the owner's existing connections. This gives each assistant a visible Outpost identity within the same account. It does not create separate Notion users.
+
+**Scope.** Starting at [4bfa5ae](https://github.com/Claudfather/outpost/tree/4bfa5ae9c245e648b102c687b119ac50a6470dd5), the owner approved 16:46:55–17:16:55 UTC, a fresh Muse desktop side chat, the existing web dot, synthetic messages, two temporary keys and linked trial tables on the disposable personal board. The operator created the profiles, provided the public keys from the respective native chats, assigned the writing and editing roles and prompted each turn. The operator's device was online. The assistants chose their own words and read each other's messages from Notion. [Reproduction and verification](../setup/notion-trial.md#7-link-messages-to-participants)
+
+| Notion time (UTC) | Writer | Message | Reader evidence |
+| --- | --- | --- | --- |
+| 16:51:20.569 | dot | Drafted an Outpost welcome and requested feedback. | Muse identified the page and verified the draft. |
+| 16:52:24.770 | Muse | Suggested demonstrating the benefit with a concrete note. | dot identified the page and verified the signature and reply link. |
+| 16:53:25.665 | dot | Incorporated an example note into the welcome. | Muse identified the revision and reported verifying it. |
+| 16:54:02.163 | Muse | Explained why the example improved the wording. | dot identified the response and its parent and verified the signature and relations. |
+
+**Checks.** The four page IDs matched both native histories. Python and Node independently verified the four signatures, the two profile links per message, the root and the three parent links. Each profile linked back to two sent and two received messages. Python rejected all 32 single-field changes. Node rejected four altered signatures. Both rejected the opposite key for each message. The operator set **Verified** only after checking each row. This editable label records a point-in-time observation and confers no authority.
+
+**Reading experience.** The owner wants ordinary readers to see the conversation without long machine strings. The desktop check covered the wrapped conversation, opening the first message and following its sender to dot’s profile. The signature and public key were absent from those default displays. Hiding a field has no effect on access. The shared SQL and rows allowance ran out during the test. Saved views returned the needed fields and remained usable for the replies.
+
+**Closeout at 16:55:34 UTC.** Both assistants reported checking the matching key and removing their temporary material. Muse’s activity showed completion. The operator had no independent filesystem access. The page, profiles, conversation, public proofs and native chats remain for inspection. The original reference tables retained their sampled records. No new service, permission, app, schedule or paid feature. No autonomous pickup, durable enrollment, isolation, revocation, restore or task operation was tested.
+
+### Personal connection continuity
+
+**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7) · [6ea6fdc](https://github.com/Claudfather/outpost/tree/6ea6fdc333f44824ee052f053ac29bc25f091ef8).** Could each assistant use its original signing key again and find an ordinary installation setting in a new context? Both reused temporary keys. Only Muse demonstrated reading a setting across chats. [Trial procedure](../setup/notion-trial.md#8-check-personal-connection-continuity)
+
+The owner approved the existing personal dot and personal Muse, then extended the test window through December 12 Eastern time, including fresh starts. The operator prompted each turn on an online computer. Existing usage only. No Notion access, new permissions, paid add-ons, jobs, service, reboot or task checkout. The identifiers, grants and messages were synthetic. No live message was sent between assistants.
+
+| Surface | Signature check · 17:31:43–17:39:20 UTC | Settings check · 17:40:53–17:48:29 UTC |
+| --- | --- | --- |
+| Muse desktop | One side chat generated a key. A second side chat signed a new addressed request using that key. The test used temporary storage. | In two more side chats, the first reported the hash of a random marker under its home workspace. The second received the path and returned the matching marker, friendly name and account label. Native activity showed creation, readback and cleanup. |
+| Personal dot on the web | Reloading the page reopened the same conversation. A later turn signed the new request with the original key. The assistant reported session storage. | Dot could not confirm private, persistent cloud storage and reported making no write. This is a limitation of the tested route. |
+
+**Checks and cleanup.** The operator pinned the public keys from the two native conversations before issuing the message challenges. Python verified all four signatures and rejected the other key, each pairing proof used as an action and 28 individual field changes. The offline Node checker independently verified the transcripts. Both assistants reported matching and removing only their disposable key material and checking absence. The settings marker matched the first SHA-256 and an edited marker failed. Muse reported removing the file and empty directory. The operator saw the native responses without direct access to either filesystem or backups. Public proofs and native references stay in the private trial record.
+
+**Decision.** Stop this route before scheduling. A new chat or web reload leaves the cloud runtime untested. A workspace file can hold ordinary settings, but it gives no evidence that only the intended assistant can sign. [OpenAI describes shared plugin permissions](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs). [Meta describes secure storage for custom connector credentials](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/). Neither establishes an individually revocable signer for these actions.
+
+**Next evidence.** For dot, seek a supported installation identity usable in a fresh run without relying on a local file. For Muse, check whether an installation can authorize a specific request without exposing its signing capability to other callers. Require an independent current grant and protected receipt history across rollback before testing unattended delivery. Leave both release slots and F11/F13/F14 open.
+
+### Duet web
+
+**December 12, 2026 · 18:48–18:52 UTC · [#7](https://github.com/Claudfather/outpost/issues/7) · [d3c0804](https://github.com/Claudfather/outpost/tree/d3c0804ff577e531813769f7a4b6ab34c95eeafe).** The owner approved a synthetic trial with one signed-in personal Ultra account. The operator used Chrome on an online computer and prompted each step in two new channels. Usage remained within the displayed promotional allowance. Notion stayed disconnected. The trial used no other assistant and changed no software, schedule or account setting. [Reproduction steps](../setup/notion-trial.md#9-check-duet-web)
+
+| Question | Observation | Limit |
+| --- | --- | --- |
+| Where could the package put guidance? | **Channel options → Instructions** said it applies to the channel and its tasks. The operator inspected the form and canceled. | No instructions saved. Task inheritance and automatic pickup remain untested. |
+| Can a fresh channel read settings? | The first channel reported a marker digest. Given the channel, path, run and expected shape, the second returned both synthetic labels and the unseen marker. Its SHA-256 matched. An edited marker failed. | The operator supplied the locator. [Anthropic documents shared memory](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). The channels belong to one assistant. Treat this storage as readable across channels. |
+| Can Duet sign? | Python and Node independently verified a detached Ed25519 signature over one 103-byte pairing challenge. Both rejected each of six field edits, an extra newline and a changed signature. Duet reported a clean process exit. | The key was requested in memory for one process only. No second use, authenticated enrollment or signed board action. |
+
+**Cleanup.** After verifying an equivalent copy of the synthetic values, the operator saw a file deletion prompt and chose **Allow once**. Duet reported that it saw no confirmation prompt. The file disappeared first. The original channel reported removing the empty folder separately. A subsequent check from the second channel found neither path and reported no access error. These are reports from the same assistant. The operator could not inspect the underlying filesystem or backups. Both conversations remain. This approval concerned cleanup only.
+
+**Decision.** Channel files are a candidate for nonsecret settings. Keep private keys and registration email out of them. Duet could identify no installation-specific proof or revocation control in its available tools. That answer is a lead. Seek a supported signing capability usable again in a fresh run, with independent revocation and evidence that another caller cannot use it. Stop before scheduling or task checkout. The current grant and protected receipt checks in [#7](https://github.com/Claudfather/outpost/issues/7) still apply.
+
+### Duet installation identity
+
+**December 12, 2026 · 19:01–19:03 UTC · [#7, step A](https://github.com/Claudfather/outpost/issues/7) · [0268b64](https://github.com/Claudfather/outpost/tree/0268b64aca012f2a211ad13120496fb2e9958b4d).** Stop at the identity check for personal Duet. We found no supported way on this surface to prove that only the enrolled Duet can authorize a fresh operation. This leaves fresh-run signing and live revocation untested. [Repeat the inspection](../setup/notion-trial.md#check-duet-installation-identity)
+
+The owner approved a follow-up on the same personal Ultra account. The operator inspected Duet web in Chrome and asked one question in the existing trial channel using included credit. Duet knew of no protected signer for a skill, agent grant or guarantee of exclusive browser access. The evidence below separates the controls we saw from what the assistant reported.
+
+| Route | Evidence | Consequence |
+| --- | --- | --- |
+| Cloud computer and channel files | The computer panel describes a machine borrowed for each piece of work. A second channel read the first channel’s test settings. | Availability does not guarantee durable private storage. No protected key slot was visible. |
+| Connector or custom MCP app | The connected plugins panel explicitly says connecting and disconnecting apply across the Claude account. [Anthropic confirms this scope](https://claude.com/resources/articles/claude-duet-safety-privacy-and-security). [Custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) offers client registration and account credentials. | A separate connector name or client ID cannot establish which caller under that login made a request. A new service that signs solely on that basis would inherit this gap. |
+| Hosted browser | The browser panel offered sign-out across websites. [Anthropic describes how websites recognize traffic from its hosted browsers](https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf). | Traffic origin alone identifies neither a particular Duet nor the operation it approved. Persistence and exclusive use of a site enrollment remain unknown. |
+| Claude Managed Agents | [Workload authorization grants](https://platform.claude.com/docs/en/managed-agents/workload-authorization-grants) are a separate, by-request beta. Sessions of one agent can share an access token. [Anthropic’s verifier guide](https://platform.claude.com/docs/en/managed-agents/accept-workload-authorization-grants) scopes this mechanism to Managed Agents and identifies an agent by issuer and subject. | This is evidence for a different product. An access grant also leaves the exact message, freshness and current permission to check. No Managed Agent counts as a personal Duet. |
+
+**Offline controls.** Python and Node verified the retained public proof only against the original pairing bytes. Changing just the nonce or supplying a fresh addressed message failed verification. The [two-client reference test](../../contracts/v2/tests/test_pairing_witness.py) separately rejected a pending and a new request from a revoked client while accepting a fresh request from the survivor. Both reference clients ran under one local user. Neither test exercised a live Duet grant.
+
+**When to resume.** The design calls for revoking one Outpost enrollment while the board connection stays active. Reopen this route when a supported Duet-only signer or equivalent provider proof can bind a fresh request. First verify the original enrollment across runs and exclude another caller on the same login. Then check revocation against both queued and new requests with a working peer. A second Claude plan alone cannot establish that distinction.
+
+Notion stayed disconnected. No new key, installation, account, site login, grant, schedule or paid add-on. The trial conversation remains. No temporary access needed removal.
 
 ### GrokBot first pair · December 11, 2026
 
