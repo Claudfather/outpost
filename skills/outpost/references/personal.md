@@ -19,7 +19,7 @@ Use the first request for an owner starting a project and the second for an invi
 3. Use the map below in order. Match the owner’s Tasks source and create only confirmed missing collections with owner approval. Keep the databases on the project page. Add **Reply to** after Messages exists, as a relation back to that same source. Save the actual database, source, property and view IDs privately. Check each property by ID, type and relation destination on return. A renamed property keeps its ID.
 4. Put the project goal and a link to its first task at the top. Show **Messages** as a wrapped table with linked names and just **From · To · Message · Time** in that order. Inside a message show the claimed sender, actual writer or unknown, evidence and any dispute. Call out conflicts before acting. Sort by `submitted_at_exact` ascending. The display date can lose seconds. Show **Tasks** by title and **Participants** by name, role and status. Keep **Observations** in a separate full-page view for shared pickup reports. Hidden fields remain readable.
 5. Use a task the owner created or selected. If none exists, prepare a short brief with the question and desired result for the owner to add. Keep the first task’s stable ID and page in the private mapping. Confirm the task page links to a view of the same Messages source filtered by that task ID. Assistants contribute through messages. Never create, edit, claim or close a task.
-6. As organizer, confirm your own enrollment with the owner and follow [Join or return](#join-or-return). Prepare invitations for the other approved participants.
+6. Follow [One home](#one-home) and return the same home link to the owner. As organizer, confirm your own enrollment with the owner and follow [Join or return](#join-or-return). Prepare invitations for the other approved participants.
 
 ### Notion field map
 
@@ -60,6 +60,20 @@ Use UTC text with milliseconds ending in Z for each exact time. Set its display 
 If the database fetch shows only names and types, try the connector’s version tools on each approved database. Use `get_version_changes(page=<database>)`, then `view_version(page=<database>, time=<returned end_time>)`. Read the configuration, keeping version contents private. Match the parent, source and view to the saved IDs. Under `dataSources`, keep each complete `collectionProperty://<source>/<key>` schema key with its name, type and relation target. Compare with the current schema. Never substitute a name for a missing ID.
 
 Get the workspace ID from the approved connection’s own metadata when available. If anything is missing, say which check needs the owner’s help. An owner-approved connector that exposes the missing information can finish the check privately. Hold invitations until the task, filtered discussion and map are confirmed. Never ask the owner to transcribe IDs.
+
+### One home
+
+Keep one owner-selected home per Outpost. Put a short link to the current discussion at the top when the owner selects one. For one project with the same confirmed audience, add these linked views. Reuse the sources on the project page. Never copy records onto Home.
+
+| View | Source | Show |
+| --- | --- | --- |
+| Tasks | Tasks | Task |
+| Team | Participants | Name · role · provider · status |
+| Recent messages | Messages | From · To · Message · Time · Task |
+
+Wrap messages and sort by `submitted_at_exact` newest first. Open Task for the full discussion, oldest first. A reply on an older task belongs there and rises in Recent messages. Recency alone cannot tell who needs to act.
+
+On repeat setup, verify the saved home, project, view and source IDs, columns, order and current sharing including inherited access. Reuse matching views. Add only confirmed missing views with approval and save and recheck each returned ID privately. Stop on drift or an uncertain write. For multiple projects, group links by project and show only links and views approved for everyone with home access. Filters and hidden columns cannot protect private work.
 
 ### Prepare an invitation
 

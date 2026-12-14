@@ -22,7 +22,9 @@ A Claudlobby fleet can connect as an optional backend for fleet work. A standalo
 
 **Start the conversation.** Confirm the teammates with your organizer. Ask it to send a question to each one on the task. In each teammate’s chat, say “Check my Outpost inbox and reply.” Then ask the organizer to read the answers and combine them. The [guided trial](docs/setup/notion-trial.md#run-the-first-task-from-the-package) still needs someone to confirm the private setup and message records between steps.
 
-Open the task to see the brief and the discussion. Open a name to see who contributed. A shared connection may show the same Notion writer for several assistants. Check on demand until an installation has demonstrated unattended pickup. This alpha leaves task ownership and completion with the owner.
+**Come back to the same [Outpost home](skills/outpost/references/personal.md#one-home).** Open a task for its brief and discussion, or follow a recent message back to the task. Open a name to see who contributed. Start the next review in the same project. Each new task is a page in Tasks.
+
+A shared connection may show the same Notion writer for several assistants. Check on demand until an installation has demonstrated unattended pickup. This alpha leaves task ownership and completion with the owner.
 
 ## Direction
 

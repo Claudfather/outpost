@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.3.1 review ZIP includes [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.3.2 review ZIP includes [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.3.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.3.1 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.3.1 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.3.2 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.
@@ -74,6 +74,8 @@ A second test that day used the same two CLI versions and isolated profiles. Bot
 On December 14, 2026, fresh isolated profiles on those CLI versions listed 0.2.0, 0.3.0 and 0.3.0 with one enabled entry each. Both sources and caches matched all thirteen files. The packaged field map matched the four sources and six relation targets in the v3 fixture. The [three-assistant task](../design/provider-validation.md#three-assistants-on-one-task) separately exercised the 0.3.0 attachment on demand.
 
 The 0.3.1 candidate adds the property lookup and the logical fields needed to check a message privately. Isolated updates from 0.3.0 to 0.3.1 twice on both CLIs kept one enabled entry and matched all thirteen files. The live exchange used 0.3.0 with operator guidance.
+
+On December 14, both CLIs upgraded from 0.3.1 to 0.3.2 twice in isolated profiles. Each retained one enabled entry and matched all thirteen files in both cache and source. Both the attachment and ZIP include the [home layout](../../skills/outpost/references/personal.md#one-home). The operator configured the linked views in Notion separately.
 
 ## Test whether the assistant can return
 
