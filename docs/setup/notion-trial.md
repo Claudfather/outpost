@@ -100,9 +100,13 @@ To check an invitation, give the receiving assistant only the package, its priva
 
 ### Review a GitHub project on the same home
 
+When the owner uses **New** in the Home Tasks view, the new page can have a title and an empty `task_id`. Use the exact page the owner supplied. Check the saved Tasks parent, existing IDs, sharing and any pending write. For an authorized initial setup, the operator records a fresh logical UUID privately before filling the empty field and verifying the same page. Check for an existing Discussion before adding a linked Messages view filtered to that UUID. Keep the owner's title and notes intact. Never use a second page to fix missing setup. Enrolled assistants still write only discussion records.
+
 1. Recheck audience and the saved home and project. Have the owner select an issue or pull request and put the shareable question, expected output and approved links on one task in the existing Tasks source. Reuse that task for follow-ups. A link grants no repository access or permission to post on GitHub.
 2. Follow the [home layout](../../skills/outpost/references/personal.md#one-home). Save the three view IDs and source IDs privately. Ask for a specific improvement, one omission and a test. If testing a native check, save it before the sender writes the question and leave the receiver alone.
 3. Compare the new message IDs and links in the project, the task discussion and Recent messages. Follow a recent reply back to its original task. Verify the task is still in the same source and earlier conversations are intact. Repeat setup in inspection mode. The same home, project, four sources and three linked views must resolve without a write. Treat a separate chat critique as separate evidence.
+
+For a scheduled review, agree on a minimum number of replies and what to do about missing input before the organizer starts. Inspect the recipient's saved job. An unsent setup, a late job, an unanswered question and a rejected reply are different outcomes. Preserve the unanswered question. Check native history and the board before any new attempt. Report setup performed after the task already existed separately from [discovery of a future task](project-inbox-trial.md).
 
 ### Choose the audience
 

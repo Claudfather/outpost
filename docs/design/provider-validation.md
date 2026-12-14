@@ -245,6 +245,21 @@ The operator rechecked owner-only sharing and the baseline of three profiles, tw
 
 **What remains open.** This was a scheduled reply on a supplied task. It did not test a recurring dot inbox, cold setup, an offline device or independent identity. The operator configured the board separately from the package tests. A proposed “Needs your reply” card requires reliable evidence that a question is waiting on the owner. The current shortcut opens the discussion without implying an unread count or obligation.
 
+### A task supplied from Home
+
+**December 14, 2026 · 12:30–12:53 p.m. ET · [owner-created task procedure](../setup/notion-trial.md#review-a-github-project-on-the-same-home).** The owner supplied a title-only task about trying Claude Duet. The operator checked the private audience, filled the empty task ID, added a brief and linked the project discussion on that page. Two enrolled reviewers saved one-time checks before the questions existed. The operator asked Grok Bot B to start and to combine at least two replies. Clients stayed open on an online Mac. The assignment was known at setup. This leaves automatic discovery of a title-only task open.
+
+| Participant | What happened |
+| --- | --- |
+| Grok Bot B | Wrote three questions and scheduled its own return. At 12:47:28 Notion recorded a recommendation combining both replies and naming the missing onboarding input. B's native result matched both reply IDs and the new note. |
+| Grok Bot C | Notion recorded one linked answer at 12:42:42, 42 seconds after the scheduled minute. C proposed distinct labels for similar accounts. The native receipt matched the question, revision and reply. |
+| dot | Notion recorded a weekend test proposal at 12:42:32. Scheduled showed Completed with no previous runs listed. After the exchange, dot reported matching IDs, revision, page and scenario from its saved receipt. That evidence is retrospective. |
+| Muse | The side chat stayed at Still sending. The operator withdrew the setup and one retry before the scheduled time. No new job appeared in the list. After a restart, activity stayed loading. No reply appeared. A delayed setup remains unconfirmed. |
+
+**Readback and cleanup.** No prompt, approval, forwarding or manual run helped pickup or synthesis. The operator summarized the result on the task and updated the Home shortcut. Home, the project and the discussion showed the same six new messages, all under one Notion author. The earlier seventeen were unchanged. The [offline check](../../contracts/v3/tests/personal_sql.py) read back four profiles, five tasks and 23 messages identically in memory with SQLite and in temporary PostgreSQL 16. Notion remained the only live store. Both Grok jobs showed Paused and their links stopped resolving after removal. Dot's completed one-time history remains.
+
+Duet still offered Connect for Notion. No weekend check was scheduled. Review [account sharing](#duet-installation-identity) before connecting, then test a single on-demand reply and compare it with native activity. A display label cannot verify the account that ran.
+
 ### Returning with a project guide on Muse
 
 **December 14, 2026 · 4:34–4:41 a.m. ET.** One Muse, four fresh side chats, same private project. The first received a candidate starter and the project map without participant addresses. Muse returned its exact address, profile, role and task. The operator then used the same local-only prompt in three new chats with no attachment, path, address or version. The prompt named the project and asked what Muse would use to check its inbox.
