@@ -11,8 +11,21 @@ Use this variant for a single, owner-approved brainstorming session. Have the ow
 1. Use the private map below with `dot` and `dot_page` in place of `muse` and `muse_page`. For `baseline` supply an object mapping every prior logical task UUID to its distinct page UUID. These names identify the three test installations only. The [packaged roles](../../skills/outpost/references/personal.md#organize-a-discussion) work with other approved rosters.
 2. Run `python3 -B scripts/prepare_workshop_trial.py --organize "$START_UTC" "$PRIVATE/team" < "$PRIVATE/inbox.json"` outside any shared output directory. The renderer copies the relevant role from the current guide. B gets both peers. C and dot each get only their own pair. Compare to the reviewed ZIP. The files contain private addresses and no credentials.
 3. Give each assistant just its own file with approval for that role. Verify exactly one native check per installation, its saved guide, first run, five-minute target, 90-minute window, pause control and first empty result. Peers start two minutes after B. Use only an approved, supervised window. Check for annual recurrence of dated schedules and remove trial jobs as described below. Missing or late readiness is a gap. Never use **Run** to manufacture a passing check.
-4. Tell the owner when to add one ordinary task in **Home → Tasks**. A clear title suffices. Leave its ID empty. No title prefix, copy of the task, attached view, predetermined question, role assignment on the page or chat kickoff. Watch **Recent messages**, which links every contribution to the task.
+4. Tell the owner when to add one ordinary task in **Home → Tasks**. Give an explicit local deadline that leaves time for the next scan and any observed delays. B can begin only before minute 55. The remainder of the 90 minutes allows replies and a recommendation. A clear title suffices. Leave its ID empty. No title prefix, copy of the task, attached view, predetermined question, role assignment on the page or chat kickoff. Watch **Recent messages**, which links every contribution to the task.
 5. Check the original title, body and earlier pages remain intact, only one fresh ID was initialized, and selected peers received different questions. Match receipts to exact replies and one recommendation. After 25 minutes missing input must remain visible. Report partial participation separately. No follow-up posts to coax a response. Retain this page and clean up as below using the correct scheduler for each participant.
+
+### If no discussion appears
+
+Compare the Home view with the underlying Tasks source, including blank IDs, and check the page creation time. Keep these outcomes separate.
+
+| Evidence | Record |
+| --- | --- |
+| Page absent from the source | Visibility or save unconfirmed. Recheck read-only before asking for a link. Never create a duplicate. |
+| Page created at or after the organizer cutoff | Outside the window. Leave the page untouched. Do not extend a job or tell an assistant about it. |
+| Page visible before cutoff, no subsequent eligible scan confirmed | Coverage unknown. An enabled schedule or a first empty scan cannot establish later pickup. |
+| Eligible scan saw the task | Compare its receipt to the page and message records. Record where progress stopped. |
+
+If a later trial would encounter an unassigned page, settle its disposition with the owner before generating the next baseline. Never discard a blank ID from the inventory to make a page look new. Inspect each native stop control even if a peer has already stopped. [Observed example](../design/provider-validation.md#an-organizer-waiting-for-an-ordinary-task)
 
 ## Prepare three private guides
 

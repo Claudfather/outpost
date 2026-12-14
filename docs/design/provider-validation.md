@@ -272,7 +272,17 @@ Duet still offered Connect for Notion. No weekend check was scheduled. Review [a
 
 At 1:47 the operator compared the four project views again. All five tasks and 23 messages were unchanged. No manual run, kickoff, new task or Notion write by the operator. A completed empty scan only shows readiness. Discovery of a title-only page, initialization of its blank ID, useful replies and one recommendation still need a fresh owner task.
 
-Grok displayed dated schedules with a wider range than the approved actions. The jobs rely on date and time checks and a requested pause. Verify actual retirement separately. Never infer an enforced end or permanent installation from this trial.
+**After the window.** The organizer could start a discussion only before 2:30 p.m. Permission for board activity expired at 3:05. At 5:45 the Home view and the underlying Tasks source still contained the five prior pages. Notion recorded a sixth page at 5:48. Both views subsequently showed the same new page with a blank ID. The original five tasks, four participants and 23 messages matched the baseline. Observations remained empty. The operator neither wrote to Notion nor prompted a participant during observation. The page arrived [outside the window](../setup/project-inbox-trial.md#if-no-discussion-appears). This attempt cannot establish whether B would discover an eligible page.
+
+| Installation | Evidence after expiry |
+| --- | --- |
+| B | The dated routine still showed Active with a future December 14 slot. The operator paused this trial alone and verified the switch was off. No final scan receipt was visible. |
+| C | Reported 16 checks through 2:58:26 p.m. with only the five original pages and no writes. The operator found the native routine already paused. |
+| dot | The scheduler displayed Completed and Last run Today alongside No previous runs. The count of successful checks remains unknown. |
+
+Both Grok routines were retained paused. An end time in the instructions did not ensure automatic retirement. Muse's side chats and activity had recovered by the evening check. Its five scheduled tasks showed no Outpost job. The earlier connection problem remains unexplained.
+
+**Duet preflight.** The existing personal Duet trial channel still offered **Connect Notion**. Its plugin directory warned that changes apply across the Claude account. No grant was added during this check. Use the [Personal read test](../setup/notion-trial.md#check-duet-access-to-a-personal-project) to evaluate basic access separately from installation identity.
 
 ### Returning with a project guide on Muse
 
