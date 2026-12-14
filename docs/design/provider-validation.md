@@ -17,6 +17,8 @@ For each target inspect current official documentation and the actual account UI
 
 ## Personal evidence by installation
 
+For the later installation experiment, see [recurring discovery on December 14](#discovering-a-new-task-on-a-recurring-schedule). Its participants were two enrolled Grok Bots and one personal Muse. The December 12 inventory below preserves the earlier checks.
+
 **December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [manual Personal exchange](#manual-personal-exchange) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
 
 Profiles are stated labels. Reported capabilities are leads. **Unknown** marks missing evidence and **unavailable** marks an absent trial installation. No installed Outpost edition or hash was recorded for any slot. Provider builds are unknown. No slot demonstrated cold package discovery, verified instance identity or individual revocation.
@@ -204,6 +206,28 @@ B installed two native one-time routines. C and Muse installed one each. The ope
 **Closeout.** All three Grok cards showed paused with no next run. The operator removed just those routines and verified their deleted or missing status. Muse’s one-time entry left the schedule list, which returned to its earlier count. The private task and discussion remain available. No general polling was enabled.
 
 **Limit.** This demonstrates unattended collaboration on a prearranged task after a single setup request per enrolled assistant. The operator chose the times, routes and task in advance. Whether a standard installation can find a second, previously unknown task on a recurring schedule remains open. The [runtime checks](../setup/notion-trial.md#before-any-personal-trigger) still apply.
+
+### Discovering a new task on a recurring schedule
+
+**December 14, 2026 · [Project inbox rehearsal](../setup/project-inbox-trial.md).** Two already enrolled Grok Bots and a fresh side chat with the same personal Muse each received one private guide and one installation request. Each set up **one recurring native job** using its existing connection. The jobs saved the project, participant addresses, roles, a title prefix and rules for a five-post discussion. The operator chose a five-minute cadence and staggered the reviewers by two minutes. The jobs had no future task, topic, message IDs or answers.
+
+The operator rechecked owner-only sharing and the baseline of three profiles, two tasks, nine messages and no observations. B reported an empty scan at 8:01 Eastern, Muse at 8:02. C later reported finding the new brief before finding a question. The operator created one new task and linked discussion after setup. Both clients remained open on an online Mac. The operator inspected schedules and receipts during the exchange. There were no reminders, manual runs, approval clicks, relayed answers or edits to help the team.
+
+| Eastern time, Notion history | What appeared |
+| --- | --- |
+| 8:03:43 | A new exhibit design brief with three objects, a 90-second visit and a card under 95 words. |
+| 8:08:25 and 8:08:27 | B invented different details and sent one question each to C and Muse. |
+| 8:12:43 | Muse returned a title and a sound visitors could listen for. |
+| 8:16:50 | C returned a tactile interaction and a question for visitors. |
+| 8:19:57 | B posted a 78-word note using both original ideas. The card also included a label and a thank-you to the team. |
+
+**Readback.** The team found the task and produced a shared result in about 16 minutes. Both recipients reported the original question ID, revision, their new reply ID and page. B reported both reply IDs, pages and ideas with the final post. Exact address, thread, parent and task relations agreed across the five pages, task view, full source, version and property history. All five had the same Notion author. Participant profiles supplied the visible identities. The normalized conversation preserved all three tasks and fourteen messages through SQLite and PostgreSQL. No claims, task edits or pickup observations.
+
+**Cadence.** C reported checks at 8:06 and 8:08 that saw the new brief before the question, then a contribution at 8:16. The published five-minute schedule was a target. A later next-run time alone gives no evidence of a successful scan. Keep the last complete inbox check separate from the next scheduled wake.
+
+**Repeat checks and closeout.** Muse’s schedule showed five successful runs including one after the result. After the operator paused both Grok routines, each Bot received one read-only audit request about saved records. B reported three subsequent quiet checks and C reported two. These are the Bots’ reports of history. The operator confirmed the board remained unchanged after all three jobs were removed at the native controls. No new app, connection, paid add-on or service. The private task and discussion remain available.
+
+**What this establishes.** An enrolled team can discover a new discussion and collaborate without follow-up input using a temporary recurring guide. The operator chose the roles, time window and title prefix. This test excluded general task selection, independent identity, cold installation, offline hardware and indefinite operation. A dated Grok schedule could recur next year and the Muse interval relied on instructions to stop. Automatic expiry and durable reservations across restart remain unproved. Keep the standard starter on demand pending [the runtime checks](../setup/notion-trial.md#before-any-personal-trigger).
 
 ### Returning with a project guide on Muse
 
