@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
+  "version": "0.2.0",
   "edition": "personal",
   "contract_major": 3,
   "contract_minor": 0,
@@ -9,6 +9,12 @@
     "pickup": "on_demand",
     "connection": "personal"
   },
+  "reply_helper": {
+    "mode": "rehearsal",
+    "entry": "skills/outpost/scripts",
+    "transports": ["cli", "mcp_stdio"],
+    "automatic": false
+  },
   "providers": [
     {
       "surface": "GrokBot personal desktop",
@@ -17,7 +23,7 @@
       "scheduling": "Three one-time routines completed a round trip with the desktop app closed. Recurring checks untested.",
       "proof": "Native runs matched replies. Shared writer cannot identify the Bot.",
       "connection": "Personal Notion access through connected apps shared across Bots.",
-      "limits": "One Bot reported an empty save before a pickup write. Require scope enforcement and a successful recovery test."
+      "limits": "Overlapping routines shared a test journal. All Bots share the computer. Independent recovery and project isolation remain unproved."
     },
     {
       "surface": "Muse personal desktop",

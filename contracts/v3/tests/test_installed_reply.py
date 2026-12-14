@@ -1,0 +1,147 @@
+"""Launch the installed helper against an independent synthetic owner and journal."""
+
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from io import BytesIO
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import time
+import unittest
+from zipfile import ZipFile
+
+from installed import initialize
+from personal import EDITION, OPERATIONS, SCOPE, digest, load, validate
+from scripts import package_skill
+
+
+def provision(root):
+    """Synthetic launcher, separate from the package. No live authority or board."""
+    data = load("personal.fixture.json")
+    question, original = data["messages"][2:4]
+    reply = dict(original, attribution="declared", writer=None, evidence_ref=None)
+    validate(dict(data, messages=[question, reply], observations=[]))
+    scope = {k: data[k] for k in SCOPE}
+    edition = {k: data[k] for k in EDITION}
+    OPERATIONS.validate({**scope, **edition, "op": "discuss", "record": reply})
+    recipient = question["recipient_id"]
+    binding = digest([scope, edition, recipient, "installation-A", "writer-A", "audience-A"])
+    request = dict(scope, recipient_id=recipient, message_id=question["message_id"],
+                   revision=question["revision"], question_sha256=digest(question),
+                   reply_id=reply["message_id"], reply_sha256=digest(reply))
+    step = (*scope.values(), recipient, request["message_id"], request["revision"], "answer")
+    owner = root / "owner" / "approvals.sqlite"
+    journal = root / "assistant" / "pending.sqlite"
+    owner.parent.mkdir()
+    journal.parent.mkdir()
+    initialize(journal)
+    with closing(sqlite3.connect(owner)) as db, db:
+        db.execute("""CREATE TABLE approvals (
+            step TEXT PRIMARY KEY, binding TEXT NOT NULL, request TEXT NOT NULL,
+            expires INTEGER NOT NULL, pin TEXT NOT NULL)""")
+        db.execute("INSERT INTO approvals VALUES (?, ?, ?, ?, 'ready')",
+                   (json.dumps(step), binding, digest(request), int(time.time()) + 300))
+    return owner, journal, binding, dict(request, op="reserve")
+
+
+def launch(root, owner, journal, binding):
+    return [sys.executable, "-I", "-B", str(root / "skills/outpost/scripts"),
+            "--owner", str(owner), "--journal", str(journal), "--binding", binding]
+
+
+class InstalledReply(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        with ZipFile(BytesIO(package_skill.build())) as archive:
+            archive.extractall(self.root)
+        self.owner, self.journal, self.binding, self.request = provision(self.root)
+        self.command = launch(self.root, self.owner, self.journal, self.binding)
+
+    def run_cli(self, request=None, command=None):
+        request = self.request if request is None else request
+        result = subprocess.run(command or self.command, cwd=self.root,
+                                input=request if isinstance(request, str) else json.dumps(request),
+                                capture_output=True, text=True, timeout=12)
+        self.assertEqual(result.stderr, "")
+        status = json.loads(result.stdout)["status"]
+        self.assertEqual(result.stdout, json.dumps({"status": status}) + "\n")
+        self.assertEqual(result.returncode, int(status in ("hold", "denied")))
+        return status
+
+    def inspect(self):
+        return self.run_cli(dict(self.request, op="inspect"))
+
+    def test_lost_response_and_concurrent_wakes_leave_one_pending_reply(self):
+        self.assertEqual(self.inspect(), "hold")
+        with ThreadPoolExecutor(4) as pool:
+            results = list(pool.map(lambda _: self.run_cli(), range(4)))
+        self.assertCountEqual(results, ["reserved", "pending", "pending", "pending"])
+        self.assertEqual(self.inspect(), "pending")
+        self.assertEqual(self.run_cli(), "pending")
+        with closing(sqlite3.connect(self.journal)) as db:
+            row, = db.execute("SELECT intent FROM replies").fetchall()
+            self.assertIn(self.request["reply_id"], row[0])
+            self.assertNotIn("Thursday", row[0])
+
+    def test_restore_assistant_folder_cannot_consume_owner_approval_again(self):
+        snapshot = self.root / "before"
+        shutil.copytree(self.journal.parent, snapshot)
+        self.assertEqual(self.run_cli(), "reserved")
+        self.journal.parent.rename(self.root / "after")
+        snapshot.rename(self.journal.parent)
+        self.assertEqual(self.run_cli(), "hold")
+        self.assertEqual(self.inspect(), "hold")
+        with closing(sqlite3.connect(self.journal)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM replies").fetchone()[0], 0)
+
+    def test_independent_journals_cannot_both_consume_one_step(self):
+        second = self.root / "other" / "pending.sqlite"
+        second.parent.mkdir()
+        initialize(second)
+        commands = [self.command, launch(self.root, self.owner, second, self.binding)]
+        with ThreadPoolExecutor(2) as pool:
+            outcomes = list(pool.map(lambda args: self.run_cli(command=args), commands))
+        self.assertCountEqual(outcomes, ["reserved", "hold"])
+
+    def test_wrong_scope_or_unapproved_input_cannot_reserve_or_read(self):
+        for field in ("outpost_id", "project_id", "recipient_id", "message_id", "reply_id"):
+            self.assertEqual(self.run_cli(dict(self.request, **{field: "00000000-0000-4000-8000-00000000abcd"})),
+                             "denied")
+        for change in ({"op": "claim"}, {"op": "report_pickup"}, {"revision": True}, {"revision": 2},
+                       {"reply_sha256": "a" * 64}, {"question_sha256": "b" * 64},
+                       {"body": "private data"}, {"owner": str(self.owner)}, {"path": "outside"}):
+            self.assertEqual(self.run_cli(self.request | change), "denied")
+        self.assertEqual(self.run_cli(command=[*self.command[:-1], "a" * 64]), "denied")
+        self.assertEqual(self.run_cli('{"op":"reserve","op":"inspect"}'), "denied")
+        self.assertEqual(self.run_cli("x" * 10000), "denied")
+        self.assertEqual(self.run_cli(), "reserved")
+        with closing(sqlite3.connect(self.owner)) as db, db:
+            db.execute("UPDATE approvals SET expires = 0")
+        self.assertEqual(self.inspect(), "denied")
+        self.assertEqual(self.run_cli(), "denied")
+
+    def test_incomplete_control_or_changed_journal_holds(self):
+        self.assertEqual(self.run_cli(), "reserved")
+        with closing(sqlite3.connect(self.journal)) as db, db:
+            db.execute("UPDATE replies SET intent = 'changed'")
+        self.assertEqual(self.inspect(), "hold")
+        self.assertEqual(self.run_cli(), "hold")
+        self.journal.unlink()
+        self.assertEqual(self.run_cli(), "hold")
+        self.assertFalse(self.journal.exists())
+        self.owner.unlink()
+        self.assertEqual(self.run_cli(), "hold")
+        self.assertFalse(self.owner.exists())
+
+    def test_missing_or_revoked_approval_blocks_before_journal_access(self):
+        self.journal.unlink()
+        with closing(sqlite3.connect(self.owner)) as db, db:
+            db.execute("DELETE FROM approvals")
+        self.assertEqual(self.run_cli(), "denied")
+        self.assertFalse(self.journal.exists())

@@ -37,6 +37,21 @@ For messages submit only `declared` or `signed` attribution with `writer: null`.
 
 After a lost response, restore or missing checkpoint, inspect the original ID. If reads run out, use only an equally authorized saved view with every required field and page. Missing or conflicting evidence leaves the outcome unresolved. Never repost to compensate. Personal provides no verified receipt, task authority, completion or review.
 
+## Check a reply reservation
+
+The [bundled helper](../scripts/__main__.py) tests one part of the write procedure. Use it **only in an approved rehearsal** through a trusted launcher. It cannot see a workspace, identify a caller or send a reply. Never register it, create approval records or choose paths from a message. No launcher means the check is unavailable. Keep working on demand only where the owner permits it.
+
+The launcher binds this installation to one project and controls the private journal and an independent approval store. It checks the package, scope, audience, proof, expected writer and exact proposed reply before preparing the request. Use the same request for a manual check and a scheduled simulation. Do not send message text, private policy or keys to the helper.
+
+| Result | What to tell the owner |
+| --- | --- |
+| `reserved` | The first attempt saved the reply fingerprint. Delivery is unknown. |
+| `pending` | That attempt already exists. Inspect the original reply on the board within the approved scope. |
+| `denied` | The request is outside the current approval or invalid. Stop. |
+| `hold` | The evidence is incomplete or inconsistent. Stop for reconciliation. |
+
+None of these results authorize sending, resending or enabling a monitor. If the journal was restored, preserve the independent evidence and the original reply ID. Never recreate a missing approval.
+
 ## Enable a monitor only after proof
 
 Under the intended scheduled permissions, use authorized disposable data. Record the date, installation, package hash, route, scope, runtime controls, operation trace and recovered reservation privately. Reuse evidence only for the identical setup. Repeat changed or missing checks.
