@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from uuid import UUID, uuid4
 
+from personal import load
 from scripts import prepare_workshop_trial as trial
 
 
@@ -28,6 +29,9 @@ class WorkshopTrial(unittest.TestCase):
             self.assertEqual(len(set(map(UUID, ids.values()))), 6)
             self.assertEqual(output.stat().st_mode & 0o077, 0)
             organizer = (output / "Outpost-B.md").read_text()
+            fields = organizer.split("New Messages page fields")[1]
+            for key, spec in load("notion-binding.fixture.json")["tables"]["messages"]["properties"].items():
+                self.assertIn(spec.get("label", key), fields)
             for moment in ("08:00 EDT", "08:04 EDT", "08:08 EDT", "08:13 EDT"):
                 self.assertIn(moment, organizer)
             for name, role, other in (("C", "c", "muse"), ("Muse", "muse", "c")):

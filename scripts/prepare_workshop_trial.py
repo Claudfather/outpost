@@ -64,15 +64,16 @@ def schedule(start):
 
 
 def render(mapping, start, ids):
-    if not isinstance(mapping, dict) or set(mapping) != set(FIELDS):
+    if not isinstance(mapping, dict) or mapping.keys() != set(FIELDS):
         raise ValueError("expected exactly the workshop routing fields")
-    pins = {key: str(UUID(value)) for key, value in mapping.items()}
-    if len(set(pins.values())) != len(FIELDS) or str(UUID(int=0)) in pins.values():
+    pins = {key: UUID(value) for key, value in mapping.items()}
+    if len(set(pins.values())) != len(FIELDS) or UUID(int=0) in pins.values():
         raise ValueError("use distinct, nonzero routing IDs")
     clock = schedule(start)
     clock["run"] = ids["run"][:6]
     cards = {}
     for role, who in NAMES.items():
+        short_name = who.split()[-1]
         if role == "b":
             count = "two separate one-time routines"
             peers = NAMES
@@ -82,14 +83,14 @@ def render(mapping, start, ids):
             peers = ("b", role)
             suffix = role[0]
             actions = RECEIVER.substitute(
-                clock, who=who, role=who.split()[-1], question=ids["q" + suffix],
+                clock, who=who, role=short_name, question=ids["q" + suffix],
                 answer=ids["r" + suffix], assignment=ASSIGNMENTS[role],
             )
         people = "\n".join(
-            f"{NAMES[p]} | instance_id {pins[p]} | profile page {UUID(pins[p + '_page']).hex}"
+            f"{NAMES[p]} | instance_id {pins[p]} | profile page {pins[p + '_page'].hex}"
             for p in peers
         )
-        cards[f"Outpost-{who.split()[-1]}.md"] = CARD.substitute(
+        cards[f"Outpost-{short_name}.md"] = CARD.substitute(
             pins, **clock, who=who, count=count, actions=actions, participants=people,
         )
     return cards
