@@ -57,21 +57,19 @@ class SkillPackage(unittest.TestCase):
         self.assertEqual(list(schema), list(expected))
         self.assertEqual(schema, expected)
 
-    def test_home_links_existing_project_fields_in_both_formats(self):
-        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
-            guide = archive.read(pack.GUIDE).decode()
-        mapping = json.loads(guide.split("```json\n")[1].split("\n```")[0])
-        home = guide.split("### One home", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("### One home\n", guide)
+        home = guide.split("### One home\n", 1)[1].split("\n### ", 1)[0]
         self.assertIn(home, pack.build(starter=True).decode())
         rows = [line.strip("| ").split(" | ") for line in home.splitlines()
                 if line.startswith("| ")][2:]
-        self.assertEqual([row[1] for row in rows], ["Tasks", "Participants", "Messages"])
+        self.assertEqual(rows, [
+            ["Tasks", "Tasks", "Task"],
+            ["Team", "Participants", "Name · role · provider · status"],
+            ["Recent messages", "Messages", "From · To · Message · Time · Task"],
+        ])
         for _, source, fields in rows:
-            allowed = {field for group in mapping[source].values() for field in group}
+            allowed = {field for group in schema[source].values() for field in group}
             self.assertLessEqual(set(fields.split(" · ")), allowed)
-        self.assertEqual(rows[0][2], "Task")
-        self.assertEqual(rows[1][2], "Name · role · provider · status")
-        self.assertEqual(rows[2][2], "From · To · Message · Time · Task")
 
     def test_repeatable_local_build_exact_files_and_tamper_detection(self):
         def run(*args):

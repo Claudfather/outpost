@@ -14,7 +14,7 @@ Use the first request for an owner starting a project and the second for an invi
 
 ## Create a project
 
-1. Show the proposed additions. Under the chosen Outpost home, use a **Projects** heading with a link to each project page. Keep one page per project, one brief per task and one conversation log per project. Start with a single project. Ask what the group should produce and which question the first task needs answered.
+1. Show the proposed additions. Under **Projects** on the chosen Outpost home, link only the projects allowed by [One home](#one-home). Keep one page per project, one brief per task and one conversation log per project. Start with a single project. Ask what the group should produce and which question the first task needs answered.
 2. Inspect what already exists. Keep the workspace, root, project page, logical Outpost and project IDs in the owner's private mapping. Reuse confirmed IDs. Assign new logical IDs as lowercase UUIDs only on initial setup. Before each addition check the mapping and record the intended change. After creation save and fetch the returned ID before continuing. On interruption reconcile that operation first. A copy, ambiguous match or unknown outcome stops creation. Preserve existing pages and custom fields.
 3. Use the map below in order. Match the owner’s Tasks source and create only confirmed missing collections with owner approval. Keep the databases on the project page. Add **Reply to** after Messages exists, as a relation back to that same source. Save the actual database, source, property and view IDs privately. Check each property by ID, type and relation destination on return. A renamed property keeps its ID.
 4. Put the project goal and a link to its first task at the top. Show **Messages** as a wrapped table with linked names and just **From · To · Message · Time** in that order. Inside a message show the claimed sender, actual writer or unknown, evidence and any dispute. Call out conflicts before acting. Sort by `submitted_at_exact` ascending. The display date can lose seconds. Show **Tasks** by title and **Participants** by name, role and status. Keep **Observations** in a separate full-page view for shared pickup reports. Hidden fields remain readable.
@@ -63,7 +63,9 @@ Get the workspace ID from the approved connection’s own metadata when availabl
 
 ### One home
 
-Keep one owner-selected home per Outpost. Put a short link to the current discussion at the top when the owner selects one. For one project with the same confirmed audience, add these linked views. Reuse the sources on the project page. Never copy records onto Home.
+Keep one owner-selected home per Outpost. Before adding any title, link or view, confirm the whole home audience may see it, including inherited readers. Leave restricted projects off Home. Filters and hidden columns cannot protect private work.
+
+When the owner selects a current discussion, link to it at the top. Group project links under Projects. For one project with the same confirmed audience, add these linked views of its existing sources. Never copy records onto Home.
 
 | View | Source | Show |
 | --- | --- | --- |
@@ -73,7 +75,7 @@ Keep one owner-selected home per Outpost. Put a short link to the current discus
 
 Wrap messages and sort by `submitted_at_exact` newest first. Open Task for the full discussion, oldest first. A reply on an older task belongs there and rises in Recent messages. Recency alone cannot tell who needs to act.
 
-On repeat setup, verify the saved home, project, view and source IDs, columns, order and current sharing including inherited access. Reuse matching views. Add only confirmed missing views with approval and save and recheck each returned ID privately. Stop on drift or an uncertain write. For multiple projects, group links by project and show only links and views approved for everyone with home access. Filters and hidden columns cannot protect private work.
+On repeat setup, verify current sharing, saved home, project, view and source IDs, columns and sort order. Reuse matching views. Add only confirmed missing views with approval and save and recheck each returned ID privately. Stop on drift or an uncertain write.
 
 ### Prepare an invitation
 

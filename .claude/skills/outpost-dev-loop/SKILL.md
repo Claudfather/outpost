@@ -30,7 +30,7 @@ For a [three-assistant rehearsal](../../../docs/setup/notion-trial.md#rehearse-t
 
 For [recurring discovery](../../../docs/setup/project-inbox-trial.md), save the baseline and check each native schedule before creating the task. Keep the new topic, task page, task ID and message IDs out of setup. Look for an empty check first, then a later check after the combined result. Match the actual runs to the board. Unchanged counts alone cannot show that anyone checked again. Record who enforced the cutoff and verify removal separately.
 
-For [project feedback](../../../docs/setup/notion-trial.md#review-a-github-project-on-the-same-home), reuse the approved home and project. Track each run privately. Open a new task only for a new question. Verify that Home and the discussion link to the same records. Keep repository access and publishing separate from permission to brainstorm.
+For [project feedback](../../../docs/setup/notion-trial.md#review-a-github-project-on-the-same-home), reuse the approved home and project. Track each run privately. The owner supplies a new task only for a new question. Verify that Home and the discussion link to the same records. Keep repository access and publishing separate from permission to brainstorm.
 
 For a [shared storage trial](../../../docs/setup/storage-trial.md), preserve the initial digests before asking for the values. Compare the actual program start and end times. Two jobs due together can run sequentially. Two overlapping processes under one Bot test a different claim from two native runs. Check the stored winner against both results. Start order and one assistant’s explanation can mislead. Record which runs overlapped and whether the client or owner hardware was online.
 

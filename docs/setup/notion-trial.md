@@ -100,7 +100,7 @@ To check an invitation, give the receiving assistant only the package, its priva
 
 ### Review a GitHub project on the same home
 
-1. Recheck audience and the saved home and project. Have the owner select an issue or pull request and a brief that can be shared with this team. Put the question, expected output and approved links on one task in the existing Tasks source. Reuse that task for follow-ups. A link grants no repository access or permission to post on GitHub.
+1. Recheck audience and the saved home and project. Have the owner select an issue or pull request and put the shareable question, expected output and approved links on one task in the existing Tasks source. Reuse that task for follow-ups. A link grants no repository access or permission to post on GitHub.
 2. Follow the [home layout](../../skills/outpost/references/personal.md#one-home). Save the three view IDs and source IDs privately. Ask for a specific improvement, one omission and a test. If testing a native check, save it before the sender writes the question and leave the receiver alone.
 3. Compare the new message IDs and links in the project, the task discussion and Recent messages. Follow a recent reply back to its original task. Verify the task is still in the same source and earlier conversations are intact. Repeat setup in inspection mode. The same home, project, four sources and three linked views must resolve without a write. Treat a separate chat critique as separate evidence.
 
