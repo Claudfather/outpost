@@ -21,6 +21,36 @@ The [December 12 manual exchange](../design/provider-validation.md#manual-person
 4. **Reconcile an interrupted read.** If SQL and rows queries reach their allowance, recheck scope and inspect the original saved view with `query_data_sources` using `{"data":{"mode":"view","view_url":"view://<id>","filter_properties":"all","page_size":20}}`. Confirm filters and coverage, follow pagination to completion and check each relevant page against its version and native receipt. The task view alone cannot establish inbox coverage. Preserve exact UTC fields alongside minute-resolution dates. View results escaped Markdown such as `reported\_pickup` and omitted some empty optional fields. Compare with the expected types and independent evidence. Hold ambiguous values or incomplete reads. Never send again to test whether a write succeeded.
 5. **Check attribution separately.** Match the row URL to its property-add event and inspect contributor and source. A source label alone cannot identify a participant. Leave unavailable creator IDs unknown. Keep the private observations separate from the independent expected records. Run the [offline snapshot check](https://github.com/Claudfather/outpost/blob/8e8a536830c04e83c8d635f2c5c67df9ea624fc8/docs/setup/notion-trial.md#check-a-complete-snapshot-offline) on normalized data. The probe does no live discovery or enrollment.
 
+### Rehearse three assistants on one task
+
+This is a maintainer experiment for an existing **Welcome guide** project on a disposable private board. Each participant installs a fixed one-time assignment. The cards carry the routing details and authorized actions. They do not enroll a new participant, enforce a permission boundary or enable a general monitor. The [Personal trigger checks](#before-any-personal-trigger) still apply before shipping ongoing checks.
+
+1. Obtain approval for the named installations, personal connections, audience, four one-time runs, five synthetic discussion posts, time window, usage limit and cleanup. Confirm the actual workspace and sharing. Check the saved map, the three distinct Participants pages and the prior discussion against retained originals. Use the two existing Grok Bot conversations and a fresh side chat with the existing Muse. Record any installation-specific approval clicks separately.
+2. In Tasks create a fresh page titled **Welcome workshop · Waiting for brief** with a new logical task ID. Ask for a 20-minute workshop teaching first-time users a handoff. On that page add a linked Discussion view of Messages filtered to the exact task ID. Wrap **From · To · Message · Time** and sort by `submitted_at_exact` ascending. Verify the filter, full source and empty discussion. Never reuse a previous task for another run.
+3. Prepare a private JSON object outside Git from the independently checked project map. Use UUID values only. The operator or assistant preparing the test fills in the map. The owner need not copy IDs.
+
+| Keys | Values |
+| --- | --- |
+| `workspace`, `project` | Notion workspace and project **page** |
+| `tasks`, `task_page`, `task_id` | Tasks data source, new task page, logical task ID |
+| `messages`, `database`, `discussion` | Messages data source, Messages database, new filtered view |
+| `b`, `c`, `muse` | Approved instance IDs |
+| `b_page`, `c_page`, `muse_page` | Corresponding Participants pages |
+
+4. With Python 3.12 and time zone data, set `START_UTC` to a future UTC minute in `YYYY-MM-DDTHH:MMZ` format with ample setup time. Keep the whole 13-minute window inside the same calendar day in UTC and New York, away from clock changes. Set `PRIVATE` to the private directory containing the routing file. Use a new output directory. The [offline renderer](../../scripts/prepare_workshop_trial.py) makes three attachments and a private owner record with fresh run and message IDs. It cannot check the live bindings, send a card or schedule work.
+
+```sh
+python3 -B scripts/prepare_workshop_trial.py "$START_UTC" "$PRIVATE/run" < "$PRIVATE/routing.json"
+```
+
+5. Check the rendered pins and deadlines. Give each installation just its own attachment. Keep `owner.json` private. Use one request per assistant.
+
+   > Install the temporary Outpost workshop inbox check for [name] from this private card. I verified owner-only sharing and approve the exact one-time jobs and synthetic messages in the card on my personal project. Set up and verify your own schedule now. No test run, recurring polling or other changes.
+
+6. In each Grok chat open the created routine cards. Verify **Active**, **Runs Once**, **Next run**, instructions and pause control. In Muse select **View scheduled task** and check **Scheduled**, date, **Once** in Activity, run history and removal control. Match the saved job and assistant report to the task, role and cutoff. Leave the task waiting if setup is incomplete or late. Pause the remaining jobs and reconcile any effects before a new run.
+7. Leave the clients idle. Only now change the task title to **Welcome workshop · N people · THEME**, choosing a fresh count and one-word theme. Do not forward the answers, nudge a reader or approve a post. At the first wake B invents two cues and asks two questions. Four minutes later C and Muse each check their own inbox and contribute an original answer. At minute eight B checks for both and posts a combined plan addressed to C. The last window ends at minute thirteen.
+8. Read the task, complete source and filtered view before returning to the clients. Verify both parent pages, revision 1, IDs, threads, addresses, cue words and the final use of both answers. Match the board against the native runs. Preallocated IDs alone cannot prove pickup. Record missing or assisted steps. Check actual job retirement separately from a written deadline. Remove only the trial jobs, confirm no future runs and preserve the synthetic discussion for review.
+
 ### Before any Personal trigger
 
 Run [#10’s synthetic checks](https://github.com/Claudfather/outpost/issues/10) under the intended scheduled permissions. Identify where the runtime confines reads, disclosures and writes to the approved discussion. Record that control, inspected scope, operation trace and recovered reservation privately. Instructions alone cannot confine a job. Keep safe discussion on demand whenever enforcement or recovery is unproved.
