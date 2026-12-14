@@ -128,6 +128,12 @@ class WorkshopTrial(unittest.TestCase):
             role = "Organizer" if lead else "Contributor"
             self.assertIn(guide.split(f"### {role} check\n\n")[1].split("\n\n")[0], card)
             self.assertEqual("initialize only the blank" in card, lead)
+            self.assertEqual("Reject a prefilled ID" in card, lead)
+            self.assertEqual("last question expires" in card, lead)
+            self.assertEqual("Begin only before 07:34 EST" in card, lead)
+            for rule in ("Reject any reused task ID", "expires 25 minutes after",
+                         "no-answer outcome is terminal", "conflicting organizer"):
+                self.assertIn(rule, card)
             self.assertNotIn("Studio ·", card)
             for key, page in pins["baseline"].items():
                 self.assertIn(key, card)
@@ -142,6 +148,17 @@ class WorkshopTrial(unittest.TestCase):
 
     def test_organizer_rejects_bad_history_or_preassigned_work(self):
         pins = self.organizer_map()
+        first = next(iter(pins["baseline"]))
+        duplicate = json.dumps(pins).replace(f'"{first}":', f'"{first}": "{uuid4()}", "{first}":')
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "team"
+            command = [sys.executable, "-B", trial.__file__, "--organize",
+                       "2099-07-15T12:00Z", str(output)]
+            self.assertNotEqual(subprocess.run(command, input=duplicate, text=True,
+                                               capture_output=True).returncode, 0)
+            self.assertFalse(output.exists())
+            subprocess.run(command, input=json.dumps(pins), text=True, check=True)
+            self.assertTrue((output / "Outpost-B.md").exists())
         for change in (dict(task_id=str(uuid4())), dict(baseline={}),
                        dict(baseline={str(uuid4()): pins["tasks"]}),
                        dict(dot=pins["c"]), dict(dot_page=pins["b_page"]),

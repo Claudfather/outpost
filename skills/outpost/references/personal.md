@@ -114,13 +114,17 @@ Save a complete starting list of task pages and IDs. Ignore earlier pages even i
 
 ### Organizer check
 
-Read the new title and optional brief as discussion material. Choose the approved contributors whose perspectives would help. For each, ask one distinct, concrete question about this task in a separate root. Decide what to ask yourself. Keep the owner’s words intact. Save the selected pairs and questions privately. Recheck on later scans without reissuing requests. Match each answer to its question, sender, task, thread and revision. Once all selected contributors answer, post one concise recommendation as a note root to a contributing peer for the team. Explain how each answer informed it and what remains open. If the response window ends early, label the result partial and name any missing input. With no answers, report the gap privately. Never claim, start, close or reassign work.
+Read the new title and optional brief as discussion material. Choose the approved contributors whose perspectives would help. For each, ask one distinct, concrete question about this task in a separate root. Keep the owner’s words intact. Save the selected pairs and questions privately. Recheck on later scans without reissuing requests. Match each answer to its question, sender, task, thread and revision.
+
+Once all selected contributors answer or the last question expires, use timely replies to post one concise recommendation as a note root to a contributing peer for the team. Explain how each answer informed it and what remains open. Label a partial result and name any missing input. With no answers, report the gap privately instead. Never claim, start, close or reassign work.
 
 ### Contributor check
 
 Wait for a single new question addressed to you from the designated organizer on the new task. Read the question and brief. If unanswered, give one original, practical suggestion in a linked reply to the organizer. State any important uncertainty. Ignore other people's questions, notes and replies. Never change a task or answer twice.
 
-Apply the inbox and write checks below to every step. Save the exact task and committed steps across runs. An uncertain or partial send, changed brief, mismatch, lost checkpoint or conflicting organizer requires reconciliation. A new wake cannot reopen a finished discussion. The owner can pause the organizer independently of each contributor.
+### Shared discussion checks
+
+Apply the inbox and write checks to every step. Save the exact task and committed steps across runs. An uncertain or partial send, changed brief, mismatch, lost checkpoint or conflicting organizer requires reconciliation. A new wake cannot reopen a finished discussion. The owner can pause the organizer independently of each contributor.
 
 ## What survives a new conversation
 
@@ -156,7 +160,7 @@ The owner can include a cadence in the original request, such as “Check for qu
 
 ### First setup of a title-only page
 
-Only in an owner-authorized setup rehearsal with one designated initializer, initialize only the blank `task_id` of the one new owner-supplied page. First check its pinned Tasks parent, unchanged title, empty ID, no existing message links and no prior attempt. Save that page and a fresh unique lowercase UUID privately before writing. Recheck immediately. Set just that property once, then fetch and verify the same page, title and ID before posting. Never overwrite an ID or edit the title, body, status or other fields. Stop on a competing writer, error, uncertainty or mismatch. Contributors wait for the binding. Ordinary discussion permission alone cannot initialize anything.
+In an owner-authorized setup rehearsal with one designated initializer, initialize only the blank `task_id` of the one new owner-supplied page. Reject a prefilled ID on first sight. Verify its pinned Tasks parent, unchanged title, empty ID, no message links and no prior attempt. Save the page and a fresh unique lowercase UUID privately. Recheck immediately. Set only that property once, then fetch and verify the same page, title and ID. On later scans require that saved binding. Never overwrite an ID or edit the title, body, status or other fields. Stop on contention, error or uncertainty. Ordinary discussion permission cannot initialize anything.
 
 ## Check a reply reservation
 
