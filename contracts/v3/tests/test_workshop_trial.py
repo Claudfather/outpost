@@ -18,6 +18,11 @@ class WorkshopTrial(unittest.TestCase):
         self.mapping = {key: str(uuid4()) for key in trial.FIELDS}
         self.start = datetime(2026, 12, 14, 11, 39, tzinfo=timezone.utc)
 
+    def assert_message_fields(self, fields):
+        properties = load("notion-binding.fixture.json")["tables"]["messages"]["properties"]
+        for key, spec in properties.items():
+            self.assertIn(spec.get("label", key), fields)
+
     def test_private_cards_and_owner_record(self):
         with TemporaryDirectory() as parent:
             output = Path(parent) / "trial"
@@ -29,9 +34,7 @@ class WorkshopTrial(unittest.TestCase):
             self.assertEqual(len(set(map(UUID, ids.values()))), 6)
             self.assertEqual(output.stat().st_mode & 0o077, 0)
             organizer = (output / "Outpost-B.md").read_text()
-            fields = organizer.split("New Messages page fields")[1]
-            for key, spec in load("notion-binding.fixture.json")["tables"]["messages"]["properties"].items():
-                self.assertIn(spec.get("label", key), fields)
+            self.assert_message_fields(organizer.split("New Messages page fields")[1])
             for moment in ("08:00 EDT", "08:04 EDT", "08:08 EDT", "08:13 EDT"):
                 self.assertIn(moment, organizer)
             for name, role, other in (("C", "c", "muse"), ("Muse", "muse", "c")):
@@ -76,11 +79,13 @@ class WorkshopTrial(unittest.TestCase):
                 card = (output / f"Outpost-{short}.md").read_text()
                 self.assertIn(f"Outpost inbox {short} {owner['run'][:6]}", card)
                 self.assertIn("08:00 EDT" if key == "b" else "08:02 EDT", card)
-                self.assertIn("08:35 EDT" if key == "b" else "08:37 EDT", card)
+                last = "08:35 EDT (12:35 UTC)" if key == "b" else "08:37 EDT (12:37 UTC)"
+                self.assertIn(last, card)
                 self.assertIn("08:40 EDT (12:40 UTC)", card)
                 self.assertIn("fresh logical task_id", card)
                 self.assertIn("new UUID", card)
                 self.assertIn("Never claim, start or close tasks", card)
+                self.assert_message_fields(card.split("## Add a new page in Messages only")[1])
                 for field in ("project", "tasks", "taskview", "messages", "messageview"):
                     self.assertIn(mapping[field], card)
                 for old in mapping["baseline"]:
