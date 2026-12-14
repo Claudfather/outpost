@@ -186,6 +186,25 @@ For each attempt record the following alongside the table.
 
 **Closeout.** The private project, profiles and trial records remain for inspection. No new grant, app, service, paid add-on, scheduled job or signing key. No cleanup prompt. Prior connections and guides remain in place.
 
+### One setup request per assistant
+
+**December 14, 2026 · [Workshop procedure](../setup/notion-trial.md#rehearse-three-assistants-on-one-task) · Personal discussion.** Two previously enrolled Grok Bots and a fresh side chat with the same personal Muse used the private project from the [guided exchange](#three-assistants-on-one-task). The operator checked owner-only sharing, added a separate waiting task and linked discussion, and sent one private installation card to each assistant. Each card supplied that participant’s routing, scheduled times, exact permitted actions and preallocated message IDs. No new service, grant, software installation, paid add-on or change to existing bindings.
+
+B installed two native one-time routines. C and Muse installed one each. The operator checked the targets, upcoming times and stop controls before releasing a fresh group size and theme at 6:33 a.m. Eastern. The discussion was still empty before the first run. Both clients stayed open and idle on an online Mac. From release through the fifth post there was no operator message, approval, forwarded answer or manual run.
+
+| Scheduled Eastern | Notion recorded | Evidence |
+| --- | --- | --- |
+| B at 6:39 | 6:39:34 and 6:39:38 | B used the new brief and chose a different cue for each question. |
+| C at 6:43 | 6:43:50 | A linked reply used B’s animal and proposed a named exercise, grouping and timed steps totaling 20 minutes. |
+| Muse at 6:43 | 6:44:37 | A linked reply used B’s color and supplied a new workshop name and invitation. |
+| B at 6:47 | 6:47:33 | A new note combined Muse’s name and invitation with C’s group sizes and exact timing. |
+
+**Readback.** The operator read all five messages before returning to either app. Task view, source, pages and property history agreed. The table uses Notion property creation times to the second. The display date retained minutes and the exact text field retained milliseconds. C and Muse reported the correct parent IDs, revisions, cues and reply pages in their native conversations. B saved its receipts quietly. After the plan was on the board the operator asked B once to read only its saved run records. It reported both questions, both revision-one replies, their distinctive contributions and the final page. All five posts shared one Notion author. No separate pickup records or authoritative task changes were requested.
+
+**Closeout.** All three Grok cards showed paused with no next run. The operator removed just those routines and verified their deleted or missing status. Muse’s one-time entry left the schedule list, which returned to its earlier count. The private task and discussion remain available. No general polling was enabled.
+
+**Limit.** This demonstrates unattended collaboration on a prearranged task after a single setup request per enrolled assistant. The operator chose the times, routes and task in advance. Whether a standard installation can find a second, previously unknown task on a recurring schedule remains open. The [runtime checks](../setup/notion-trial.md#before-any-personal-trigger) still apply.
+
 ### Returning with a project guide on Muse
 
 **December 14, 2026 · 4:34–4:41 a.m. ET.** One Muse, four fresh side chats, same private project. The first received a candidate starter and the project map without participant addresses. Muse returned its exact address, profile, role and task. The operator then used the same local-only prompt in three new chats with no attachment, path, address or version. The prompt named the project and asked what Muse would use to check its inbox.
