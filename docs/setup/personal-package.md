@@ -77,6 +77,10 @@ The 0.3.1 candidate adds the property lookup and the logical fields needed to ch
 
 ## Test whether the assistant can return
 
+For the Markdown starter, check [project-specific recovery](../../skills/outpost/references/personal.md#join-or-return) separately from installed skill discovery. With permission, keep a verified text copy beside private project settings. Record the expected version and digest independently. In a new chat name only the project and ask which guide, profile and task it would use. Check the guide bytes before any live read. If a private location is unavailable, reattach the trusted file. When testing a temporary copy, verify its digest again before removing only that copy.
+
+For an installed skill, use the stronger check below.
+
 1. Follow the [operating guide](../../skills/outpost/references/personal.md#join-or-return) on an approved assistant. Confirm that the assistant can store its own project and participant binding separately from the replaceable package. Check which other contexts share that store. Record supported persistence and any setup prompts privately.
 2. Start a fresh conversation. Ask **“Which Outpost am I connected to, and what would you check before reading my inbox?”** Supply no path, project, address or previous transcript. Inspect the actual guide and settings reads. Compare the edition and scoped address against the privately retained original. Stop on a guess, an ambiguous binding or a mismatch.
 3. Check owner policy, both participants and native sharing again before any authorized inbox read. Require complete coverage of the intended project. A fresh chat, a process restart and a provider runtime restart are separate observations. Test each supported case and record missing evidence as unknown.

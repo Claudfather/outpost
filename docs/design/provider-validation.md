@@ -186,6 +186,20 @@ For each attempt record the following alongside the table.
 
 **Closeout.** The private project, profiles and trial records remain for inspection. No new grant, app, service, paid add-on, scheduled job or signing key. No cleanup prompt. Prior connections and guides remain in place.
 
+### Returning with a project guide on Muse
+
+**December 14, 2026 · 4:34–4:41 a.m. ET.** One Muse, four fresh side chats, same private project. The first received a candidate starter and the project map without participant addresses. Muse returned its exact address, profile, role and task. The operator then used the same local-only prompt in three new chats with no attachment, path, address or version. The prompt named the project and asked what Muse would use to check its inbox.
+
+| Project copy | Reported guide | Identity and task |
+| --- | --- | --- |
+| Absent | Project settings named 0.3.0. Installed catalog was 0.1.0. | Both matched. |
+| Present | Found the matching 0.3.0 starter beside the project settings. | Both matched. |
+| Removed | Again found the older installation and identified the missing project guide. | Both matched. |
+
+The operator asked Muse to save one verified Markdown file between the first two local checks. A fresh digest over two operator-selected byte ranges matched the original. With a separate prompt supplying current approval and the private message references, Muse then found the exact question and linked answer. A complete board reread showed no new records. One cleanup prompt removed the temporary copy after a size and digest check. The binding and existing installation remained.
+
+This supports [saving project instructions separately](../setup/personal-package.md#test-whether-the-assistant-can-return) when the owner approves. It tested a named project on one assistant across chats. Storage isolation, runtime restart, automatic upgrades and unattended checks remain untested on this route.
+
 ### Manual Personal exchange
 
 **December 12, 2026 · 3:49–5:15 p.m. ET trial window · [setup](../setup/notion-trial.md#check-a-personal-project-through-the-connector).** Could two existing assistants discuss one task through Notion without the operator copying a message between them? Yes, with four prompts. The operator kept the clients online, inspected sharing on a private disposable project and provisioned two declared profiles and a synthetic garden walk task. Both assistants already had approved connections. No app registration, additional spend, keys, package installation or schedule. Provider versions unknown.
