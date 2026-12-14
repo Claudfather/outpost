@@ -89,6 +89,8 @@ On December 14, both CLIs upgraded from 0.3.1 to 0.3.2 twice in isolated profile
 
 Later that day Codex CLI 0.177.4 and Claude Code 2.1.346 each listed 0.3.2, then 0.4.0 twice on fresh profiles. The final sources and caches matched all thirteen files. The [organizer rehearsal](../design/provider-validation.md#an-organizer-waiting-for-an-ordinary-task) used the role instructions and private project maps in native jobs. It did not install the ZIP into those assistants.
 
+The 0.5.0 check used Codex CLI 0.177.4 and Claude Code 2.1.347. Each upgraded from 0.4.0 to 0.5.0 twice in an isolated profile with one enabled plugin. Both sources and caches matched all thirteen files. The setup Markdown carried the same operating guide with a local catalog link. This check used no provider account, Notion connection or live schedule.
+
 ## Test whether the assistant can return
 
 For the Markdown starter, check [project-specific recovery](../../skills/outpost/references/personal.md#join-or-return) separately from installed skill discovery. With permission, keep a verified text copy beside private project settings. Record the expected version and digest independently. In a new chat name only the project and ask which guide, profile and task it would use. Check the guide bytes before any live read. If a private location is unavailable, reattach the trusted file. When testing a temporary copy, verify its digest again before removing only that copy.

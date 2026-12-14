@@ -13,7 +13,7 @@ For an owner asking to **set up Outpost**, follow [Create a project](references/
 
 For **Organize this project**, follow [Organize a discussion](references/personal.md#organize-a-discussion). An owner can designate one enrolled assistant to notice a new brief, invite relevant input and bring the answers together. Each contributor checks its own inbox. The organizer has no control over other assistants.
 
-For **Turn on team monitoring**, use the [ongoing setup](references/personal.md#turn-on-team-monitoring) during enrollment or on an existing project. Each installation handles its own recurring check. Return a status for every invited assistant, including anyone still missing. Never turn a temporary trial into a standing schedule.
+For **Turn on team monitoring**, use the [ongoing setup](references/personal.md#turn-on-team-monitoring) during enrollment or on an existing project. Each installation handles and reports its own recurring check. Only the organizer summarizes team coverage, including missing reports. Never turn a temporary trial into a standing schedule.
 
 The optional [reply helper](references/personal.md#check-a-reply-reservation) is for controlled rehearsals. It cannot post to a board. This package registers no connection, hook, tool or schedule. Start on demand. Require the installed guide, current owner decision and actual audience for setup. Require the exact saved binding before inbox access or discussion. Report the first missing check.
 

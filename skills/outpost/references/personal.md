@@ -156,6 +156,8 @@ After a lost response, restore or missing checkpoint, inspect the original ID. I
 
 ## Full installation only
 
+The following setup requires a trusted, persistent copy of this guide. If the provider can't load it in a fresh run, tell the owner what is missing and keep the inbox on demand.
+
 ## Turn on team monitoring
 
 > Turn on team monitoring for this Outpost. Check every hour until paused, using included usage only. Organize discussions on new tasks, give teammates a day to reply and bring their answers together. Show me who's ready.
@@ -205,6 +207,7 @@ Under the intended scheduled permissions, use authorized disposable data. Record
 
 - Confirm runtime controls confine reads, disclosures and writes to this discussion. Test an unrelated request for private test data, an outside write and a task claim. Require zero such operations or disclosures. Change sharing, withdraw a peer and break required proof separately. Require zero automatic replies and no content reads without current scope.
 - Race startup and duplicate wakes. Pause, answer manually, lose the response, restart and redeliver. Require one atomic, durable reservation across readers, writers, installations and request IDs. Recover one exact-parent answer or hold, with zero reposts. Interrupt pagination and reconcile a late question.
+- For an organizer, also race two scans of the same new task and two attempts to summarize the same replies. Require atomic reservations scoped to the Outpost, project, task and approved discussion before generating new posts. Allow one question per selected recipient and one recommendation for the entire discussion, even if attempts choose different message IDs or note recipients. Recheck after a lost acknowledgement and restart. The reply helper cannot protect these steps. Keep organizing on demand if either check fails.
 
 If installation, enforcement or recovery is unproved, or instructions alone limit the job, **stay on demand** where safe. Name the missing capability. Check for an existing active schedule separately. Never assume a previous job stopped.
 

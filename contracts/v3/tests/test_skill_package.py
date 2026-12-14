@@ -37,7 +37,7 @@ class SkillPackage(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
             guide = archive.read(pack.GUIDE).decode()
             skill = archive.read(pack.SKILL).decode()
-        for heading in ("Create a project", "Join or return"):
+        for heading in ("Create a project", "Join or return", "Turn on team monitoring"):
             self.assertIn(f"## {heading}\n", guide)
             self.assertIn("references/personal.md#" + heading.lower().replace(" ", "-"), skill)
         self.assertIn("From · To · Message · Time", guide)
@@ -74,18 +74,15 @@ class SkillPackage(unittest.TestCase):
     def test_setup_guide_carries_installed_monitor_procedure_without_enabling_starter(self):
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
             guide = archive.read(pack.GUIDE).decode()
-            skill = archive.read(pack.SKILL).decode()
         setup = pack.build(setup_guide=True).decode()
         starter = pack.build(starter=True).decode()
-        self.assertIn("references/personal.md#turn-on-team-monitoring", skill)
         self.assertIn(guide.replace("](capabilities.json)", "](#catalog)"), setup)
         self.assertNotRegex(setup, r"\]\((?!#)")
-        self.assertIn("## Turn on team monitoring", setup)
         self.assertNotIn("## Turn on team monitoring", starter)
-        self.assertNotIn("## Enable a monitor", starter)
         self.assertIn("## Enable a monitor only after proof", setup)
         self.assertIn("until paused", setup)
-        self.assertIn("On demand only", starter)
+        self.assertIn("one question per selected recipient", setup)
+        self.assertIn("one recommendation for the entire discussion", setup)
         self.assertIn((pack.ROOT / "LICENSE").read_text(), setup)
         with self.assertRaises(ValueError):
             pack.build(starter=True, setup_guide=True)
@@ -115,9 +112,9 @@ class SkillPackage(unittest.TestCase):
             self.assertNotEqual(run("--starter", "--verify", setup).returncode, 0)
             self.assertNotEqual(run("--starter", "--setup-guide").returncode, 0)
             text = starter.read_text(encoding="utf-8")
-            setup, discussion = text.split("### Start a discussion", 1)
+            enrollment, discussion = text.split("### Start a discussion", 1)
             for term in ("get_version_changes", "view_version", "collectionProperty", "end_time"):
-                self.assertIn(term, setup)
+                self.assertIn(term, enrollment)
             fields = discussion.split("Logical message fields", 1)[1].split("`")[1]
             self.assertCountEqual(fields.split(), SCHEMA["$defs"]["message"]["required"])
             self.assertIn("On demand only", text)
