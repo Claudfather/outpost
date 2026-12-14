@@ -5,6 +5,7 @@ from copy import deepcopy
 from io import StringIO
 import json
 from pathlib import Path
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -83,6 +84,21 @@ class StorageTrial(unittest.TestCase):
         journal.unlink()
         self.step("west", hold=True)
         self.assertFalse(journal.exists())
+
+    def test_a_whole_directory_restore_loses_the_local_witness_too(self):
+        # Negative control for this disposable setup only. A real monitor must
+        # consult independent evidence before permitting any further send.
+        self.step("prepare")
+        snapshot = self.root / "before"
+        shutil.copytree(self.sample, snapshot)
+        first = self.step("east")
+        self.sample.rename(self.root / "after")
+        snapshot.rename(self.sample)
+        second = self.step("west")
+        self.assertEqual(first["seed"], second["seed"])
+        self.assertIs(first["race"]["won"], True)
+        self.assertIs(second["race"]["won"], True)
+        self.assertNotEqual(first["race"]["sha256"], second["race"]["sha256"])
 
     def test_checker_distinguishes_overlap_and_rejects_inconsistent_receipts(self):
         rows = [self.step(name) for name in ("prepare", "east", "west", "inspect")]
