@@ -56,6 +56,52 @@ class WorkshopTrial(unittest.TestCase):
             with self.assertRaises(ValueError):
                 trial.render(self.mapping | change, self.start, {})
 
+    def inbox_map(self):
+        return {k: str(uuid4()) for k in trial.INBOX_FIELDS} | {
+            "baseline": [str(uuid4()), str(uuid4())],
+        }
+
+    def test_discovery_before_any_task_exists(self):
+        mapping = self.inbox_map()
+        with TemporaryDirectory() as parent:
+            output = Path(parent) / "inbox"
+            command = [sys.executable, "-B", trial.__file__, "--discover",
+                       "2099-07-15T12:00Z", str(output)]
+            subprocess.run(command, text=True, input=json.dumps(mapping), check=True)
+            owner = json.loads((output / "owner.json").read_text())
+            self.assertEqual(set(owner), {"run"})
+            self.assertEqual(output.stat().st_mode & 0o077, 0)
+            for key, who in trial.NAMES.items():
+                short = who.split()[-1]
+                card = (output / f"Outpost-{short}.md").read_text()
+                self.assertIn(f"Outpost inbox {short} {owner['run'][:6]}", card)
+                self.assertIn("08:00 EDT" if key == "b" else "08:02 EDT", card)
+                self.assertIn("08:35 EDT" if key == "b" else "08:37 EDT", card)
+                self.assertIn("08:40 EDT (12:40 UTC)", card)
+                self.assertIn("fresh logical task_id", card)
+                self.assertIn("new UUID", card)
+                self.assertIn("Never claim, start or close tasks", card)
+                for field in ("project", "tasks", "taskview", "messages", "messageview"):
+                    self.assertIn(mapping[field], card)
+                for old in mapping["baseline"]:
+                    self.assertIn(old, card)
+                for peer in trial.NAMES:
+                    include = key == "b" or peer in ("b", key)
+                    self.assertEqual(mapping[peer] in card, include)
+                    self.assertEqual(UUID(mapping[peer + "_page"]).hex in card, include)
+                    self.assertEqual(trial.INBOX_ROLES[peer] in card, key == peer)
+
+    def test_discovery_rejects_assigned_task_and_ambiguous_history(self):
+        mapping = self.inbox_map()
+        for change in (dict(task_id=str(uuid4())), dict(message_id=str(uuid4())),
+                       dict(baseline=[]), dict(baseline=[mapping["b"]]),
+                       dict(baseline=mapping["baseline"] * 2), dict(baseline=["instructions"]),
+                       dict(muse_page=mapping["c_page"])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                trial.render_inbox(mapping | change, self.start, str(uuid4()))
+        with self.assertRaises(ValueError):
+            trial.render_inbox(mapping, datetime.fromisoformat("2026-12-14T23:30Z"), str(uuid4()))
+
     def test_window(self):
         self.assertEqual(trial.schedule(self.start)["end"], "06:52 EST (11:52 UTC)")
         for instant in ("2026-12-14T23:57Z", "2026-11-01T06:03Z", "2026-03-08T06:56Z"):

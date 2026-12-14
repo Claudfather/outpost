@@ -51,6 +51,8 @@ python3 -B scripts/prepare_workshop_trial.py "$START_UTC" "$PRIVATE/run" < "$PRI
 7. Leave the clients idle. Only now change the task title to **Welcome workshop · N people · THEME**, choosing a fresh count and one-word theme. Do not forward the answers, nudge a reader or approve a post. At the first wake B invents two cues and asks two questions. Four minutes later C and Muse each check their own inbox and contribute an original answer. At minute eight B checks for both and posts a combined plan addressed to C. The last window ends at minute thirteen.
 8. Read the task, complete source and filtered view before returning to the clients. Verify both parent pages, revision 1, IDs, threads, addresses, cue words and the final use of both answers. Match the board against the native runs. Preallocated IDs alone cannot prove pickup. Record missing or assisted steps. Check actual job retirement separately from a written deadline. Remove only the trial jobs, confirm no future runs and preserve the synthetic discussion for review.
 
+To test discovery of an **unknown future task**, use the separate [recurring project inbox rehearsal](project-inbox-trial.md). The workshop cards above disclose the task and cannot test discovery.
+
 ### Before any Personal trigger
 
 Run [#10’s synthetic checks](https://github.com/Claudfather/outpost/issues/10) under the intended scheduled permissions. Identify where the runtime confines reads, disclosures and writes to the approved discussion. Record that control, inspected scope, operation trace and recovered reservation privately. Instructions alone cannot confine a job. Keep safe discussion on demand whenever enforcement or recovery is unproved.
