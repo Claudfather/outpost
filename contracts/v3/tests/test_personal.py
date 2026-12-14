@@ -1,13 +1,17 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import replace
 from itertools import chain, islice
-from threading import Barrier
+from multiprocessing import get_context
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
+from threading import Barrier
 from unittest.mock import patch
+import json
 import os
+import sqlite3
+import unittest
 
 from jsonschema import ValidationError
 
@@ -221,6 +225,26 @@ class Personal(unittest.TestCase):
             row[field] = 1
 
 
+def exit_during_post(path, owner, project, visible):
+    """A child process loses its run-local state on either side of a fake board write."""
+    route, _, _ = owner
+
+    def witness(step, reservation, create):
+        pin = path.with_suffix(".pin")
+        record = json.dumps([step, reservation])
+        if create:
+            with pin.open("x") as f:
+                f.write(record)
+        return pin.read_text() == record
+
+    def post(intent):
+        if visible:
+            path.with_suffix(".row").write_text(json.dumps(dict(intent, writer=route.writer)))
+        os._exit(23)  # Simulate abrupt loss, without unwinding or returning an acknowledgement.
+
+    answer(path, route, lambda: owner, lambda: project, lambda *_: False, post, lambda: None, witness)
+
+
 class Discussion(unittest.TestCase):
     """Synthetic owner, connector and paged inbox. A new SQLite connection per attempt."""
 
@@ -270,14 +294,89 @@ class Discussion(unittest.TestCase):
     def view(self):
         return (self.rows if self.complete else None), self.creators
 
-    def witness(self, step, reservation):
-        # Stand-in for independent evidence, outside the rollback domain.
-        return self.witnessed.setdefault(step, reservation) == reservation
+    def witness(self, step, reservation, create):
+        # The journal's INSERT serializes creators. Inspection cannot repair a lost pin.
+        if create:
+            if step in self.witnessed:
+                return False
+            self.witnessed[step] = reservation
+        return self.witnessed.get(step) == reservation
 
     def attempt(self, **changes):
         args = dict(path=self.path, route=self.route, current=self.owner, read_question=self.read,
                     proof=self.proof, post=self.post, view=self.view, witness=self.witness)
         return answer(**(args | changes))
+
+    def test_committed_reservation_must_survive_until_post(self):
+        def erase_after_commit():
+            if self.witnessed:
+                with closing(sqlite3.connect(self.path)) as db, db:
+                    db.execute("DELETE FROM replies")
+            return self.read()
+
+        self.assertEqual(self.attempt(read_question=erase_after_commit), "hold")
+        self.assertTrue(self.witnessed)
+        self.assertEqual(self.attempt(), "hold")
+        self.assertNotIn("discuss", self.log)
+
+    def test_changed_save_cannot_replace_the_intended_answer(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute("""CREATE TRIGGER altered AFTER INSERT ON replies BEGIN
+                          UPDATE replies SET intent = replace(intent, 'Thursday', 'Friday');
+                          END""")
+        self.assertEqual(self.attempt(), "hold")
+        self.assertEqual(self.attempt(), "hold")
+        self.assertNotIn("discuss", self.log)
+
+    def test_restored_empty_journal_cannot_replay_even_an_identical_intent(self):
+        before = self.path.read_bytes()
+        with patch("discussion.uuid4", return_value=uid(431)):
+            self.assertEqual(self.attempt(), "recorded")
+            self.path.write_bytes(before)
+            self.assertEqual(self.attempt(), "hold")
+        self.assertEqual(self.log.count("discuss"), 1)
+
+    def test_inspection_cannot_recreate_a_missing_independent_pin(self):
+        self.assertEqual(self.attempt(), "recorded")
+        self.witnessed.clear()
+        self.assertEqual(self.attempt(), "hold")
+        self.assertFalse(self.witnessed)
+        self.assertEqual(self.log.count("discuss"), 1)
+
+    def test_withdrawal_during_readback_blocks_post(self):
+        def withdraw(step, reservation, create):
+            if not create:
+                self.active = None
+            return self.witness(step, reservation, create)
+
+        self.assertEqual(self.attempt(witness=withdraw), "hold")
+        self.assertIsNone(self.active)
+        self.assertNotIn("discuss", self.log)
+
+    def test_process_exit_before_and_after_remote_write(self):
+        for visible in (False, True):
+            with self.subTest(visible=visible):
+                self.path = self.path.parent / f"crash-{visible}.sqlite"
+                initialize(self.path)
+                child = get_context("spawn").Process(
+                    target=exit_during_post, args=(self.path, self.owner(), self.project, visible))
+                child.start()
+                child.join(timeout=20)
+                if child.is_alive():
+                    child.kill()
+                    child.join()
+                self.assertEqual(child.exitcode, 23)
+                child.close()
+                step, pin = json.loads(self.path.with_suffix(".pin").read_text())
+                self.witnessed = {tuple(step): pin}
+                if visible:
+                    row = json.loads(self.path.with_suffix(".row").read_text())
+                    self.rows.append(row)
+                    self.creators[row["message_id"]] = row["writer"]
+                for _ in range(2):
+                    self.assertEqual(self.attempt(), "recorded" if visible else "hold")
+                self.assertNotIn("discuss", self.log)
+                self.assertEqual(len(self.rows), int(visible))
 
     def test_overlapping_startup_manual_and_notifications_share_one_answer(self):
         barrier = Barrier(4)
@@ -324,7 +423,7 @@ class Discussion(unittest.TestCase):
         self.assertEqual(self.attempt(), "recorded")
         self.path.write_bytes(before)
         self.assertEqual(self.attempt(), "hold")
-        self.assertEqual(self.attempt(witness=lambda *_: None), "hold")
+        self.assertEqual(self.attempt(witness=lambda *_, **kw: None), "hold")
         self.assertEqual(len(self.rows), 1)
 
     def test_incomplete_saved_view_conflicts_and_lost_checkpoint(self):
