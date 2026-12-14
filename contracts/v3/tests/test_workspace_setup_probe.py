@@ -45,6 +45,30 @@ class PersonalProbe(unittest.TestCase):
         with self.assertRaises(ValueError):
             encode(self.data)
 
+    def test_two_questions_on_the_same_task_reach_different_assistants(self):
+        owner, reviewer = self.data["participants"]
+        editor = dict(reviewer, instance_id=str(uuid4()), role="Editor", provider=owner["provider"])
+        self.data["participants"].append(editor)
+        question, reply = self.data["messages"][-2:]
+        root = str(uuid4())
+        rewrite = dict(question, message_id=root, thread_id=root, recipient_id=editor["instance_id"],
+                       body="How would you rewrite the opening line?")
+        answer = dict(reply, message_id=str(uuid4()), sender_id=editor["instance_id"],
+                      thread_id=root, parent_id=root, body="Start with the day and the meeting place.",
+                      attribution="declared", evidence_ref=None)
+        self.data["messages"] = [question, reply, rewrite, answer]
+        self.saved, self.observed = encode(self.data)
+        # Reopen the same saved mapping, including two instances of one provider.
+        for _ in range(2):
+            self.assertEqual(restore(self.saved, self.observed), normalized(self.data))
+        first, _, second, _ = self.pages("messages")
+        self.assertNotEqual(first["properties"]["To"], second["properties"]["To"])
+        self.assertEqual(first["properties"]["Task"], second["properties"]["Task"])
+        self.rejected(second["properties"], "To", first["properties"]["To"])
+        answer["parent_id"] = question["message_id"]
+        with self.assertRaisesRegex(ValueError, "invalid parent"):
+            encode(self.data)
+
     def test_renames_reordering_and_restart_preserve_identity(self):
         self.observed["pages"].reverse()
         for obj in [self.observed["tables"]["participants"], *self.pages("participants")]:

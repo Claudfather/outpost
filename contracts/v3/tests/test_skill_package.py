@@ -1,6 +1,7 @@
 """Offline packaging checks. Native installation and pickup need separate trials."""
 
 import hashlib
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -32,12 +33,50 @@ class SkillPackage(unittest.TestCase):
                          "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400")
         self.assertIn(b"Copyright (c) 2026 Outpost contributors", (pack.ROOT / "LICENSE").read_bytes())
 
+    def test_packaged_setup_matches_project_fields_and_links(self):
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+            skill = archive.read(pack.SKILL).decode()
+        for heading in ("Create a project", "Join or return"):
+            self.assertIn(f"## {heading}\n", guide)
+            self.assertIn("references/personal.md#" + heading.lower().replace(" ", "-"), skill)
+        self.assertIn("From · To · Message · Time", guide)
+        schema = json.loads(guide.split("```json\n")[1].split("\n```")[0],
+                            object_pairs_hook=pack.unique_fields)
+        tables = load("notion-binding.fixture.json")["tables"]
+        targets = {table["data_source_id"]: name.title() for name, table in tables.items()}
+        expected = {}
+        for name, table in tables.items():
+            fields = expected[name.title()] = {}
+            for key, prop in table["properties"].items():
+                label = prop.get("label", key)
+                if prop["type"] == "relation":
+                    fields.setdefault("relation", {})[label] = targets[prop["relation"]["data_source_id"]]
+                else:
+                    fields.setdefault(prop["type"], []).append(label)
+        self.assertEqual(list(schema), list(expected))
+        self.assertEqual(schema, expected)
+
     def test_repeatable_local_build_exact_files_and_tamper_detection(self):
         def run(*args):
             return subprocess.run([sys.executable, "-B", pack.__file__, *args],
                                   capture_output=True, text=True)
 
         with TemporaryDirectory() as folder:
+            starter = Path(folder) / "Outpost.md"
+            self.assertEqual(run("--starter", "--output", starter).returncode, 0)
+            self.assertEqual(run("--starter", "--verify", starter).returncode, 0)
+            self.assertNotEqual(run("--verify", starter).returncode, 0)
+            self.assertNotEqual(run("--starter", "--output", starter).returncode, 0)
+            text = starter.read_text(encoding="utf-8")
+            self.assertIn("On demand only", text)
+            self.assertIn((pack.ROOT / pack.CAPABILITIES).read_text(), text)
+            self.assertIn((pack.ROOT / "LICENSE").read_text(), text)
+            self.assertNotRegex(text, r"\]\((?!#)")
+            self.assertNotIn("00000000-0000-", text)
+            starter.write_text(text + "changed")
+            self.assertNotEqual(run("--starter", "--verify", starter).returncode, 0)
+
             path = Path(folder) / "draft.zip"
             created = run("--output", path)
             self.assertEqual(created.returncode, 0, created.stderr)
