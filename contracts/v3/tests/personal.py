@@ -1,13 +1,14 @@
 """Offline conformance for one Personal project. No admission or execution APIs."""
 
 from datetime import datetime
-from hashlib import sha256
 import json
 from graphlib import TopologicalSorter
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 from referencing import Registry, Resource
+
+from record_digest import digest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -99,11 +100,6 @@ def statement(data, message):
         "project_id": data["project_id"],
         "message": {k: v for k, v in message.items() if k != "writer"},
     }
-
-
-def digest(row):
-    payload = json.dumps(row, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-    return sha256(payload.encode()).hexdigest()
 
 
 def message_key(data, message):
