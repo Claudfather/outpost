@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 import zipfile
 
-from personal import EDITION, OPERATIONS, load
+from personal import EDITION, OPERATIONS, SCHEMA, load
 from scripts import package_skill as pack
 
 
@@ -57,14 +57,6 @@ class SkillPackage(unittest.TestCase):
         self.assertEqual(list(schema), list(expected))
         self.assertEqual(schema, expected)
 
-    def test_starter_carries_private_setup_and_the_logical_message_fields(self):
-        text = pack.build(starter=True).decode()
-        setup, discussion = text.split("### Start a discussion", 1)
-        for term in ("get_version_changes", "view_version", "collectionProperty", "end_time"):
-            self.assertIn(term, setup)
-        fields = discussion.split("Logical message fields", 1)[1].split("`")[1]
-        self.assertCountEqual(fields.split(), load("personal.fixture.json")["messages"][0].keys())
-
     def test_repeatable_local_build_exact_files_and_tamper_detection(self):
         def run(*args):
             return subprocess.run([sys.executable, "-B", pack.__file__, *args],
@@ -87,6 +79,11 @@ class SkillPackage(unittest.TestCase):
 
             self.assertNotEqual(run("--verify", starter).returncode, 0)
             text = starter.read_text(encoding="utf-8")
+            setup, discussion = text.split("### Start a discussion", 1)
+            for term in ("get_version_changes", "view_version", "collectionProperty", "end_time"):
+                self.assertIn(term, setup)
+            fields = discussion.split("Logical message fields", 1)[1].split("`")[1]
+            self.assertCountEqual(fields.split(), SCHEMA["$defs"]["message"]["required"])
             self.assertIn("On demand only", text)
             self.assertIn("## Join or return", text)
             self.assertIn("### Before and after each write", text)
