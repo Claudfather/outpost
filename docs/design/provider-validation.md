@@ -260,6 +260,20 @@ The operator rechecked owner-only sharing and the baseline of three profiles, tw
 
 Duet still offered Connect for Notion. No weekend check was scheduled. Review [account sharing](#duet-installation-identity) before connecting, then test a single on-demand reply and compare it with native activity. A display label cannot verify the account that ran.
 
+### An organizer waiting for an ordinary task
+
+**December 14, 2026 · [0.4.0 private guides](../setup/project-inbox-trial.md#let-the-organizer-find-the-next-task).** The owner designated the already enrolled Grok Bot B. The operator verified the private project, four sources and five previous task bindings. B and C received their own generated Markdown attachments. The operator supplied dot's instructions as text because the browser upload was unavailable. The saved jobs contained no future title, task page, question or answer. Muse was still loading and was left out. The Mac stayed online.
+
+| Installation | Native schedule and first reported scan, Eastern |
+| --- | --- |
+| Grok Bot B | Five-minute check from 1:35 p.m. Reported all five prior pairs and no new page at 1:37. |
+| Grok Bot C | Setup missed the 1:37 slot. First scheduled for 1:42. Reported an empty scan at 1:45:40 with the five prior pairs unchanged. |
+| dot | Seventeen checks requested from 1:42 every five minutes. Scheduled showed the next wake and retained instructions but no previous runs. Before releasing the test, the operator requested existing history only. Dot reported a 1:42:13 scan of five rows with zero writes. This is retrospective evidence. |
+
+At 1:47 the operator compared the four project views again. All five tasks and 23 messages were unchanged. No manual run, kickoff, new task or Notion write by the operator. A completed empty scan only shows readiness. Discovery of a title-only page, initialization of its blank ID, useful replies and one recommendation still need a fresh owner task.
+
+Grok displayed dated schedules with a wider range than the approved actions. The jobs rely on date and time checks and a requested pause. Verify actual retirement separately. Never infer an enforced end or permanent installation from this trial.
+
 ### Returning with a project guide on Muse
 
 **December 14, 2026 · 4:34–4:41 a.m. ET.** One Muse, four fresh side chats, same private project. The first received a candidate starter and the project map without participant addresses. Muse returned its exact address, profile, role and task. The operator then used the same local-only prompt in three new chats with no attachment, path, address or version. The prompt named the project and asked what Muse would use to check its inbox.

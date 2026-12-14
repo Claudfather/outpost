@@ -77,6 +77,8 @@ The 0.3.1 candidate adds the property lookup and the logical fields needed to ch
 
 On December 14, both CLIs upgraded from 0.3.1 to 0.3.2 twice in isolated profiles. Each retained one enabled entry and matched all thirteen files in both cache and source. Both the attachment and ZIP include the [home layout](../../skills/outpost/references/personal.md#one-home). The operator configured the linked views in Notion separately.
 
+Later that day Codex CLI 0.177.4 and Claude Code 2.1.346 each listed 0.3.2, then 0.4.0 twice on fresh profiles. The final sources and caches matched all thirteen files. The [organizer rehearsal](../design/provider-validation.md#an-organizer-waiting-for-an-ordinary-task) used the role instructions and private project maps in native jobs. It did not install the ZIP into those assistants.
+
 ## Test whether the assistant can return
 
 For the Markdown starter, check [project-specific recovery](../../skills/outpost/references/personal.md#join-or-return) separately from installed skill discovery. With permission, keep a verified text copy beside private project settings. Record the expected version and digest independently. In a new chat name only the project and ask which guide, profile and task it would use. Check the guide bytes before any live read. If a private location is unavailable, reattach the trusted file. When testing a temporary copy, verify its digest again before removing only that copy.
