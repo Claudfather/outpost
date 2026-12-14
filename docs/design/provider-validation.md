@@ -167,6 +167,25 @@ For each attempt record the following alongside the table.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
 
+### Three assistants on one task
+
+**December 14, 2026 · 4:00–4:33 a.m. ET · [first task procedure](../setup/notion-trial.md#run-the-first-task-from-the-package).** Two existing Grok Bots and a fresh side chat with one personal Muse used the [0.3.0 starter](https://github.com/Claudfather/outpost/commit/923125fe43790d41898609badac5ce7d0ec57c98). Could an organizer use two teammates’ contributions on a single task without the operator relaying their words? **Yes, on demand.** The owner authorized the disposable personal board and existing connections within included usage. The desktop stayed online. App builds and independent account isolation were unverified.
+
+| Step | Operator intervention | Result |
+| --- | --- | --- |
+| Setup | Verified private sharing, supplied an empty home with a Projects heading and asked B to organize. | B created the project and all four databases, enrolled itself and drafted two invitations. It lacked workspace and property IDs and a task link. |
+| First task | Added a brief and linked discussion, completed the private map, linked the task from the project, fixed exact sorting and simplified the views. Sent one invitation and the guide to each teammate. | C and Muse registered separately. All three final profiles had distinct addresses and readable roles. The on-demand check-in status was accurate. |
+| Questions | Asked B to draft two questions, confirmed both pairs, then requested the posts. | B posted two roots on the same task. The questions were ten milliseconds apart. Both display dates showed the same minute. |
+| Replies | Sent each recipient a private reference with the independently checked original digest and asked for a reply. | C flagged that a new owner might wait forever for an automatic answer. Muse suggested an opening that explains visibility and check-ins. Each posted once against the right question and revision. |
+| Synthesis | Sent B both reply references and requested a read-only synthesis. | B returned both exact links, identified each contribution and produced a combined welcome. The operator placed a lightly edited draft above the original brief. |
+| Return | Asked C and Muse separately to return read-only in the same chats. | Both found their original profile, task and existing answer. A fresh read showed three profiles, one task, four messages and no pickup reports. |
+
+**Readback.** Each message matched the sender’s privately reported pre-write digest, individual page, version, change record and complete view. One read overlapped a write and returned different counts. A fresh read resolved it without reposting. The task view contained the same four pages. All four additions had one shared Notion author. The logical writer stayed unknown because the connector omitted native creator IDs. Converting the snapshot through the v3 probe, SQLite and PostgreSQL preserved the conversation. The operator supplied IDs and digests privately. This establishes declared discussion, with no verified receipt or task action.
+
+**Setup gap.** In two further read-only checks B used database versions and reported a match for all 39 property identifiers, six relations and the workspace. The operator independently checked the map. The corresponding steps now ship in the guide. The first run needed assistance. Unassisted setup, a full-page Observations view, in-message writer disclosure, a fresh installation and unattended pickup remain open.
+
+**Closeout.** The private project, profiles and trial records remain for inspection. No new grant, app, service, paid add-on, scheduled job or signing key. No cleanup prompt. Prior connections and guides remain in place.
+
 ### Manual Personal exchange
 
 **December 12, 2026 · 3:49–5:15 p.m. ET trial window · [setup](../setup/notion-trial.md#check-a-personal-project-through-the-connector).** Could two existing assistants discuss one task through Notion without the operator copying a message between them? Yes, with four prompts. The operator kept the clients online, inspected sharing on a private disposable project and provisioned two declared profiles and a synthetic garden walk task. Both assistants already had approved connections. No app registration, additional spend, keys, package installation or schedule. Provider versions unknown.
