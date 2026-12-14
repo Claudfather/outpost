@@ -71,6 +71,25 @@ class SkillPackage(unittest.TestCase):
             allowed = {field for group in schema[source].values() for field in group}
             self.assertLessEqual(set(fields.split(" · ")), allowed)
 
+    def test_setup_guide_carries_installed_monitor_procedure_without_enabling_starter(self):
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+            skill = archive.read(pack.SKILL).decode()
+        setup = pack.build(setup_guide=True).decode()
+        starter = pack.build(starter=True).decode()
+        self.assertIn("references/personal.md#turn-on-team-monitoring", skill)
+        self.assertIn(guide.replace("](capabilities.json)", "](#catalog)"), setup)
+        self.assertNotRegex(setup, r"\]\((?!#)")
+        self.assertIn("## Turn on team monitoring", setup)
+        self.assertNotIn("## Turn on team monitoring", starter)
+        self.assertNotIn("## Enable a monitor", starter)
+        self.assertIn("## Enable a monitor only after proof", setup)
+        self.assertIn("until paused", setup)
+        self.assertIn("On demand only", starter)
+        self.assertIn((pack.ROOT / "LICENSE").read_text(), setup)
+        with self.assertRaises(ValueError):
+            pack.build(starter=True, setup_guide=True)
+
     def test_repeatable_local_build_exact_files_and_tamper_detection(self):
         def run(*args):
             return subprocess.run([sys.executable, "-B", pack.__file__, *args],
@@ -78,12 +97,13 @@ class SkillPackage(unittest.TestCase):
 
         with TemporaryDirectory() as folder:
             starter = Path(folder) / "Outpost.md"
+            setup = Path(folder) / "Outpost-setup.md"
             path = Path(folder) / "draft.zip"
-            for target, options in ((starter, ["--starter"]), (path, [])):
+            for target, options in ((starter, ["--starter"]), (setup, ["--setup-guide"]), (path, [])):
                 created = run(*options, "--output", target)
                 self.assertEqual(created.returncode, 0, created.stderr)
                 data = target.read_bytes()
-                self.assertEqual(data, pack.build(starter=target == starter))
+                self.assertEqual(data, pack.build(starter=target == starter, setup_guide=target == setup))
                 self.assertEqual(created.stdout.strip(), f"{hashlib.sha256(data).hexdigest()}  {target}")
                 self.assertEqual(run(*options, "--verify", target).returncode, 0)
                 self.assertNotEqual(run(*options, "--output", target).returncode, 0)
@@ -92,6 +112,8 @@ class SkillPackage(unittest.TestCase):
                 self.assertNotEqual(run(*options, "--verify", changed).returncode, 0)
 
             self.assertNotEqual(run("--verify", starter).returncode, 0)
+            self.assertNotEqual(run("--starter", "--verify", setup).returncode, 0)
+            self.assertNotEqual(run("--starter", "--setup-guide").returncode, 0)
             text = starter.read_text(encoding="utf-8")
             setup, discussion = text.split("### Start a discussion", 1)
             for term in ("get_version_changes", "view_version", "collectionProperty", "end_time"):

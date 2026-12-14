@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.4.0 review ZIP includes [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.5.0 review ZIP includes [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -22,11 +22,21 @@ Run the [v3 tests](../../contracts/v3/README.md#checking-a-snapshot) before a pr
 
 ## Prepare a local copy
 
+| File | Use |
+| --- | --- |
+| Outpost-setup.md | The full operating guide and provider notes for a chat that accepts a file. Use the same file with each assistant and give each its own private invitation. |
+| personal.zip | Complete plugin for a supported installation, including the same guide and the optional rehearsal helper. |
+| Outpost.md | Quick starter for on-demand use only. |
+
+**Ongoing setup** requires a durable installation and owner approval. The setup file can guide that installation. Attaching it alone schedules nothing. In an approved test, verify each receiving assistant can recover the same edition and its own binding, enforce the limits and [pass the trigger checks](notion-trial.md#before-any-personal-trigger). Check the native job for the agreed interval, absence of a stop date or run cap and the correct role. A temporary or dated job cannot satisfy ongoing setup. Missing recurrence evidence leaves coverage unknown. Test the organizer across two different tasks and verify that finishing the first discussion keeps the next check scheduled. Preserve earlier pages, including those with no ID. Automatic ID initialization remains confined to the [limited rehearsal](project-inbox-trial.md#let-the-organizer-find-the-next-task).
+
 Start in the reviewed repository on a disposable profile with Python 3.12. Set `TRIAL_DIR` to an empty, private directory outside the checkout. Keep the extracted folder at its original location while the local marketplace is configured.
 
 ```sh
 python3 -B scripts/package_skill.py --starter --output "$TRIAL_DIR/Outpost.md"
 python3 -B scripts/package_skill.py --starter --verify "$TRIAL_DIR/Outpost.md"
+python3 -B scripts/package_skill.py --setup-guide --output "$TRIAL_DIR/Outpost-setup.md"
+python3 -B scripts/package_skill.py --setup-guide --verify "$TRIAL_DIR/Outpost-setup.md"
 python3 -B scripts/package_skill.py --output "$TRIAL_DIR/personal.zip"
 python3 -B scripts/package_skill.py --verify "$TRIAL_DIR/personal.zip"
 unzip -q "$TRIAL_DIR/personal.zip" -d "$TRIAL_DIR/outpost"
@@ -60,7 +70,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.3.2 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.4.0 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.4.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.5.0 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.

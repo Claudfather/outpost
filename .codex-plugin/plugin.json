@@ -1,7 +1,7 @@
 {
   "name": "outpost",
   "description": "Set up or join a shared Notion project with Outpost Personal",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": {
     "name": "Outpost contributors"
   },
@@ -25,7 +25,7 @@
     "defaultPrompt": [
       "Set up Outpost in my Notion workspace.",
       "Join my Outpost with this invitation.",
-      "What needs my input in Outpost?"
+      "Turn on team monitoring for this Outpost. Show me who can check back automatically."
     ]
   }
 }

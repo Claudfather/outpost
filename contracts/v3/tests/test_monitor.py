@@ -16,7 +16,7 @@ class Monitor(unittest.TestCase):
                               project["participants"][0]["instance_id"], "install-a", "route-a", 300)
         self.install = Installation(self.target, "build-a", "team", "control-a")
         self.now = 1000  # Seconds on the synthetic scheduler's clock.
-        self.job = Job(self.target, False, 1200)
+        self.job = Job(self.target, False, 1200, ongoing=True)
         self.jobs = {}
         self.created = []
         self.lock = Lock()
@@ -30,7 +30,7 @@ class Monitor(unittest.TestCase):
         with self.lock:
             if target.key not in self.jobs:
                 self.created.append(target)
-                self.jobs[target.key] = (Job(target, False, 1200),)
+                self.jobs[target.key] = (replace(self.job, target=target),)
         raise TimeoutError("acknowledgement lost")
 
     def setup(self, **changes):
@@ -100,6 +100,15 @@ class Monitor(unittest.TestCase):
                                ((replace(self.job, next_run=1500),), "hold")]:
             self.jobs[self.target.key] = jobs
             self.assertEqual(self.setup(), expected)
+        self.assertFalse(self.created)
+
+    def test_next_wake_cannot_prove_ongoing_coverage(self):
+        self.jobs[self.target.key] = (Job(self.target, False, 1200),)
+        self.assertEqual(self.setup(), "unknown")  # Legacy receipt, end conditions unavailable.
+        for value, status in ((False, "hold"), (1, "unknown"), (True, "scheduled")):
+            with self.subTest(ongoing=value):
+                self.jobs[self.target.key] = (replace(self.job, ongoing=value),)
+                self.assertEqual(self.setup(), status)
         self.assertFalse(self.created)
 
     def test_same_name_siblings_each_get_one_check(self):

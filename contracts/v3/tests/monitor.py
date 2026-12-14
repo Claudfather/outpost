@@ -31,6 +31,9 @@ class Job:
     target: Trigger
     paused: bool
     next_run: int | None
+    # Native readback confirms the approved interval repeats until paused.
+    # A one-off, dated trial or run cap is False. Missing evidence stays unknown.
+    ongoing: bool | None = None
 
 
 def enroll(installed, approved, qualified, lookup, create_once, now):
@@ -76,5 +79,9 @@ def enroll(installed, approved, qualified, lookup, create_once, now):
     if job.next_run < now:
         return "stale"
     if job.next_run > now + target.interval:
+        return "hold"
+    if type(job.ongoing) is not bool:
+        return "unknown"
+    if not job.ongoing:
         return "hold"
     return "scheduled"
