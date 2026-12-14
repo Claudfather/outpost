@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import stat
 import sys
 from uuid import UUID
 
@@ -13,7 +14,8 @@ from record_digest import digest
 from reply_journal import recover, reserve
 
 
-IDS = ("outpost_id", "project_id", "recipient_id", "message_id", "reply_id")
+STEP_IDS = ("outpost_id", "project_id", "recipient_id", "message_id")
+IDS = (*STEP_IDS, "reply_id")
 HASHES = ("question_sha256", "reply_sha256")
 HEX = re.compile("[0-9a-f]{64}")
 
@@ -34,6 +36,13 @@ CURRENT = """step = ? AND binding = ? AND request = ? AND
              typeof(expires) = 'integer' AND expires > unixepoch()"""
 
 
+def regular(path):
+    if path.resolve(strict=True) != path:
+        return False
+    info = path.stat()
+    return stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+
+
 def check(request, owner, journal, binding):
     """Only the launcher supplies the files and installation binding."""
     try:
@@ -41,11 +50,11 @@ def check(request, owner, journal, binding):
             return "denied"
         if not HEX.fullmatch(binding):
             return "hold"
-        step = (*(request[k] for k in IDS[:4]), request["revision"], "answer")
+        step = (*(request[k] for k in STEP_IDS), request["revision"], "answer")
         approved = {k: v for k, v in request.items() if k != "op"}
         key = (json.dumps(step), binding, digest(approved))
-        if (owner.parent == journal.parent or owner.resolve(strict=True) != owner
-                or not owner.is_file() or owner.stat().st_nlink != 1):
+        if (owner.is_relative_to(journal.parent) or journal.is_relative_to(owner.parent)
+                or not regular(owner)):
             return "hold"
         with closing(sqlite3.connect(owner.as_uri() + "?mode=rw", uri=True, timeout=2)) as db:
             def current():
@@ -63,8 +72,7 @@ def check(request, owner, journal, binding):
             pin = current()
             if pin is None:
                 return "denied"
-            if (journal.resolve(strict=True) != journal or not journal.is_file()
-                    or journal.stat().st_nlink != 1):
+            if not regular(journal):
                 return "hold"
             question = request["question_sha256"]
             intent = {"message_id": request["reply_id"], "sha256": request["reply_sha256"]}

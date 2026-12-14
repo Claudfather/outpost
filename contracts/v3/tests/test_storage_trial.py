@@ -42,8 +42,7 @@ class StorageTrial(unittest.TestCase):
         with ZipFile(self.zip) as archive:
             self.assertEqual(archive.namelist(), ["__main__.py", "record_digest.py", "reply_journal.py"])
             for name in archive.namelist():
-                source = "storage_trial.py" if name == "__main__.py" else name
-                path = Path(__file__).with_name(source) if name == "__main__.py" else (
+                path = Path(__file__).with_name("storage_trial.py") if name == "__main__.py" else (
                     Path(__file__).resolve().parents[3] / "skills/outpost/scripts" / name)
                 self.assertEqual(archive.read(name), path.read_bytes())
 

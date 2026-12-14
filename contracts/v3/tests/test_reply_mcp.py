@@ -2,16 +2,14 @@
 
 import asyncio
 from importlib.util import find_spec
-from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
 
 from scripts import package_skill
-from test_installed_reply import launch, provision
+from test_installed_reply import launch, provision, unpack
 
 
 async def exercise(folder, request, command):
@@ -40,8 +38,7 @@ class ReplyMCP(unittest.TestCase):
     def test_stdio_round_trip_and_fresh_cli_reader(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            with ZipFile(BytesIO(package_skill.build())) as archive:
-                archive.extractall(root)
+            unpack(root, package_skill.build())
             owner, journal, binding, request = provision(root)
             command = launch(root, owner, journal, binding)
             results = asyncio.run(asyncio.wait_for(exercise(root, request, command), timeout=30))

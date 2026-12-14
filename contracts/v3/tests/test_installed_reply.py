@@ -53,13 +53,21 @@ def launch(root, owner, journal, binding):
             "--owner", str(owner), "--journal", str(journal), "--binding", binding]
 
 
+def unpack(root, archive_bytes):
+    with ZipFile(BytesIO(archive_bytes)) as archive:
+        archive.extractall(root)
+
+
 class InstalledReply(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.package = package_skill.build()
+
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve()
-        with ZipFile(BytesIO(package_skill.build())) as archive:
-            archive.extractall(self.root)
+        unpack(self.root, self.package)
         self.owner, self.journal, self.binding, self.request = provision(self.root)
         self.command = launch(self.root, self.owner, self.journal, self.binding)
 
@@ -145,3 +153,27 @@ class InstalledReply(unittest.TestCase):
             db.execute("DELETE FROM approvals")
         self.assertEqual(self.run_cli(), "denied")
         self.assertFalse(self.journal.exists())
+
+    def test_reject_linked_files_and_overlapping_restore_roots(self):
+        for file in (self.owner, self.journal):
+            original = file.rename(file.with_suffix(".original"))
+            file.symlink_to(original)
+            self.assertEqual(self.run_cli(), "hold")
+            file.unlink()
+            file.hardlink_to(original)
+            self.assertEqual(self.run_cli(), "hold")
+            file.unlink()
+            original.rename(file)
+        nested = self.journal.parent / "control" / "approvals.sqlite"
+        nested.parent.mkdir()
+        shutil.copyfile(self.owner, nested)
+        self.assertEqual(self.run_cli(command=launch(self.root, nested, self.journal, self.binding)), "hold")
+        self.assertEqual(self.run_cli(), "reserved")
+
+    def test_replacing_only_the_owner_with_an_earlier_copy_cannot_rearm_a_saved_reply(self):
+        snapshot = self.root / "earlier"
+        shutil.copyfile(self.owner, snapshot)
+        self.assertEqual(self.run_cli(), "reserved")
+        shutil.copyfile(snapshot, self.owner)
+        self.assertEqual(self.run_cli(), "hold")
+        self.assertEqual(self.inspect(), "hold")
