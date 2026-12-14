@@ -25,6 +25,8 @@ Record any operator prompts and actions separately for setup, pickup, reply and 
 
 Before racing a checkout, have each authorized assistant leave a distinct synthetic marker in a record that exposes authorship. Read both records from the workspace independently and match their IDs to the native receipts. Compare the workspace-issued author identifiers or verified enrollment evidence. If both resolve to the same account and there is no separate instance-bound proof, record the shared authority and stop the race. Distinct author identifiers justify the sibling-denial and revocation checks; they do not establish either check on their own. [Grok and Muse trial](https://github.com/Claudfather/outpost/issues/7#issuecomment-7644612971)
 
+For a [shared storage trial](../../../docs/setup/storage-trial.md), preserve the initial digests before asking for the values. Compare the actual program start and end times. Two jobs due together can run sequentially. Two overlapping processes under one Bot test a different claim from two native runs. Check the stored winner against both results. Start order and one assistant’s explanation can mislead. Record which runs overlapped and whether the client or owner hardware was online.
+
 ### Check a two-assistant signing transcript
 
 Use the [offline check](scripts/check-continuity.mjs) for the two-party synthetic Ed25519 trial only. From the repository root with Node 22 or later, run `node .claude/skills/outpost-dev-loop/scripts/check-continuity.mjs < private-trial.json`. Keep the input outside Git in the scoped trial directory. The [generated test cases](scripts/check-continuity.test.mjs) run with `node --test .claude/skills/outpost-dev-loop/scripts/check-continuity.test.mjs`.

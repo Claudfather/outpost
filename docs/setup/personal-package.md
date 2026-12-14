@@ -16,6 +16,8 @@ The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-chec
 
 For Grok, start with one [scheduled routine](https://docs.grok.com/grok-bot/skills-routines-and-automations) per enrolled Bot on the project. The [native trigger list](https://docs.grok.com/grok-bot/routine-triggers) did not list Notion on December 13, 2026. The [one-time rehearsal](https://github.com/Claudfather/outpost/blob/9a7d7710e4d75de218c321fa0767b8a6f4c835b2/docs/design/provider-validation.md#scheduled-return-on-grok) left scope enforcement and durable recovery open. Keep recurring jobs off.
 
+For a maintainer check of saved reply state, use the [disposable storage exercise](storage-trial.md). It runs separately from the guide. A successful read from shared storage qualifies neither private identity nor automatic posting.
+
 Run the [v3 tests](../../contracts/v3/README.md#checking-a-snapshot) before a provider trial. The [setup fixture](../../contracts/v3/tests/monitor.py) compares the installed target with independent current approval and the exact setup that passed the [scope and restart checks](notion-trial.md#before-any-personal-trigger). It assumes an atomic create or equivalent protected coordination. Missing proof leaves setup on demand. A lost response requires native readback. Only a matching active job with a next run inside the window counts as scheduled. This result says nothing about the last complete scan, proof status or whether old jobs have stopped. Test those separately [on the installed route](notion-trial.md#installed-and-idle-checks).
 
 ## Prepare a local copy
