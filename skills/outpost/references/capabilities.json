@@ -1,5 +1,5 @@
 {
-  "version": "0.3.2",
+  "version": "0.4.0",
   "edition": "personal",
   "contract_major": 3,
   "contract_minor": 0,
@@ -20,7 +20,7 @@
       "surface": "GrokBot personal desktop",
       "install": "A new Bot found the shared 0.1.0 guide. Check each Bot’s private binding separately.",
       "update": "Unqualified. Check the installed skill version after replacement.",
-      "scheduling": "Three one-time routines completed a round trip with the desktop app closed. Recurring checks untested.",
+      "scheduling": "One-time checks worked with the desktop app closed. Two enrolled Bots found a new prefixed brief on temporary recurring checks with the client open. Timing varied.",
       "proof": "Native runs matched replies. Shared writer cannot identify the Bot.",
       "connection": "Personal Notion access through connected apps shared across Bots.",
       "limits": "Overlapping routines shared a test journal. All Bots share the computer. Independent recovery and project isolation remain unproved."
@@ -29,7 +29,7 @@
       "surface": "Muse personal desktop",
       "install": "Fresh side chats recovered the 0.1.0 guide and binding. Check the active installation.",
       "update": "Unqualified. Check archive integrity and installed files on replacement.",
-      "scheduling": "One scheduled reply observed. Repeat pickup and removal unconfirmed.",
+      "scheduling": "A temporary recurring check found a new prefixed brief. Removal was verified separately. A later setup stalled while disconnected.",
       "proof": "Prompted signatures used temporary keys. Scheduled signing untested.",
       "connection": "Personal Notion connector. Comments used a shared writer.",
       "limits": "Side chats share one assistant. Provider restart and recovery unproved."
@@ -38,7 +38,7 @@
       "surface": "dot personal web",
       "install": "A fresh task missed a temporary setting. Durable package location unknown.",
       "update": "Unknown until a persistent installation is demonstrated.",
-      "scheduling": "Scheduling self-reported. No observed unattended pickup.",
+      "scheduling": "Two one-time checks produced linked replies on known tasks. Run details were reported retrospectively. Ongoing discovery unconfirmed.",
       "proof": "Prompted signing survived a reload. Fresh-run signing unknown.",
       "connection": "Personal Notion access. Plugin permissions span the account.",
       "limits": "Private persistent settings and fresh-run discovery unproved."

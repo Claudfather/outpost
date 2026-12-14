@@ -107,6 +107,48 @@ class WorkshopTrial(unittest.TestCase):
         with self.assertRaises(ValueError):
             trial.render_inbox(mapping, datetime.fromisoformat("2026-12-14T23:30Z"), str(uuid4()))
 
+    def organizer_map(self):
+        pins = self.inbox_map()
+        pins["baseline"] = {key: str(uuid4()) for key in pins["baseline"]}
+        for field in ("", "_page"):
+            pins["dot" + field] = pins.pop("muse" + field)
+        return pins
+
+    def test_organizer_uses_packaged_roles_and_only_the_approved_pair(self):
+        import io
+        import zipfile
+        from scripts import package_skill as pack
+        pins = self.organizer_map()
+        cards = trial.render_organizer(pins, self.start, str(uuid4()))
+        self.assertEqual(set(cards), {"Outpost-B.md", "Outpost-C.md", "Outpost-dot.md"})
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+        for name, card in cards.items():
+            lead = name == "Outpost-B.md"
+            role = "Organizer" if lead else "Contributor"
+            self.assertIn(guide.split(f"### {role} check\n\n")[1].split("\n\n")[0], card)
+            self.assertEqual("initialize only the blank" in card, lead)
+            self.assertNotIn("Studio ·", card)
+            for key, page in pins["baseline"].items():
+                self.assertIn(key, card)
+                self.assertIn(UUID(page).hex, card)
+            for key, own_file in (("c", "Outpost-C.md"), ("dot", "Outpost-dot.md")):
+                expected = lead or name == own_file
+                self.assertEqual(pins[key] in card, expected)
+                self.assertEqual(UUID(pins[key + "_page"]).hex in card, expected)
+            self.assertIn("06:39 EST" if lead else "06:41 EST", card)
+            self.assertIn("08:09 EST", card)
+            self.assert_message_fields(card.split("## Add a new page in Messages only")[1])
+
+    def test_organizer_rejects_bad_history_or_preassigned_work(self):
+        pins = self.organizer_map()
+        for change in (dict(task_id=str(uuid4())), dict(baseline={}),
+                       dict(baseline={str(uuid4()): pins["tasks"]}),
+                       dict(dot=pins["c"]), dict(dot_page=pins["b_page"]),
+                       dict(question="choose for them"), dict(baseline=pins["baseline"].keys())):
+            with self.assertRaises(ValueError):
+                trial.render_organizer(pins | change, self.start, str(uuid4()))
+
     def test_window(self):
         self.assertEqual(trial.schedule(self.start)["end"], "06:52 EST (11:52 UTC)")
         for instant in ("2026-12-14T23:57Z", "2026-11-01T06:03Z", "2026-03-08T06:56Z"):

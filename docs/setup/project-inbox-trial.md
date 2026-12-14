@@ -4,6 +4,16 @@ Use this maintainer rehearsal on an **existing, disposable Personal project**. E
 
 This tests discovery with known roles, a title prefix and one permitted sequence. It leaves the standard starter on demand. A schedule can remember instructions without enforcing them. Keep the [Personal trigger checks](notion-trial.md#before-any-personal-trigger) for any general rollout.
 
+## Let the organizer find the next task
+
+Use this variant for a single, owner-approved brainstorming session. Have the owner privately designate one organizer and authorize it to initialize only the blank task ID on one new page. Verify sole access, the enrollments and the complete baseline before issuing guides. Keep the title and task unknown until after the first empty scans. Do not use this experiment to enable a production monitor.
+
+1. Use the private map below with `dot` and `dot_page` in place of `muse` and `muse_page`. For `baseline` supply an object mapping every prior logical task UUID to its distinct page UUID. These names identify the three test installations only. The [packaged roles](../../skills/outpost/references/personal.md#organize-a-discussion) work with other approved rosters.
+2. Run `python3 -B scripts/prepare_workshop_trial.py --organize "$START_UTC" "$PRIVATE/team" < "$PRIVATE/inbox.json"` outside any shared output directory. The renderer copies the relevant role from the current guide. B gets both peers. C and dot each get only their own pair. Compare to the reviewed ZIP. The files contain private addresses and no credentials.
+3. Give each assistant just its own file with approval for that role. Verify exactly one native check per installation, its saved guide, first run, five-minute target, 90-minute window, pause control and first empty result. Peers start two minutes after B. Use only an approved, supervised window. Check for annual recurrence of dated schedules and remove trial jobs as described below. Missing or late readiness is a gap. Never use **Run** to manufacture a passing check.
+4. Tell the owner when to add one ordinary task in **Home → Tasks**. A clear title suffices. Leave its ID empty. No title prefix, copy of the task, attached view, predetermined question, role assignment on the page or chat kickoff. Watch **Recent messages**, which links every contribution to the task.
+5. Check the original title, body and earlier pages remain intact, only one fresh ID was initialized, and selected peers received different questions. Match receipts to exact replies and one recommendation. After 25 minutes missing input must remain visible. Report partial participation separately. No follow-up posts to coax a response. Retain this page and clean up as below using the correct scheduler for each participant.
+
 ## Prepare three private guides
 
 1. Confirm owner approval for the installations, personal connections, named project, synthetic discussion, check limit, window and cleanup. Verify [scope and schema](notion-trial.md#check-a-personal-project-through-the-connector). Record the complete saved views before setup. This edition expects at least one earlier task, an organizer (B), a reviewer (C) and an editor (Muse). Check the actual profile addresses and the absence of another active project monitor. Leave other schedules alone.

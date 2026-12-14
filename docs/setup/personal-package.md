@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.3.2 review ZIP includes [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.4.0 review ZIP includes [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.3.1 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.3.2 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.3.2 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.4.0 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.

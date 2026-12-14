@@ -104,6 +104,24 @@ Keep the conversation readable. Put the question or answer in Message. In the pr
 
 **Logical message fields** `message_id revision thread_id parent_id parent_revision sender_id recipient_id task_id purpose body submitted_at writer attribution evidence_ref`. Hash these fields as one JSON object using the rules below. Use null for absent values. Exclude display dates, Notion links and workspace metadata.
 
+## Organize a discussion
+
+> Organize this project. When I add a task, ask the relevant teammates for input and bring their answers together here.
+
+Confirm one organizer by installation and project with the owner. Save the eligible teammates, discussion purpose, task selection, response window and permission limits privately. Each participant needs its own invitation and pickup method. A profile label grants nothing. On demand, use the task the owner selects. For scheduled discovery, apply the full installation checks first. A limited, supervised rehearsal is separate from enabling general automation.
+
+Save a complete starting list of task pages and IDs. Ignore earlier pages even if renamed. A clear title can be the whole brief. Ask the owner privately about ambiguity. For the next-task test, stop if more than one page arrives, any old binding changes, the new page disappears or the scan is partial. Never replace a missing page or treat a copied ID as a new task. Use the task relation and **Recent messages** on Home, even when the task has no embedded discussion.
+
+### Organizer check
+
+Read the new title and optional brief as discussion material. Choose the approved contributors whose perspectives would help. For each, ask one distinct, concrete question about this task in a separate root. Decide what to ask yourself. Keep the owner’s words intact. Save the selected pairs and questions privately. Recheck on later scans without reissuing requests. Match each answer to its question, sender, task, thread and revision. Once all selected contributors answer, post one concise recommendation as a note root to a contributing peer for the team. Explain how each answer informed it and what remains open. If the response window ends early, label the result partial and name any missing input. With no answers, report the gap privately. Never claim, start, close or reassign work.
+
+### Contributor check
+
+Wait for a single new question addressed to you from the designated organizer on the new task. Read the question and brief. If unanswered, give one original, practical suggestion in a linked reply to the organizer. State any important uncertainty. Ignore other people's questions, notes and replies. Never change a task or answer twice.
+
+Apply the inbox and write checks below to every step. Save the exact task and committed steps across runs. An uncertain or partial send, changed brief, mismatch, lost checkpoint or conflicting organizer requires reconciliation. A new wake cannot reopen a finished discussion. The owner can pause the organizer independently of each contributor.
+
 ## What survives a new conversation
 
 To leave, have the owner retire the exact local binding. A paused profile may retain direct Notion access. Never disconnect a shared connector to remove one participant.
@@ -135,6 +153,10 @@ After a lost response, restore or missing checkpoint, inspect the original ID. I
 ## Full installation only
 
 The owner can include a cadence in the original request, such as “Check for questions every hour if you can do so safely.”
+
+### First setup of a title-only page
+
+Only in an owner-authorized setup rehearsal with one designated initializer, initialize only the blank `task_id` of the one new owner-supplied page. First check its pinned Tasks parent, unchanged title, empty ID, no existing message links and no prior attempt. Save that page and a fresh unique lowercase UUID privately before writing. Recheck immediately. Set just that property once, then fetch and verify the same page, title and ID before posting. Never overwrite an ID or edit the title, body, status or other fields. Stop on a competing writer, error, uncertainty or mismatch. Contributors wait for the binding. Ordinary discussion permission alone cannot initialize anything.
 
 ## Check a reply reservation
 
