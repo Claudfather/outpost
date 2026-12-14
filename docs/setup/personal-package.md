@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.2.0 review ZIP adds a [reply reservation helper](reply-helper.md) to the guide. It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.3.0 review ZIP includes [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -25,12 +25,16 @@ Run the [v3 tests](../../contracts/v3/README.md#checking-a-snapshot) before a pr
 Start in the reviewed repository on a disposable profile with Python 3.12. Set `TRIAL_DIR` to an empty, private directory outside the checkout. Keep the extracted folder at its original location while the local marketplace is configured.
 
 ```sh
+python3 -B scripts/package_skill.py --starter --output "$TRIAL_DIR/Outpost.md"
+python3 -B scripts/package_skill.py --starter --verify "$TRIAL_DIR/Outpost.md"
 python3 -B scripts/package_skill.py --output "$TRIAL_DIR/personal.zip"
 python3 -B scripts/package_skill.py --verify "$TRIAL_DIR/personal.zip"
 unzip -q "$TRIAL_DIR/personal.zip" -d "$TRIAL_DIR/outpost"
 ```
 
-Compare the printed SHA-256 to the independently reviewed build. Stop if the hashes differ. The ZIP contains thirteen allowlisted files, including three Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
+Compare each printed SHA-256 to the independently reviewed build. Give a chat that accepts Markdown the verified **Outpost.md** with the [first request](../../README.md#try-personal-alpha). It contains the same operating guide, field map, provider notes and license. It has no executable code or automatic monitoring. A file attachment alone cannot establish a persistent installation.
+
+For a native installation use **personal.zip**. Stop if the hashes differ. The ZIP contains thirteen allowlisted files, including three Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
 
 ## Install on one approved test profile
 
@@ -56,7 +60,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.1.1 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare the ten common paths and the three new helper modules. Use a clean replacement of the disposable marketplace source with the verified 0.2.0 tree. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.2.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.3.0 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.
@@ -66,6 +70,8 @@ List from a fresh process outside the checkout, repeat the update and list again
 On December 13, 2026, Codex CLI 0.177.4 and Claude Code 2.1.346 each listed 0.1.0, then 0.1.1 twice. Both final caches and both sources matched all ten candidate files. Claude also reported reading from the local source folder. The operator initiated each update. These local profiles contained no Outpost enrollment or schedule. Automatic updates, discovery by a model and preservation of a real monitor remain untested.
 
 A second test that day used the same two CLI versions and isolated profiles. Both listed 0.1.1, 0.2.0 and 0.2.0 with one enabled entry each. Both installed copies and both sources matched all thirteen files. The [cross-installation rehearsal](reply-helper.md#observed-results) invoked these copies explicitly. No app registration, background process or automatic update was tested.
+
+On December 14, 2026, fresh isolated profiles on those CLI versions listed 0.2.0, 0.3.0 and 0.3.0 with one enabled entry each. Both sources and caches matched all thirteen files. The packaged field map matched the four sources and six relation targets in the v3 fixture. This checked distribution. Real setup, a fresh invited assistant and pickup still need a live trial.
 
 ## Test whether the assistant can return
 

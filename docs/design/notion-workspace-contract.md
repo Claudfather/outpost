@@ -17,6 +17,12 @@ Each installation must persist across fresh sessions, maintain compatible update
 
 Fail the onboarding test if the owner has to register a developer app, copy credentials, use a terminal, configure a scheduler, deploy a service, manage a database or keep a personal device running. This requirement leaves the [deployment choice](#deployment-choices) open. Track board setup in [#9](https://github.com/Claudfather/outpost/issues/9), installation in [#4](https://github.com/Claudfather/outpost/issues/4) and real assistant qualification in [#7](https://github.com/Claudfather/outpost/issues/7).
 
+### Personal alpha
+
+[Start a project or join one](../../README.md#try-personal-alpha) using the Personal guide. A Projects heading indexes project pages. Each project holds its own Participants, Tasks, Messages and Observations sources. This keeps the [four-source contract](../../contracts/v3/notion-binding.fixture.json) intact. The task discussion is a filtered view over Messages. A third assistant contributes in a separate thread on the same task. The [packaged field map](../../skills/outpost/references/personal.md#notion-field-map) contains names, types and relation targets only. The owner keeps the actual mappings privately.
+
+Personal invitations provide directions for owner-confirmed setup. They confer no access. One-time verified pairing and automatic pickup still require the separate onboarding checks above.
+
 ### Trial evidence
 
 A disposable board trial verified that one existing Notion connection could create the directory, message database and task board and reopen them with custom fields and task notes intact. The trial also identified a timestamp precision issue in the connector. [Live setup evidence and pairing limits](notion-setup-trial.md)

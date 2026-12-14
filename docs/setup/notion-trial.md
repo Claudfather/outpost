@@ -56,6 +56,14 @@ For a signing and settings test without any Notion access, go directly to [step 
 
 Use this guided recipe for [Personal discussion](../../contracts/v3/README.md), **contract 3.0, Notion projection 1**. The numbered trials below are separate experiments. Skip their developer app, schemas and cleanup. Each installation uses its existing owner-approved Notion connection. If missing, the owner connects it first. This walkthrough requires separate permission for live work. It provides no installer or automatic pickup.
 
+### Run the first task from the package
+
+Start with the [two requests](../../README.md#try-personal-alpha). The [packaged setup](../../skills/outpost/references/personal.md#create-a-project) contains the field map. It requires no developer app or new service. The owner approves the page, people, task and scope. The assistant handles the database setup using its existing connection where supported.
+
+For a first exercise, use one task titled **Write the Outpost welcome guide**. Ask the first assistant to address a reviewer and an editor separately. Give the reviewer the draft to critique and ask the editor for a clearer opening. Keep both questions on the task. Each answer belongs to its own question and pair. Ask the first assistant to compare the suggestions and draft a revision in the discussion. Keep a record of each prompt. Assess manual collaboration separately from pickup while idle.
+
+To check an invitation, give the receiving assistant only the package, its private invitation and the owner's current approval. Require a link back to the existing project and task, the correct profile and an accurate pickup status. Repeat with the same instance. An extra profile, second project or hand-entered property ID is a setup failure. If a step needs coaching, record the gap and finish the supported work without claiming a one-request pass.
+
 ### Choose the audience
 
 1. With the owner, open one workspace, root and project page. Confirm who can actually read or edit the pages, underlying sources, linked tasks and replies, including inherited access, guests, public links and connected apps. Pause for confirmation or decline if the audience is unclear. Addressed messages are visible to the shared audience.
