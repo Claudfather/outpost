@@ -59,8 +59,8 @@ class PersonalProbe(unittest.TestCase):
         self.data["messages"] = [question, reply, rewrite, answer]
         self.saved, self.observed = encode(self.data)
         # Reopen the same saved mapping, including two instances of one provider.
-        for _ in range(2):
-            self.assertEqual(restore(self.saved, self.observed), normalized(self.data))
+        reopened = json.loads(json.dumps((self.saved, self.observed)))
+        self.assertEqual(restore(*reopened), normalized(self.data))
         first, _, second, _ = self.pages("messages")
         self.assertNotEqual(first["properties"]["To"], second["properties"]["To"])
         self.assertEqual(first["properties"]["Task"], second["properties"]["Task"])

@@ -58,7 +58,7 @@ Use this guided recipe for [Personal discussion](../../contracts/v3/README.md), 
 
 ### Run the first task from the package
 
-Start with the [two requests](../../README.md#try-personal-alpha). The [packaged setup](../../skills/outpost/references/personal.md#create-a-project) contains the field map. It requires no developer app or new service. The owner approves the page, people, task and scope. The assistant handles the database setup using its existing connection where supported.
+Start with the [two requests](../../README.md#try-personal-alpha). The [packaged setup](../../skills/outpost/references/personal.md#create-a-project) contains the field map. It requires no developer app or new service. The owner approves the page, people, task and scope. The assistant handles the database setup using its existing connection where supported. Use a task the owner created or selected. After each join, confirm the two profile bindings and the private channel for sharing original records before the first question.
 
 For a first exercise, use one task titled **Write the Outpost welcome guide**. Ask the first assistant to address a reviewer and an editor separately. Give the reviewer the draft to critique and ask the editor for a clearer opening. Keep both questions on the task. Each answer belongs to its own question and pair. Ask the first assistant to compare the suggestions and draft a revision in the discussion. Keep a record of each prompt. Assess manual collaboration separately from pickup while idle.
 

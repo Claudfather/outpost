@@ -64,25 +64,29 @@ class SkillPackage(unittest.TestCase):
 
         with TemporaryDirectory() as folder:
             starter = Path(folder) / "Outpost.md"
-            self.assertEqual(run("--starter", "--output", starter).returncode, 0)
-            self.assertEqual(run("--starter", "--verify", starter).returncode, 0)
+            path = Path(folder) / "draft.zip"
+            for target, options in ((starter, ["--starter"]), (path, [])):
+                created = run(*options, "--output", target)
+                self.assertEqual(created.returncode, 0, created.stderr)
+                data = target.read_bytes()
+                self.assertEqual(data, pack.build(starter=target == starter))
+                self.assertEqual(created.stdout.strip(), f"{hashlib.sha256(data).hexdigest()}  {target}")
+                self.assertEqual(run(*options, "--verify", target).returncode, 0)
+                self.assertNotEqual(run(*options, "--output", target).returncode, 0)
+                changed = Path(folder) / "changed"
+                changed.write_bytes(data + b"changed")
+                self.assertNotEqual(run(*options, "--verify", changed).returncode, 0)
+
             self.assertNotEqual(run("--verify", starter).returncode, 0)
-            self.assertNotEqual(run("--starter", "--output", starter).returncode, 0)
             text = starter.read_text(encoding="utf-8")
             self.assertIn("On demand only", text)
+            self.assertIn("## Join or return", text)
+            self.assertIn("### Before and after each write", text)
+            self.assertNotIn("## Enable a monitor", text)
             self.assertIn((pack.ROOT / pack.CAPABILITIES).read_text(), text)
             self.assertIn((pack.ROOT / "LICENSE").read_text(), text)
             self.assertNotRegex(text, r"\]\((?!#)")
             self.assertNotIn("00000000-0000-", text)
-            starter.write_text(text + "changed")
-            self.assertNotEqual(run("--starter", "--verify", starter).returncode, 0)
-
-            path = Path(folder) / "draft.zip"
-            created = run("--output", path)
-            self.assertEqual(created.returncode, 0, created.stderr)
-            self.assertEqual(created.stdout.strip(), f"{hashlib.sha256(pack.build()).hexdigest()}  {path}")
-            self.assertNotEqual(run("--output", path).returncode, 0)
-            self.assertEqual(run("--verify", path).returncode, 0)
             with zipfile.ZipFile(path) as archive:
                 self.assertEqual(archive.namelist(), sorted(pack.FILES))
                 self.assertEqual(len(archive.namelist()), 13)
@@ -91,8 +95,6 @@ class SkillPackage(unittest.TestCase):
                 for entry in archive.infolist():
                     self.assertEqual(entry.external_attr >> 16, 0o100644)
                     self.assertEqual(archive.read(entry), (pack.ROOT / entry.filename).read_bytes())
-            path.write_bytes(path.read_bytes() + b"changed")
-            self.assertNotEqual(run("--verify", path).returncode, 0)
 
     def test_rejects_links_hooks_and_drift(self):
         with TemporaryDirectory() as folder:

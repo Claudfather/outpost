@@ -76,7 +76,10 @@ def check_metadata(files):
 
 
 def starter_document(files):
-    guide = files[GUIDE].decode().replace("](capabilities.json)", "](#catalog)")
+    guide, boundary, _ = files[GUIDE].decode().partition("## Full installation only")
+    if not boundary:
+        raise ValueError("missing starter boundary")
+    guide = guide.replace("](capabilities.json)", "](#catalog)")
     return (f"# Outpost Personal · {VERSION} alpha\n\n"
             "Attach this file in a private assistant chat and use one of the two requests below. "
             "Choose a Notion page you control. Only share material everyone on the project may see.\n\n"
