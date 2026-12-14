@@ -13,6 +13,8 @@ Contract 3.0, projection 1 describes one project snapshot. It is a testable draf
 
 Run from the repository root in a Python 3.12 environment with the [test requirements](../v1/requirements-test.txt). Supply `OUTPOST_TEST_POSTGRES` for a disposable database with permission to create and remove a test schema. CI includes PostgreSQL. Without it the PostgreSQL tests are skipped.
 
+For the [packaged reply check](../../docs/setup/reply-helper.md), CI also installs the [optional MCP SDK](requirements-mcp.txt). Without it the local stdio test is skipped. The CLI uses only the Python standard library.
+
 ```sh
 python -B -m unittest discover -s contracts/v3/tests -v
 ```
