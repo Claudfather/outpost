@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "edition": "personal",
   "contract_major": 3,
   "contract_minor": 0,
@@ -12,25 +12,25 @@
   "providers": [
     {
       "surface": "GrokBot personal desktop",
-      "install": "Bot skills are a candidate. Cold discovery untested.",
+      "install": "A new Bot found the shared 0.1.0 guide. Check each Bot’s private binding separately.",
       "update": "Unqualified. Check the installed skill version after replacement.",
-      "scheduling": "One-time routines produced replies. Recurring checks untested.",
+      "scheduling": "Three one-time routines completed a round trip with the desktop app closed. Recurring checks untested.",
       "proof": "Native runs matched replies. Shared writer cannot identify the Bot.",
       "connection": "Personal Notion access through connected apps shared across Bots.",
-      "limits": "Discussion-only controls and restart recovery unproved."
+      "limits": "One Bot reported an empty save before a pickup write. Require scope enforcement and a successful recovery test."
     },
     {
       "surface": "Muse personal desktop",
-      "install": "Skill archive candidate. Side chats found settings with a supplied path.",
+      "install": "Fresh side chats recovered the 0.1.0 guide and binding. Check the active installation.",
       "update": "Unqualified. Check archive integrity and installed files on replacement.",
       "scheduling": "One scheduled reply observed. Repeat pickup and removal unconfirmed.",
       "proof": "Prompted signatures used temporary keys. Scheduled signing untested.",
       "connection": "Personal Notion connector. Comments used a shared writer.",
-      "limits": "Side chats share one assistant. Unaided discovery unproved."
+      "limits": "Side chats share one assistant. Provider restart and recovery unproved."
     },
     {
       "surface": "dot personal web",
-      "install": "Durable package location unknown. A reload returned to the same chat.",
+      "install": "A fresh task missed a temporary setting. Durable package location unknown.",
       "update": "Unknown until a persistent installation is demonstrated.",
       "scheduling": "Scheduling self-reported. No observed unattended pickup.",
       "proof": "Prompted signing survived a reload. Fresh-run signing unknown.",

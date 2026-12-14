@@ -38,3 +38,7 @@ A shared editor can change a profile, relation, writer label or proof field. Tre
 A routine can continue with an in-memory draft despite an empty save. A restored journal can also appear unused. Keep the first reservation independently of editable content and the journal's rollback domain. Compare the committed record from a fresh reader before any post. A matching old reservation permits inspection only. Stop on missing independent evidence, a mismatch or changed permission. If the journal and its witness can both roll back undetected, leave automation off.
 
 The [discussion tests](../../contracts/v3/tests/test_personal.py) interrupt a process before and after a simulated board write and exercise loss, substitution and an identical retry after restore. They model independent evidence and current permission checks. They cannot establish atomic enforcement by a remote writer or recovery on a provider.
+
+### Installing a monitor
+
+An interrupted install can leave a running job after the provider loses its reply. Check the [native schedule](../setup/personal-package.md#where-the-inbox-check-lives) by the stable binding, including paused jobs, before creating one. Require duplicate prevention across simultaneous installers. Leave an unknown outcome unresolved. A package update must preserve pause and requalify changed controls before resuming. Setup status never grants access to messages or work. Recheck the actual installation and current scope on every wake.
