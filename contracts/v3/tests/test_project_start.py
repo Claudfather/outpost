@@ -17,7 +17,7 @@ from personal import digest, load, normalized
 from personal_sql import roundtrip
 from project_start import Approval, admit, ensure_job, project_records, save_once, score, step_key
 from project_start import Visit, activate_regular, prepare_regular, score_regular
-from test_project_cards import settings
+from test_project_cards import regular_settings, settings
 from scripts.prepare_workshop_trial import NAMES, render_project, render_regular_project
 
 
@@ -254,9 +254,7 @@ class RegularInbox(ProjectFixture):
         # The clock starts at midnight UTC. There are no provider occurrence IDs.
         super().setUp()
         self.scope = replace(self.scope, release=7200, finish=72000, cutoff=82800, expiry=86400)
-        mapping = dict(pins=self.setup["pins"], permission=self.setup["permission"],
-                       jobs={k: "job-" + k for k in NAMES})
-        cards = render_regular_project(mapping, self.clock)
+        cards = render_regular_project(regular_settings(self.setup), self.clock)
         approved = {actor: digest([actor, card]) for actor, card in zip(self.people, cards.values())}
         self.empty = [Visit(p, approved[p], 1, 900, 910) for p in self.people]
         mark = prepare_regular(self.scope, approved, self.empty)
@@ -280,8 +278,9 @@ class RegularInbox(ProjectFixture):
             msg = row["message"]
             msg["submitted_at"] = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
             rows.append(row)
-            originals[msg["message_id"]] = digest(row)
-            return msg["message_id"], digest(row)
+            mid = msg["message_id"]
+            originals[mid] = digest(row)
+            return mid, originals[mid]
 
         def read(actor, seq, t, n=0, posts=()):
             draft = replace(self.first, seen=t + 1)
@@ -338,6 +337,7 @@ class RegularInbox(ProjectFixture):
         for change in (dict(owner=None), dict(owner=(fresh(), 7300)), dict(edited=7601),
                        dict(released={}), dict(opening_clear=False), dict(intervention=True),
                        dict(used_both=None), dict(retired=False), dict(originals={}),
+                       dict(edited=None), dict(visits=None), dict(activation=None),
                        dict(rows=run["rows"][:-1]), dict(visits=run["visits"][:-1])):
             with self.subTest(change=change):
                 self.assertEqual(score_regular(**{**run, **change}), "partial")
@@ -363,7 +363,8 @@ class RegularInbox(ProjectFixture):
         for i, change in ((3, dict(sequence=2)), (3, dict(trigger="retry")), (3, dict(trigger="early")),
                           (3, dict(complete=False)), (3, dict(binding="another job")),
                           (3, dict(draft=replace(visits[3].draft, title="Different"))),
-                          (4, dict(seen=visits[4].seen[:1])), (4, dict(decision=None)),
+                          (4, dict(seen=visits[4].seen[:1] * 2)), (4, dict(seen=visits[4].seen[:1])),
+                          (4, dict(decision=None)),
                           (4, dict(posts=visits[4].posts * 2)), (5, dict(posts=visits[4].posts)),
                           (5, dict(posts=((visits[5].posts[0][0], "changed"),))),
                           (6, dict(seen=visits[6].seen[:3])), (6, dict(start=visits[5].end)),

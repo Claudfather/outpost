@@ -25,6 +25,11 @@ def settings():
     }
 
 
+def regular_settings(mapping):
+    return dict(permission=mapping["permission"], pins=mapping["pins"],
+                jobs={k: "job-" + k for k in trial.NAMES})
+
+
 class ProjectCards(unittest.TestCase):
     def setUp(self):
         self.start = datetime(2026, 12, 15, 11, 30, tzinfo=timezone.utc)
@@ -104,12 +109,8 @@ class ProjectCards(unittest.TestCase):
             self.assertNotEqual(run().returncode, 0)
             self.assertEqual(json.loads((dest / "owner.json").read_text()), record)
 
-    def regular(self):
-        return dict(permission=self.mapping["permission"], pins=self.mapping["pins"],
-                    jobs={k: "job-" + k for k in trial.NAMES})
-
     def test_regular_cards_are_private_and_have_no_fixed_slots(self):
-        mapping = self.regular()
+        mapping = regular_settings(self.mapping)
         guide = pack.build(setup_guide=True).decode()
         self.assertNotIn("### Planning on a regular visit", pack.build(starter=True).decode())
         for role, card in zip(trial.NAMES, trial.render_regular_project(mapping, self.start).values()):
@@ -123,13 +124,14 @@ class ProjectCards(unittest.TestCase):
                 for value in (job, mapping["pins"][peer + "_installation"],
                               mapping["pins"][peer + "_connection"]):
                     self.assertEqual(value in card, peer == role)
+            self.assertIn("Never create the page.", card)
             for time in ("15T11:30", "15T13:00", "15T13:30", "16T07:30", "16T10:30", "16T11:30"):
                 self.assertIn("2026-12-" + time + "Z", card)
             for other in ("### Project planning trial", "reply cutoff", "observation slots"):
                 self.assertNotIn(other, card)
 
     def test_regular_scope_and_jobs_are_exact(self):
-        mapping = self.regular()
+        mapping = regular_settings(self.mapping)
         jobs = mapping["jobs"]
         pins = mapping["pins"]
         for change in (dict(permission=False), dict(jobs={}), dict(topic="known"),
@@ -147,14 +149,15 @@ class ProjectCards(unittest.TestCase):
             dest = Path(parent) / "private"
             cmd = [sys.executable, "-B", trial.__file__, "--regular-project",
                    "2099-12-15T11:30Z", str(dest)]
-            data = json.dumps(self.regular())
+            mapping = regular_settings(self.mapping)
+            data = json.dumps(mapping)
             for args, content in ((["--project"], data), ([], '{"jobs":{},' + data[1:])):
                 result = subprocess.run([*cmd, *args], input=content, text=True, capture_output=True)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(dest.exists())
             subprocess.run(cmd, input=data, text=True, check=True)
             self.assertEqual(dest.stat().st_mode & 0o077, 0)
-            expected = trial.render_regular_project(self.regular(), self.start.replace(year=2099))
+            expected = trial.render_regular_project(mapping, self.start.replace(year=2099))
             hashes = {name: sha256(card.encode()).hexdigest() for name, card in expected.items()}
             self.assertEqual(json.loads((dest / "owner.json").read_text()),
                              {"run": self.mapping["pins"]["run"], "sha256": hashes})

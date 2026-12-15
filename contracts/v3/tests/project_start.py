@@ -172,7 +172,7 @@ class Visit:
 def prepare_regular(scope, approved, empty):
     """Fingerprint three preflight receipts. This alone cannot release anything."""
     actors = dict(scope.people)
-    if (approved.keys() != actors.keys() or len(set(approved.values())) != 3
+    if (not approved or not empty or approved.keys() != actors.keys() or len(set(approved.values())) != 3
             or len(empty) != 3 or {v.actor for v in empty} != actors.keys()):
         return None
     begin = scope.release - 120 * 60
@@ -199,11 +199,16 @@ def activate_regular(scope, approved, empty, confirmations, committed, *, clear)
 def regular_visits(scope, approved, empty, decision, visits, entry, edited, messages, originals):
     """Replay project evidence only. A hold here cannot cancel ordinary inbox work."""
     page, created = entry
-    if (not decision or not scope.release < created < scope.finish
+    if (type(created) is not int or type(edited) is not int
+            or not decision or not scope.release < created < scope.finish
             or not created <= edited <= created + 300):
         return False
     previous = {v.actor: v for v in empty}
+    questions = {mid for mid, row in messages.items() if row["purpose"] == "question"}
+    replies = {mid for mid, row in messages.items() if row["purpose"] == "reply"}
+    required = {"question": set(), "reply": questions, "note": questions | replies}
     first = {}
+    inputs = set()
     visible = {}
     quiet = set()
     for v in visits:
@@ -226,14 +231,14 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
             if v.posts or v.seen:
                 return False
             continue
+        inputs.add((draft.revision, draft.title, draft.brief))
+        if not draft.title.strip() or len(inputs) != 1:
+            return False
         original = first.setdefault(v.actor, draft)
-        if (not draft.title.strip() or (draft.revision, draft.title, draft.brief) !=
-                (original.revision, original.title, original.brief)):
+        expected = {mid for mid, at in visible.items() if at < draft.seen}
+        if len(v.seen) != len(expected) or set(v.seen) != expected:
             return False
-        if (set(v.seen) != {mid for mid, at in visible.items() if at < draft.seen}
-                or len(set(v.seen)) != len(v.seen)):
-            return False
-        if len(visible) == 5 and v.start > max(visible.values()):
+        if visible.keys() == messages.keys() and v.start > max(visible.values()):
             quiet.add(v.actor)
         if not v.posts:
             continue
@@ -249,27 +254,25 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
                     or not message["body"].strip()):
                 return False
             purpose = message["purpose"]
-            needs = {"question": set(), "reply": {"question"}, "note": {"question", "reply"}}
-            required = {key for key, row in messages.items() if row["purpose"] in needs[purpose]}
-            if (not required.issubset(v.seen)
+            if (not required[purpose].issubset(expected)
                     or (purpose == "note" and v.start <= max(visible.values()))):
                 return False
             visible[mid] = v.end
-    inputs = {(d.revision, d.title, d.brief) for d in first.values()}
-    return len(inputs) == 1 and quiet == approved.keys()
+    return quiet == approved.keys()
 
 
 def score_regular(scope, profiles, rows, originals, *, activation, released, visits,
                   owner, entry, edited, opening_clear, intervention, used_both, retired):
     """Board first. Human review of the proposal remains independent of the graph."""
-    if not entry or entry != owner or not originals:
+    if not entry or entry != owner or not originals or not visits or not activation:
         return "partial"
     try:
         data = project_records(scope, entry[0], profiles, rows, originals=originals)
     except (ValueError, KeyError, TypeError, AttributeError):
         return "partial"
     messages = {m["message_id"]: m for m in data["messages"]}
-    if (len(messages) != 5 or set(originals) != messages.keys() or opening_clear is not True
+    if (len(messages) != len(scope.routes()) or originals.keys() != messages.keys()
+            or opening_clear is not True
             or intervention is not False or used_both is not True or retired is not True):
         return "partial"
     decision = activate_regular(scope, **activation)

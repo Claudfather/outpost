@@ -342,7 +342,7 @@ Participants {pins['participants']} · name | instance | profile
 {roster}
 
 Begin {stamp(0)}. Confirm activation before {stamp(90)}.
-Create strictly after {stamp(120)} and before {stamp(1200)}.
+Accept one page created strictly after {stamp(120)} and before {stamp(1200)}. Never create the page.
 Finish writes and readbacks before {stamp(1380)}. Hard expiry {stamp(1440)}.
 
 {common}
