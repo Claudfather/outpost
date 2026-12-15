@@ -10,6 +10,7 @@ import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 import unittest
 from zipfile import ZipFile
 
@@ -48,13 +49,36 @@ class StorageTrial(unittest.TestCase):
     def test_two_processes_share_one_reservation_and_retries_only_read_it(self):
         setup = self.step("prepare")
 
+        # Observe the actual INSERT in each child, without changing the ZIP.
+        # Starting two processes alone can leave both writes entirely serial.
+        probe = """
+from pathlib import Path
+import runpy, sqlite3, sys
+
+connect = sqlite3.connect
+def observed(*args, **kwargs):
+    db = connect(*args, **kwargs)
+    def trace(sql):
+        if sql.startswith("INSERT INTO replies"):
+            Path(sys.argv[1] + ".ready").touch()
+    db.set_trace_callback(trace)
+    return db
+sqlite3.connect = observed
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
         def writer(name):
-            return subprocess.Popen([*self.command, name], cwd=self.root, text=True,
-                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            return subprocess.Popen([sys.executable, "-I", "-B", "-c", probe, self.zip, name],
+                                    cwd=self.root, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
         with closing(sqlite3.connect(self.sample / "pending.sqlite")) as db:
             db.execute("BEGIN IMMEDIATE")
             with writer("east") as east, writer("west") as west:
+                deadline = time.monotonic() + 4
+                while not all((self.root / name).exists() for name in ("east.ready", "west.ready")):
+                    self.assertLess(time.monotonic(), deadline, "both writers must reach INSERT")
+                    time.sleep(0.005)
                 db.rollback()
                 rows = []
                 for proc in (east, west):
@@ -62,7 +86,8 @@ class StorageTrial(unittest.TestCase):
                     self.assertEqual(proc.returncode, 0, err)
                     rows.append(json.loads(output))
         snapshot = self.step("inspect")
-        winner, _ = check_storage_trial.verify(StringIO(json.dumps([setup, *rows, snapshot])))
+        winner, overlap = check_storage_trial.verify(StringIO(json.dumps([setup, *rows, snapshot])))
+        self.assertGreater(overlap, 0)
         retry = self.step(winner)["race"]
         self.assertIs(retry["won"], False)
         self.assertEqual(retry["sha256"], snapshot["race"]["sha256"])
