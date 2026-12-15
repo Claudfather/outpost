@@ -1,6 +1,7 @@
 """Offline #4 reference for one recurring interval. No scheduler or network access."""
 
 from dataclasses import dataclass
+from uuid import UUID
 
 
 @dataclass(frozen=True)
@@ -85,3 +86,81 @@ def enroll(installed, approved, qualified, lookup, create_once, now):
     if not job.ongoing:
         return "hold"
     return "scheduled"
+
+
+def page_step(scope, page):
+    """Every spelling of a physical page competes before a logical ID exists."""
+    outpost, project, source = scope
+    return ("setup", *(str(UUID(value)) for value in (outpost, project, source, page)))
+
+
+@dataclass(frozen=True)
+class Draft:
+    page: str
+    revision: int
+    title: str
+    brief: str
+    seen: int
+
+
+def intake(first, current, *, selected, complete, exclusive, allowed, expires):
+    """Assess two authorized reads, never infer a grant from board content.
+
+    selected is independently established by the owner's selection rule. A
+    complete inventory and proven exclusion are separate prerequisites.
+    """
+    if (complete is not True or exclusive is not True or allowed is not True
+            or not selected or UUID(current.page) not in {UUID(p) for p in selected}
+            or type(expires) is not int or current.seen >= expires):
+        return "hold"
+    if first is None or not current.title.strip() or current.seen - first.seen < 60:
+        return "waiting"
+    if (UUID(first.page) != UUID(current.page) or first.revision != current.revision
+            or first.title != current.title or first.brief != current.brief):
+        return "waiting"
+    return "eligible"
+
+
+def handoff(expected, observed):
+    """Score an eligible native run on the pinned edition, never its schedule.
+
+    Compare (page, binding, checked question roots) for this discussion alone.
+    The fixture supplies independent originals. None means missing evidence.
+    """
+    if observed is None:
+        return "unknown"
+    page, task, questions = expected
+    actual, binding, roots = observed
+    if UUID(actual) != UUID(page):
+        return "hold"
+    if binding is None and not roots:
+        return "missed"
+    if (binding != task or not task or not questions
+            or len({q[0] for q in questions}) != len(questions)
+            or len({q[2] for q in questions}) != len(questions)
+            or sorted(roots) != sorted(questions)):
+        return "hold"
+    return "observed"
+
+
+def inventory(source, baseline, candidates, rows, *, complete, limit):
+    """Check physical coverage before sending any bound rows to the v3 probe.
+
+    Saved maps are independently known page -> confirmed task ID or None.
+    Candidates include pages already initialized within this setup window.
+    """
+    if complete is not True or limit not in (1, 2) or len(candidates) > limit:
+        return False
+    expected = {}
+    for saved in (baseline, candidates):
+        for page, task in saved.items():
+            key = UUID(page)
+            if key in expected:
+                return False
+            expected[key] = task
+    for parent, page, task, linked in rows:
+        key = UUID(page)
+        if (UUID(parent) != UUID(source) or key not in expected or expected.pop(key) != task
+                or (task is None and linked is not False)):
+            return False
+    return not expected

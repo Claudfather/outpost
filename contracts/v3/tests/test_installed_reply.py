@@ -291,6 +291,20 @@ class InstalledOrganizer(InstalledHelper):
             for message in self.data["messages"]:
                 self.assertNotIn(message["body"], str(saved))
 
+    def test_deadline_and_late_answer_share_one_final_note_after_lost_ack(self):
+        answers = self.questions_and_answers(self.task)
+        partial, _ = self.proposal(self.task, self.peers[0], answers[:1])
+        late = dict(partial, message_id=str(uuid4()), recipient_id=self.peers[1],
+                    context_sha256=digest([self.discussion, self.task, self.peers,
+                                           instant(self.deadline), answers]))
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(self.run_cli, (partial, late)))
+        self.assertEqual(results, ["reserved", "denied"])
+        # A restart must inspect the first reservation even if the response was lost.
+        self.assertEqual(self.inspect(partial), "pending")
+        self.assertEqual(self.run_cli(partial), "pending")
+        self.assertEqual(self.run_cli(late), "denied")
+
     def test_replaced_owner_approval_cannot_reopen_question_or_retarget_summary(self):
         answers = self.questions_and_answers(self.task)
         note, _ = self.proposal(self.task, self.peers[0], answers)

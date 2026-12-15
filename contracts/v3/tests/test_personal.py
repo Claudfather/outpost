@@ -308,6 +308,16 @@ class Discussion(unittest.TestCase):
                     proof=self.proof, post=self.post, view=self.view, witness=self.witness)
         return answer(**(args | changes))
 
+    def test_setup_expiry_does_not_block_an_independently_approved_reply(self):
+        from uuid import uuid4
+        from monitor import Draft, intake
+        pending = Draft(str(uuid4()), 1, "A new request", "", 100)
+        self.assertEqual(intake(pending, replace(pending, seen=200), selected={pending.page},
+                                complete=True, exclusive=True, allowed=True, expires=200), "hold")
+        self.assertEqual(self.attempt(), "recorded")
+        self.assertEqual(self.attempt(), "recorded")
+        self.assertEqual(self.log.count("discuss"), 1)
+
     def test_committed_reservation_must_survive_until_post(self):
         def erase_after_commit():
             if self.witnessed:

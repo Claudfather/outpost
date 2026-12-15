@@ -2,10 +2,15 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Barrier, Lock
+from uuid import UUID, uuid4
+import json
 import unittest
 
-from monitor import Installation, Job, Trigger, enroll
+from installed import digest, initialize, recover, reserve
+from monitor import Draft, Installation, Job, Trigger, enroll, handoff, intake, page_step
 from personal import load
 
 
@@ -111,6 +116,16 @@ class Monitor(unittest.TestCase):
                 self.assertEqual(self.setup(), status)
         self.assertFalse(self.created)
 
+    def test_compatible_upgrade_preserves_a_custom_schedule(self):
+        target = replace(self.target, interval=1800)
+        before = replace(self.install, target=target)
+        after = replace(before, package="build-b")
+        for version in (before, after):
+            self.assertEqual(self.setup(installed=version, approved=lambda: version,
+                                        qualified=version), "scheduled")
+        self.assertEqual(self.created, [target])
+        self.assertEqual(self.lookup(target.key), (replace(self.job, target=target),))
+
     def test_same_name_siblings_each_get_one_check(self):
         other = load("personal.fixture.json")["participants"][1]["instance_id"]
         target = replace(self.target, participant=other, installation="install-b")
@@ -118,3 +133,109 @@ class Monitor(unittest.TestCase):
         self.assertEqual(self.setup(), "scheduled")
         self.assertEqual(self.setup(installed=sibling, approved=lambda: sibling, qualified=sibling), "scheduled")
         self.assertEqual(self.created, [self.target, target])
+
+
+class Intake(unittest.TestCase):
+    """The owner and board are separate synthetic inputs. No production task writes."""
+
+    def setUp(self):
+        self.source = str(uuid4())
+        self.page = str(uuid4())
+        self.scope = (str(uuid4()), str(uuid4()), self.source)
+        self.first = Draft(self.page, 1, "Improve our welcome guide", "", 100)
+        self.current = replace(self.first, seen=160)
+
+    def status(self, **changes):
+        inputs = dict(first=self.first, current=self.current, selected={self.page},
+                      complete=True, exclusive=True, allowed=True, expires=500)
+        return intake(**(inputs | changes))
+
+    def test_draft_edits_restart_the_wait_and_do_not_poison_a_sibling(self):
+        edit = replace(self.first, revision=2, title="Improve our first page", seen=145)
+        self.assertEqual(self.status(first=None), "waiting")
+        self.assertEqual(self.status(current=edit), "waiting")
+        for elapsed, expected in ((59, "waiting"), (60, "eligible"), (300, "eligible")):
+            later = replace(edit, seen=edit.seen + elapsed)
+            self.assertEqual(self.status(first=edit, current=later), expected)
+        for change in (dict(title=" "), dict(brief="one more thing"), dict(revision=2)):
+            self.assertEqual(self.status(current=replace(self.current, **change)), "waiting")
+        sibling = replace(self.current, page=str(uuid4()))
+        self.assertEqual(self.status(current=sibling), "hold")  # Same title, shared writer.
+        self.assertEqual(self.status(allowed=False), "hold")  # Mixed brief.
+        self.assertEqual(self.status(first=replace(sibling, seen=100), current=sibling,
+                                     selected={sibling.page}), "eligible")
+
+    def test_never_infer_selection_or_permission_from_the_window(self):
+        for change in (dict(selected=set()), dict(exclusive=None), dict(complete=False),
+                       dict(allowed=None), dict(expires=160), dict(expires=None)):
+            with self.subTest(change=change):
+                self.assertEqual(self.status(**change), "hold")
+
+    def test_two_eligible_pages_each_need_their_own_binding_and_exact_questions(self):
+        # Each root is a checked (message ID, revision, recipient, original digest).
+        peers = [str(uuid4()), str(uuid4())]
+        pages = [self.page, str(uuid4())]
+        expected = [(page, str(uuid4()), [(str(uuid4()), 1, peer, digest([page, peer]))
+                                         for peer in peers]) for page in pages]
+        for intent in expected:
+            page, task, roots = intent
+            self.assertEqual(handoff(intent, None), "unknown")
+            self.assertEqual(handoff(intent, (page, None, [])), "missed")
+            self.assertEqual(handoff(intent, (page, task, roots[:1])), "hold")
+            self.assertEqual(handoff(intent, (page, task, [roots[0]] * 2)), "hold")
+            self.assertEqual(handoff(intent, (page, task, roots[::-1])), "observed")
+        self.assertEqual(handoff(expected[0], expected[1]), "hold")
+        self.assertEqual(handoff(expected[0], (*expected[0][:2], expected[1][2])), "hold")
+
+    def test_delayed_id_write_lost_ack_and_journal_restore_cannot_reopen_setup(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "trial.sqlite"
+            initialize(path)
+            empty = path.read_bytes()
+            independent = Path(folder) / "owner.json"
+            start = Barrier(2)
+            dispatched = []
+            context = dict(approval="trial", expires=500, organizer="installation-a",
+                           revision=1, brief=digest([self.first.title, self.first.brief]))
+
+            def witness(step, value, create):
+                if create:
+                    try:
+                        with independent.open("x") as saved:
+                            json.dump([list(step), value], saved)
+                    except FileExistsError:
+                        return False
+                return json.loads(independent.read_text()) == [list(step), value]
+
+            def attempt(page):
+                step = page_step(self.scope, page)
+                intent = dict(task=str(uuid4()), discussion=str(uuid4()))
+                start.wait(timeout=5)
+                won = reserve(path, step, context, intent, "installation-a", witness)
+                if won and recover(path, step, context, witness) == (intent, "installation-a"):
+                    # Hold the provider effect until after the simulated rollback.
+                    dispatched.append(intent["task"])
+                return won, intent
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                runs = list(pool.map(attempt, (self.page, UUID(self.page).hex)))
+            self.assertCountEqual([won for won, _ in runs], [True, False])
+            winner, = [intent for won, intent in runs if won]
+            step = page_step(self.scope, self.page)
+            self.assertIsNone(recover(path, step, dict(context, revision=2), witness))
+            self.assertEqual(recover(path, step, context, witness), (winner, "installation-a"))
+            # The only winner dispatched one write. The provider has not applied it yet.
+            self.assertEqual(dispatched, [winner["task"]])
+            expected = (self.page, winner["task"], [("root", 1, "peer", "pin")])
+            self.assertEqual(handoff(expected, None), "unknown")
+            stored = path.read_bytes()
+            path.write_bytes(empty)
+            other = dict(task=str(uuid4()), discussion=str(uuid4()))
+            self.assertIsNone(reserve(path, step, context, other, "installation-a", witness))
+            self.assertIsNone(recover(path, step, context, witness))
+            path.write_bytes(stored)
+            self.assertIs(reserve(path, step, context, other, "installation-a", witness), False)
+            # The ID appears without an acknowledgement. It does not prove a handoff.
+            binding, = dispatched
+            self.assertEqual(recover(path, step, context, witness)[0]["task"], binding)
+            self.assertEqual(handoff(expected, (self.page, binding, [])), "hold")
