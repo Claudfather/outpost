@@ -83,6 +83,14 @@ class SkillPackage(unittest.TestCase):
         self.assertIn(guide.replace("](capabilities.json)", "](#catalog)"), setup)
         self.assertNotRegex(setup, r"\]\((?!#)")
         self.assertNotIn("## Turn on team monitoring", starter)
+        every = self.guide_section(guide, "### What to do on every check")
+        self.assertIn("](#first-setup-of-a-title-only-page)", every)
+        self.assertIn("scan alone", every)
+        intake = self.guide_section(guide, "### First setup of a title-only page")
+        for rule in ("60 seconds", "physical page", "one winner", "45 seconds", "Never retry"):
+            self.assertIn(rule, intake)
+        self.assertNotIn("#first-setup-of-a-title-only-page", starter)
+        self.assertNotIn("### First setup of a title-only page", starter)
         heading = "### While waiting for a reply"
         waiting = self.guide_section(guide, heading)
         self.assertIn("one check after five minutes", waiting)

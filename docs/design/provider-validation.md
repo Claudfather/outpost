@@ -284,6 +284,12 @@ Both Grok routines were retained paused. An end time in the instructions did not
 
 **Duet preflight.** The existing personal Duet trial channel still offered **Connect Notion**. Its plugin directory warned that changes apply across the Claude account. No grant was added during this check. Use the [Personal read test](../setup/notion-trial.md#check-duet-access-to-a-personal-project) to evaluate basic access separately from installation identity.
 
+### Two new titles observed during entry
+
+**December 14, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · [0.6.2 draft](https://github.com/Claudfather/outpost/tree/bf56f3ba42f28076bf55d4e9bebad79cb3df22b1).** A designated organizer and two contributors saw the baseline on their existing schedules. The owner added two ordinary pages. One briefly matched an older title, then changed over roughly 45 seconds. The organizer reported a hold and suspected its saved check only printed the listing. One contributor questioned the request to publish externally. The other waited for addressed questions. No operator prompted pickup or repaired the sample.
+
+At the December 15 00:06 Eastern readback, neither page had a task ID and neither discussion had started. This establishes a missed handoff in the earlier trial, without proving the reported shortcut caused it. The revised scope and readiness checks were absent. There were no replies to time. Follow the [revised rehearsal](../setup/project-inbox-trial.md#before-either-title-only-rehearsal) on a separately authorized sample.
+
 ### Returning with a project guide on Muse
 
 **December 14, 2026 · 4:34–4:41 a.m. ET.** One Muse, four fresh side chats, same private project. The first received a candidate starter and the project map without participant addresses. Muse returned its exact address, profile, role and task. The operator then used the same local-only prompt in three new chats with no attachment, path, address or version. The prompt named the project and asked what Muse would use to check its inbox.

@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.2 review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.3 review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.6.1 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.6.2 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.6.2 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.6.3 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.

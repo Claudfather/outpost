@@ -146,6 +146,24 @@ class WorkshopTrial(unittest.TestCase):
             self.assertIn("08:09 EST", card)
             self.assert_message_fields(card.split("## Add a new page in Messages only")[1])
 
+    def test_only_the_initializer_sees_excluded_blanks_and_checks_drafts(self):
+        old = str(uuid4())
+        pins = self.organizer_map() | {"excluded_blank_pages": [old]}
+        cards = trial.render_organizer(pins, self.start, str(uuid4()))
+        for name, card in cards.items():
+            lead = name == "Outpost-B.md"
+            self.assertEqual(UUID(old).hex in card, lead)
+            self.assertEqual("60 seconds" in card, lead)
+            self.assertEqual("physical page" in card, lead)
+            self.assertNotIn("Check its title and optional brief in place", card)
+            if not lead:
+                self.assertIn("Check your addressed inbox first", card)
+                self.assertNotIn("scan the full pinned Tasks view", card)
+        for excluded in (old, [old, UUID(old).hex], [pins["c"]], [next(iter(pins["baseline"].values()))],
+                         [str(UUID(int=0))], ["missing"]):
+            with self.subTest(excluded=excluded), self.assertRaises(ValueError):
+                trial.render_organizer(pins | {"excluded_blank_pages": excluded}, self.start, str(uuid4()))
+
     def test_organizer_rejects_bad_history_or_preassigned_work(self):
         pins = self.organizer_map()
         first = next(iter(pins["baseline"]))
