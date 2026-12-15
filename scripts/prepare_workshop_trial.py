@@ -122,6 +122,14 @@ def render_inbox(mapping, start, run):
     return cards
 
 
+def section(title):
+    guide = (package_skill.ROOT / package_skill.GUIDE).read_text(encoding="utf-8")
+    heading = f"### {title}\n\n"
+    if guide.count(heading) != 1:
+        raise ValueError("missing or ambiguous packaged role")
+    return guide.partition(heading)[2].partition("\n#")[0].strip()
+
+
 def render_organizer(mapping, start, run):
     """Bind the packaged discussion roles to a bounded test on existing accounts."""
     names = {"b": "Outpost B", "c": "Outpost C", "dot": "dot"}
@@ -142,14 +150,6 @@ def render_organizer(mapping, start, run):
     old = "\n".join(f"{k} | {v.hex}" for k, v in pairs)
     exclusions = "Excluded prior blank pages (must stay blank): " + ", ".join(p.hex for p in blanks)
     clock = schedule(start, (("lead", 0), ("peers", 2), ("last_start", 55), ("end", 90)))
-    guide = (package_skill.ROOT / package_skill.GUIDE).read_text(encoding="utf-8")
-
-    def section(title):
-        heading = f"### {title}\n\n"
-        if guide.count(heading) != 1:
-            raise ValueError("missing or ambiguous packaged role")
-        return guide.partition(heading)[2].partition("\n#")[0].strip()
-
     cards = {}
     for key, name in names.items():
         lead = key == "b"
@@ -195,6 +195,102 @@ Participants source {pins['participants']}. Approved name | instance_id | profil
 {people}
 
 {MESSAGE_FIELDS}"""
+    return cards
+
+
+PROJECT_FIELDS = {"workspace", "home", "outpost", "directory", "projects_view",
+                  "messages", "messageview", "participants", "audience", "grant", "run"}
+PROJECT_FIELDS.update(role + suffix for role in NAMES
+                      for suffix in ("", "_page", "_installation", "_connection"))
+
+
+def project_window(mapping, start):
+    """Budget actual quarter-hour slots backwards. Rendering cannot release a run."""
+    offsets = mapping["offset_seconds"]
+    bound = mapping["bound_seconds"]
+    release, expiry = mapping["release_minute"], mapping["expiry_minute"]
+    if (not isinstance(offsets, dict) or offsets.keys() != NAMES.keys()
+            or any(type(n) is not int or not 0 <= n < 900 for n in offsets.values())
+            or type(bound) is not int or not 0 < bound < 900
+            or type(release) is not int or type(expiry) is not int
+            or not 0 < release < expiry <= 24 * 60
+            or start.tzinfo != timezone.utc):
+        raise ValueError("require bounded UTC schedules for all three participants")
+    margin = timedelta(seconds=bound)
+    cadence = timedelta(minutes=15)
+    first = {k: start + timedelta(seconds=v) for k, v in offsets.items()}
+    release = start + timedelta(minutes=release)
+    expiry = start + timedelta(minutes=expiry)
+    if max(first.values()) + margin >= release:
+        raise ValueError("no time for the empty checks")
+
+    def before(role, limit):
+        # Equality is too late. Whole-second inputs only.
+        index = (limit - first[role] - margin - timedelta(seconds=1)) // cadence
+        if index < 0:
+            raise ValueError("insufficient wakes")
+        return first[role] + index * cadence
+
+    stop = expiry - timedelta(minutes=10)
+    quiet = {k: before(k, stop) for k in NAMES}
+    plan = before("b", min(quiet.values()))
+    answer = {k: before(k, plan) for k in ("c", "muse")}
+    ask = before("b", min(answer.values()))
+    second = {"b": ask, **{k: answer[k] - cadence for k in answer}}
+    finish = min(second.values()) - cadence - timedelta(minutes=5)
+    if finish <= release or cadence - margin < timedelta(seconds=60):
+        raise ValueError("no safe input or stability interval")
+    return dict(first=first, release=release, finish=finish, second=second, ask=ask,
+                answer=answer, plan=plan, quiet=quiet, stop=stop, expiry=expiry)
+
+
+def render_project(mapping, start):
+    """Prepare one dry-run set. No target project exists when these cards are made."""
+    fields = {"pins", "permission", "offset_seconds", "release_minute",
+              "expiry_minute", "bound_seconds"}
+    if (not isinstance(mapping, dict) or mapping.keys() != fields
+            or mapping["permission"] != "one-synthetic-project-any-author"
+            or not isinstance(mapping["pins"], dict) or mapping["pins"].keys() != PROJECT_FIELDS):
+        raise ValueError("expected the exact synthetic directory trial map")
+    pins = parse_ids(mapping["pins"])
+    window = project_window(mapping, start)
+    guide = section("Project planning trial")
+    roster = inbox_people("b", NAMES, pins)
+    cards = {}
+
+    def stamp(value):
+        return value.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    for key, name in NAMES.items():
+        lead = key == "b"
+        job = section("Project organizer" if lead else "Project contributor")
+        second = window["second"][key]
+        own = (f"Ask at {stamp(window['ask'])}. Synthesize at {stamp(window['plan'])}."
+               if lead else f"Reply at {stamp(window['answer'][key])}.")
+        cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Outpost Personal {package_skill.VERSION} · Project planning · {name}
+
+Run {pins['run']} · directory binding 1 · owner grant {pins['grant']} · audience {pins['audience']}
+Your installation {pins[key + '_installation']} · connection binding {pins[key + '_connection']}
+Workspace {pins['workspace']} · Outpost {pins['outpost']} · Home {pins['home']}
+Projects source {pins['directory']} · view://{pins['projects_view']}
+Project messages source {pins['messages']} · view://{pins['messageview']}
+Participants source {pins['participants']}. Only these approved name | instance_id | profile page routes
+{roster}
+
+UTC schedule, every 15 minutes from {stamp(window['first'][key])}. Read-only until independent release.
+Proposed release {stamp(window['release'])}. Owner must finish before {stamp(window['finish'])}.
+Observe at {stamp(second - timedelta(minutes=15))} and {stamp(second)}. {own}
+Questions visible before {stamp(min(window['answer'].values()))}. Reply cutoff {stamp(window['plan'])}.
+Write cutoff {stamp(min(window['quiet'].values()))}. Last wake (quiet) {stamp(window['quiet'][key])}.
+Retire before {stamp(window['stop'])}. Grant expires {stamp(window['expiry'])}.
+Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and visibility.
+
+{guide}
+
+### {"Organizer" if lead else "Contributor"}
+
+{job}
+"""
     return cards
 
 
@@ -267,6 +363,8 @@ def main():
                        help="prepare recurring inbox guides before a task exists")
     modes.add_argument("--organize", action="store_true",
                        help="prepare a limited title-only organizer rehearsal")
+    modes.add_argument("--project", action="store_true",
+                       help="prepare three bounded cards for one new project")
     parser.add_argument("start", help="first run in UTC, YYYY-MM-DDTHH:MMZ")
     parser.add_argument("output", type=Path, help="new private directory outside the repository")
     args = parser.parse_args()
@@ -278,14 +376,17 @@ def main():
         if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
             raise ValueError("use a private output directory outside the repository")
         mapping = json.load(sys.stdin, object_pairs_hook=package_skill.unique_fields)
-        if args.organize:
+        if args.project:
+            cards = render_project(mapping, start)
+            ids = {"run": str(UUID(mapping["pins"]["run"]))}
+        elif args.organize:
             cards = render_organizer(mapping, start, ids["run"])
         elif args.discover:
             cards = render_inbox(mapping, start, ids["run"])
         else:
             ids.update({key: str(uuid4()) for key in ("qc", "qm", "rc", "rm", "final")})
             cards = render(mapping, start, ids)
-    except (ValueError, AttributeError, TypeError):
+    except (ValueError, AttributeError, TypeError, OverflowError):
         parser.error("check the routing UUIDs, private destination and future UTC window")
     args.output.mkdir(mode=0o700)
     (args.output / "owner.json").write_text(json.dumps(ids, indent=2) + "\n", encoding="utf-8")
