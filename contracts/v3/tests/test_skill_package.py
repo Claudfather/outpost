@@ -85,7 +85,10 @@ class SkillPackage(unittest.TestCase):
         self.assertNotIn("## Turn on team monitoring", starter)
         every = self.guide_section(guide, "### What to do on every check")
         self.assertIn("](#first-setup-of-a-title-only-page)", every)
-        self.assertIn("scan alone", every)
+        self.assertIn("scan alone", self.guide_section(guide, "### Organizer check"))
+        self.assertNotIn("scan alone", every)
+        self.assertIn("### Two-page comparison", setup)
+        self.assertNotIn("### Two-page comparison", starter)
         intake = self.guide_section(guide, "### First setup of a title-only page")
         for rule in ("60 seconds", "physical page", "one winner", "45 seconds", "Never retry"):
             self.assertIn(rule, intake)

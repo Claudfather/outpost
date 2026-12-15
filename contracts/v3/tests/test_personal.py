@@ -309,13 +309,13 @@ class Discussion(unittest.TestCase):
         return answer(**(args | changes))
 
     def test_setup_expiry_does_not_block_an_independently_approved_reply(self):
-        from uuid import uuid4
-        from monitor import Draft, intake
-        pending = Draft(str(uuid4()), 1, "A new request", "", 100)
-        self.assertEqual(intake(pending, replace(pending, seen=200), selected={pending.page},
-                                complete=True, exclusive=True, allowed=True, expires=200), "hold")
-        self.assertEqual(self.attempt(), "recorded")
-        self.assertEqual(self.attempt(), "recorded")
+        from monitor import Draft, regular_check
+
+        first = Draft(uid(505), 1, "A new request", "", 100)
+        draft = dict(first=first, current=replace(first, seen=200), selected={first.page},
+                     complete=True, exclusive=True, allowed=True, expires=200)
+        for _ in range(2):  # Reopen the same reply journal on each fresh pass.
+            self.assertEqual(regular_check(self.attempt, [draft]), ("recorded", ["hold"]))
         self.assertEqual(self.log.count("discuss"), 1)
 
     def test_committed_reservation_must_survive_until_post(self):

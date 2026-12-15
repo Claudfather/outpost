@@ -28,9 +28,13 @@ class PersonalProbe(unittest.TestCase):
 
     def test_account_for_excluded_and_pending_pages_before_reinstall(self):
         source = self.saved["tables"]["tasks"]["data_source_id"]
-        task, = self.pages("tasks")
+        # Allocate the eventual bound projection once. Keep its exact page IDs across restart.
+        confirmed = str(uuid4())
+        self.data["tasks"].append(dict(self.data["tasks"][0], task_id=confirmed))
+        self.saved, self.observed = encode(self.data)
+        task, promoted = self.pages("tasks")
         key = self.data["tasks"][0]["task_id"]
-        old, a, b = (str(uuid4()) for _ in range(3))
+        old, a, b = str(uuid4()), promoted["id"], str(uuid4())
         before = {task["id"]: key, old: None}
         candidates = {a: None, b: None}
         rows = [(source, task["id"], key, True), (source, old, None, False),
@@ -41,6 +45,9 @@ class PersonalProbe(unittest.TestCase):
             return inventory(source, *saved, observed, complete=complete, limit=limit)
 
         self.assertTrue(matches(rows[::-1]))
+        self.assertFalse(matches(rows, limit=True))
+        self.assertFalse(inventory(source, before, {old.replace("-", ""): None}, rows[:2],
+                                   complete=True, limit=1))
         self.assertFalse(matches(rows, complete=False))
         self.assertFalse(matches(rows, limit=1))
         for other in (rows[1:], rows + [rows[1]], rows + [(source, str(uuid4()), None, False)],
@@ -49,15 +56,16 @@ class PersonalProbe(unittest.TestCase):
                       [*rows[:-1], (source, b, key, False)]):
             self.assertFalse(matches(other))
         # Only independent confirmation promotes a draft. It still counts against the limit.
-        confirmed = str(uuid4())
         rows[2] = (source, a, confirmed, False)
         self.assertFalse(matches(rows))
         candidates[a] = confirmed
         self.assertTrue(matches(rows))
         self.assertFalse(matches(rows, limit=1))
-        self.data["tasks"].append(dict(self.data["tasks"][0], task_id=confirmed))
-        saved, observed = encode(self.data)
-        self.assertEqual(restore(*json.loads(json.dumps([saved, observed]))), normalized(self.data))
+        saved, observed = json.loads(json.dumps([self.saved, self.observed]))
+        self.assertEqual(restore(saved, observed), normalized(self.data))
+        promoted["id"] = b
+        with self.assertRaises(ValueError):
+            restore(self.saved, self.observed)
 
     def test_readable_layout_keeps_separate_logical_ids_and_no_login_details(self):
         people = self.pages("participants")

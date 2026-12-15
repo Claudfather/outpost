@@ -293,17 +293,18 @@ class InstalledOrganizer(InstalledHelper):
 
     def test_deadline_and_late_answer_share_one_final_note_after_lost_ack(self):
         answers = self.questions_and_answers(self.task)
+        answers[1]["submitted_at"] = instant(self.deadline + 1)
+        self.note_time = instant(self.deadline)
         partial, _ = self.proposal(self.task, self.peers[0], answers[:1])
-        late = dict(partial, message_id=str(uuid4()), recipient_id=self.peers[1],
-                    context_sha256=digest([self.discussion, self.task, self.peers,
-                                           instant(self.deadline), answers]))
+        # Two deadline wakes lose the response. Only the original reservation survives.
         with ThreadPoolExecutor(2) as pool:
-            results = list(pool.map(self.run_cli, (partial, late)))
-        self.assertEqual(results, ["reserved", "denied"])
-        # A restart must inspect the first reservation even if the response was lost.
+            self.assertCountEqual(pool.map(self.run_cli, (partial, partial)), ["reserved", "pending"])
         self.assertEqual(self.inspect(partial), "pending")
-        self.assertEqual(self.run_cli(partial), "pending")
-        self.assertEqual(self.run_cli(late), "denied")
+        with closing(sqlite3.connect(self.owner)) as db, db:
+            db.execute("DELETE FROM approvals")
+        self.note_time = instant(self.deadline + 2)
+        late, _ = self.proposal(self.task, self.peers[1], answers)
+        self.assertEqual(self.run_cli(late), "hold")
 
     def test_replaced_owner_approval_cannot_reopen_question_or_retarget_summary(self):
         answers = self.questions_and_answers(self.task)

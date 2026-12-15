@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier, Lock
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 import json
 import unittest
@@ -177,15 +178,24 @@ class Intake(unittest.TestCase):
         pages = [self.page, str(uuid4())]
         expected = [(page, str(uuid4()), [(str(uuid4()), 1, peer, digest([page, peer]))
                                          for peer in peers]) for page in pages]
+        installed = ("organizer", "reviewed edition")
         for intent in expected:
             page, task, roots = intent
-            self.assertEqual(handoff(intent, None), "unknown")
-            self.assertEqual(handoff(intent, (page, None, [])), "missed")
-            self.assertEqual(handoff(intent, (page, task, roots[:1])), "hold")
-            self.assertEqual(handoff(intent, (page, task, [roots[0]] * 2)), "hold")
-            self.assertEqual(handoff(intent, (page, task, roots[::-1])), "observed")
-        self.assertEqual(handoff(expected[0], expected[1]), "hold")
-        self.assertEqual(handoff(expected[0], (*expected[0][:2], expected[1][2])), "hold")
+
+            def score(observed, run=(installed, page)):
+                return handoff(intent, observed, installation=installed, native_run=run)
+
+            self.assertEqual(score(intent, None), "unknown")
+            self.assertEqual(score(intent, (("organizer", "old edition"), page)), "hold")
+            self.assertEqual(score(None), "unknown")
+            self.assertEqual(score((page, None, [])), "missed")
+            self.assertEqual(score((page, task, [])), "hold")
+            self.assertEqual(score((page, task, roots[:1])), "hold")
+            self.assertEqual(score((page, task, [roots[0]] * 2)), "hold")
+            self.assertEqual(score((page, task, roots[::-1])), "observed")
+            other = next(item for item in expected if item != intent)
+            self.assertEqual(score(other), "hold")
+            self.assertEqual(score((page, task, other[2])), "hold")
 
     def test_delayed_id_write_lost_ack_and_journal_restore_cannot_reopen_setup(self):
         with TemporaryDirectory() as folder:
@@ -194,7 +204,7 @@ class Intake(unittest.TestCase):
             empty = path.read_bytes()
             independent = Path(folder) / "owner.json"
             start = Barrier(2)
-            dispatched = []
+            write_id = Mock(side_effect=TimeoutError)
             context = dict(approval="trial", expires=500, organizer="installation-a",
                            revision=1, brief=digest([self.first.title, self.first.brief]))
 
@@ -212,9 +222,11 @@ class Intake(unittest.TestCase):
                 intent = dict(task=str(uuid4()), discussion=str(uuid4()))
                 start.wait(timeout=5)
                 won = reserve(path, step, context, intent, "installation-a", witness)
-                if won and recover(path, step, context, witness) == (intent, "installation-a"):
-                    # Hold the provider effect until after the simulated rollback.
-                    dispatched.append(intent["task"])
+                if won:
+                    self.assertEqual(recover(path, step, context, witness), (intent, "installation-a"))
+                    self.assertEqual(self.status(), "eligible")
+                    with self.assertRaises(TimeoutError):
+                        write_id(step, intent["task"])
                 return won, intent
 
             with ThreadPoolExecutor(max_workers=2) as pool:
@@ -225,9 +237,6 @@ class Intake(unittest.TestCase):
             self.assertIsNone(recover(path, step, dict(context, revision=2), witness))
             self.assertEqual(recover(path, step, context, witness), (winner, "installation-a"))
             # The only winner dispatched one write. The provider has not applied it yet.
-            self.assertEqual(dispatched, [winner["task"]])
-            expected = (self.page, winner["task"], [("root", 1, "peer", "pin")])
-            self.assertEqual(handoff(expected, None), "unknown")
             stored = path.read_bytes()
             path.write_bytes(empty)
             other = dict(task=str(uuid4()), discussion=str(uuid4()))
@@ -235,7 +244,10 @@ class Intake(unittest.TestCase):
             self.assertIsNone(recover(path, step, context, witness))
             path.write_bytes(stored)
             self.assertIs(reserve(path, step, context, other, "installation-a", witness), False)
-            # The ID appears without an acknowledgement. It does not prove a handoff.
-            binding, = dispatched
+            # Now the delayed ID surfaces. No question is proven by the binding alone.
+            write_id.assert_called_once_with(step, winner["task"])
+            binding = write_id.call_args.args[1]
             self.assertEqual(recover(path, step, context, witness)[0]["task"], binding)
-            self.assertEqual(handoff(expected, (self.page, binding, [])), "hold")
+            expected = (self.page, binding, [("root", 1, "peer", "pin")])
+            self.assertEqual(handoff(expected, (self.page, binding, []), installation="installation-a",
+                                     native_run=("installation-a", self.page)), "hold")

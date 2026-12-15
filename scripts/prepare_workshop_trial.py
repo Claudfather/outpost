@@ -154,22 +154,22 @@ def render_organizer(mapping, start, run):
     for key, name in names.items():
         lead = key == "b"
         people = inbox_people(key, names, pins)
-        role = section("Organizer check" if lead else "Contributor check")
         if lead:
-            discovery = ("Each wake scan the full pinned Tasks view. Verify all prior bindings below. "
+            discovery = ("Each wake scan the full pinned Tasks view. Request just page IDs and task_id where supported. "
+                         "Verify earlier bindings. Read the title, brief and revision only for the candidate. "
                          "Only the single new page created in this window is eligible. "
                          "Stop on multiple additions or incomplete history. No prefix is required.")
-            role = (section("First setup of a title-only page") + "\n\n" + role +
+            role = (section("First setup of a title-only page") + "\n\n" + section("Organizer check") +
                     " C reviews practical tradeoffs and dot reviews product experience. "
                     "Invite both when useful. Require at least one reviewer. "
                     f"Begin only before {clock['last_start']}. Never issue reminders.")
         else:
-            discovery = ("Check Messages for your own addressed question from B. "
-                         "Do not inspect unassigned drafts or ask the owner to admit them.")
+            discovery = section("Contributor check")
+            role = "Only answer B on this trial’s single confirmed task."
         short = name.split()[-1]
         cards[f"Outpost-{short}.md"] = f"""# Outpost Personal · {name} · {clock['day']}
 
-Install ONE temporary native monitor for yourself named “Outpost team {short} {run[:6]}”. Owner-approved Personal rehearsal in the existing private Welcome guide project. Embed this entire guide in the saved job for fresh runs. Check for existing project schedules first. Never duplicate or resume another job. No manual run. No Notion access at setup. Report saved identity, instructions, cadence, next wake, cutoff, and pause control. Stop if unsupported.
+Install the Outpost Personal {package_skill.VERSION} role below in ONE temporary native monitor for yourself named “Outpost team {short} {run[:6]}”. Owner-approved Personal rehearsal in the existing private Welcome guide project. Embed this entire guide in the saved job for fresh runs. Check for existing project schedules first. Never duplicate or resume another job. No manual run. No Notion access at setup. Report saved identity, instructions, cadence, next wake, cutoff, and pause control. Stop if unsupported.
 
 Only {clock['day']} America/New_York. Start {clock['lead' if lead else 'peers']}, every 5 minutes, 18 checks maximum. Use a native count or end if supported, otherwise restrict cron to this month, day and hours. Never use an open-ended interval. Check the exact date and window on every wake. Stop before {clock['end']} that day. No early, late or overlapping actions. Pause this monitor after the final check if possible.
 
@@ -177,7 +177,7 @@ Existing personal Notion only. No browsing, external requests, grants, spending,
 
 {discovery} Report the FIRST empty check time and count privately. Stay quiet on later empty checks.
 
-Reject any reused task ID. Read Messages for that page and task ID with all properties and exact relations. Require the approved pair and matching task, sender, recipient, thread and revision 1. Ignore unrelated turns. Save intent and fresh lowercase UUID privately before each write, check for prior effects, verify the readback. No retries, repairs or duplicate posts. Hold on changed brief, partial sends, lost checkpoint or uncertainty. Record times, IDs, links and outcomes privately.
+Reject any reused task ID. For a confirmed task, read only the approved Messages with all properties and exact relations. Require the approved pair and matching task, sender, recipient, thread and revision 1. Ignore unrelated turns. Save intent and fresh lowercase UUID privately before each write, check for prior effects, verify the readback. No retries, repairs or duplicate posts. Hold on a changed brief after reservation, partial sends, lost checkpoint or uncertainty. Record times, IDs, links and outcomes privately.
 
 Each question expires 25 minutes after its submitted_at_exact. Never answer after expiry. A final note or a private no-answer outcome is terminal. Do nothing on subsequent wakes.
 

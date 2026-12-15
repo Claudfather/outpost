@@ -121,14 +121,24 @@ def intake(first, current, *, selected, complete, exclusive, allowed, expires):
     return "eligible"
 
 
-def handoff(expected, observed):
+def regular_check(check_inbox, drafts):
+    """Simulate one authorized inbox pass with separately scoped setup checks."""
+    inbox = check_inbox()
+    return inbox, [intake(**draft) for draft in drafts]
+
+
+def handoff(expected, observed, *, installation, native_run):
     """Score an eligible native run on the pinned edition, never its schedule.
 
     Compare (page, binding, checked question roots) for this discussion alone.
     The fixture supplies independent originals. None means missing evidence.
     """
-    if observed is None:
+    if observed is None or native_run is None:
         return "unknown"
+    # Native history pins which installation and edition ran on this page.
+    active, run_page = native_run
+    if installation is None or active != installation or UUID(run_page) != UUID(expected[0]):
+        return "hold"
     page, task, questions = expected
     actual, binding, roots = observed
     if UUID(actual) != UUID(page):
@@ -149,18 +159,18 @@ def inventory(source, baseline, candidates, rows, *, complete, limit):
     Saved maps are independently known page -> confirmed task ID or None.
     Candidates include pages already initialized within this setup window.
     """
-    if complete is not True or limit not in (1, 2) or len(candidates) > limit:
+    if complete is not True or type(limit) is not int or limit not in (1, 2) or len(candidates) > limit:
         return False
-    expected = {}
-    for saved in (baseline, candidates):
-        for page, task in saved.items():
-            key = UUID(page)
-            if key in expected:
-                return False
-            expected[key] = task
+    expected = {UUID(page): task for saved in (baseline, candidates) for page, task in saved.items()}
+    if len(expected) != len(baseline) + len(candidates):
+        return False
+    bindings = [task for task in expected.values() if task is not None]
+    if len(set(bindings)) != len(bindings):
+        return False
+    source_id = UUID(source)
     for parent, page, task, linked in rows:
         key = UUID(page)
-        if (UUID(parent) != UUID(source) or key not in expected or expected.pop(key) != task
+        if (UUID(parent) != source_id or key not in expected or expected.pop(key) != task
                 or (task is None and linked is not False)):
             return False
     return not expected

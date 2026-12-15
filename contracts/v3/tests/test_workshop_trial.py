@@ -155,6 +155,9 @@ class WorkshopTrial(unittest.TestCase):
             self.assertEqual(UUID(old).hex in card, lead)
             self.assertEqual("60 seconds" in card, lead)
             self.assertEqual("physical page" in card, lead)
+            self.assertEqual("scan alone" in card, lead)
+            self.assertNotIn("two-page comparison", card.lower())
+            self.assertIn("original message evidence independently", card)
             self.assertNotIn("Check its title and optional brief in place", card)
             if not lead:
                 self.assertIn("Check your addressed inbox first", card)
