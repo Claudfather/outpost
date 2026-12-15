@@ -25,6 +25,24 @@ Fail the onboarding test if the owner has to register a developer app, copy cred
 
 Personal invitations provide directions for owner-confirmed setup. They confer no access. One-time verified pairing and automatic pickup still require the separate onboarding checks above.
 
+### Projects on Home
+
+The opt-in [planning trial](../setup/project-inbox-trial.md#start-with-an-empty-projects-table) adds **Projects** and **Project messages** to the same Home. Directory binding 1 is an optional projection over Personal 3.0, revision 1. Keep the existing Welcome guide, its four sources and task monitors intact. Do not copy old messages, move participants or create a task to represent a project. Projects with different audiences require separate storage. Filters cannot protect content.
+
+| Source | Field | Meaning |
+| --- | --- | --- |
+| Projects | Project (title), Brief (rich text) | Owner-facing input. A clear title can stand alone. |
+| Projects | Discussion | Reverse relation created by Project on Project messages. |
+| Project messages | Project | One relation to the physical project row, with Discussion as the synced property. |
+| Project messages | project_id (rich text) | Logical project key for each message. |
+| Project messages | Message, From, To, Time and other message fields | Reuse the [v3 message fields](../../contracts/v3/notion-binding.fixture.json) with the changes below. |
+
+Use one-way From and To relations to approved participant pages and Reply to within Project messages. Omit Task and task_id in this trial and project them as null task context. Map submitted_at_exact to the portable instant. Show Project, From, To, Message and Time. Sort by exact time ascending. On Projects show Project, Brief and Discussion. The reverse relation makes the conversation visible from a new project without changing its page body. Keep the human title and brief distinct from technical properties.
+
+Only on first enrollment of a brand-new disposable row, use the canonical UUID spelling of its physical page ID as the initial logical project ID. Each reader saves both values separately. Never derive an existing project's identity again on rename, copy or import. Scope by Outpost and logical project ID, bind the exact sources and check every relation against independently saved participant and message pages. Partition the shared log into validated per-project snapshots. Prior to running the unchanged v3 graph checks, reject ambiguous membership, foreign edges, inconsistent IDs and reversed question routes. A null task never makes a reply portable between projects.
+
+This rehearsal does not authorize general project intake. Ordinary Personal installations still require independent proof of owner selection, original evidence, recoverable reservations and fresh permissions. A declared message is safe to discuss only within its actual grant.
+
 ### Trial evidence
 
 A disposable board trial verified that one existing Notion connection could create the directory, message database and task board and reopen them with custom fields and task notes intact. The trial also identified a timestamp precision issue in the connector. [Live setup evidence and pairing limits](notion-setup-trial.md)

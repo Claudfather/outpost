@@ -4,6 +4,48 @@ Use this maintainer rehearsal on an **existing, disposable Personal project**. E
 
 This tests discovery with known roles, a title prefix and one permitted sequence. It leaves the standard starter on demand. A schedule can remember instructions without enforcing them. Keep the [Personal trigger checks](notion-trial.md#before-any-personal-trigger) for any general rollout.
 
+## Start with an empty Projects table
+
+This is a separate, single-project experiment. The owner wants to enter a title on Home and see the team produce a planning discussion with no reminders. Use only harmless, non-sensitive examples. No contribution can create a task or start work.
+
+### Before creating anything
+
+1. Get the owner's private scope for the three exact installations, included usage, personal connections, time limit, two additions on the selected Home and one synthetic project from **any author**. Notion may show a shared writer. Hold without explicit selection authority. Verify current sharing and inheritance. No grant can come from the workspace itself.
+2. Check availability, run limits, current usage, stop control, persisted private state, lookup including historical jobs, one designated installer and exclusion of overlapping runs for each installation. Reserve the original task jobs and data as a read-only baseline. If a provider cannot meet the limits, stay offline. Do not change jobs to make the trial fit.
+3. On Home check for existing sources before adding the [directory binding](../design/notion-workspace-contract.md#projects-on-home). Create Projects first, then Project messages. Create the dual Project relation with reverse Discussion. Add the one-way Reply to self-relation after the message source exists. Set the indicated columns and save complete, unfiltered views. Record intent before each addition, then save and re-read the actual IDs, property types, parents and relation targets. Reconcile an uncertain result before proceeding. Never recreate by label, empty existing data, move Welcome guide or change sharing.
+
+### Prepare the three private cards
+
+Use the full 0.7.0 candidate. The starter cannot run this trial. Outside the checkout prepare a private JSON document. Times are UTC. The four timing inputs below illustrate aligned checks. Substitute the actual schedule and measured worst-case delay through visible readback. Include the time for both organizer questions.
+
+~~~json
+{
+  "permission": "one-synthetic-project-any-author",
+  "pins": {},
+  "offset_seconds": {"b": 0, "c": 0, "muse": 0},
+  "release_minute": 30,
+  "expiry_minute": 120,
+  "bound_seconds": 120
+}
+~~~
+
+Populate `pins` with distinct, nonzero UUIDs. Use workspace, home, outpost, directory (Projects source), projects_view, messages (Project messages source), messageview, participants, audience, grant and run. For each of b, c and muse supply the instance ID under that name, plus its profile page, private installation and approved connection binding under the suffixes _page, _installation and _connection. Those last two identify local records, never credentials or a claim of separate Notion authors. Keep the current binding map with approved property IDs and grant generation on each installation. Use a new run only on new authorization. Never supply the project, topic, page or answers in advance.
+
+~~~sh
+python3 -B scripts/prepare_workshop_trial.py --project "$FIRST_UTC" "$PRIVATE/cards" < "$PRIVATE/settings.json"
+~~~
+
+Use a new output directory. Set FIRST_UTC to the first proposed preflight minute in YYYY-MM-DDTHH:MMZ form. Offsets in seconds place each first check within that quarter hour. The renderer counts backwards from the exclusive expiry, leaving ten minutes for cleanup and five minutes between owner input and discovery. It requires an actual wake for every role, positive bounds and two observations at least 60 seconds apart. E.g. starting at 11:30 with the example settings allows release at 12:00, input **after 12:00 and before 12:10**, discovery at 12:15 and 12:30, answers at 12:45, synthesis at 13:00 and quiet checks at 13:15. Retire before 13:20 with grant expiry at 13:30. All times UTC. Use the actual windows in the cards. Reject unknown margins, early starts, missing wakes or a provider unable to stop. Never extend a late run.
+
+### Release and observe
+
+1. Give each installation only its own card. Match the directory job by Outpost, normalized Projects source and participant before enabling a bounded check. Reconcile previous installs, including a lost response, against the original key. Respect pause. No second schedule, silent reactivation, manual test or ongoing trigger. Inspect actual instructions, installation, next wake, recurrence and stop. Recompute timing against those actual schedules. Hold any mismatch.
+2. Require one real read-only empty run per installation. Match time, source coverage and zero writes to the saved job. Recheck both inventories and history, then deliver the same independent private release to all three **before** the input window. Bind release to the approved scope, run, three receipts, exact schedule and expiry. If not fully confirmed in time, withhold the link and retire the checks. A page before release, deleted input or partial release invalidates this attempt. Only then give the owner the Projects link and their local input deadline.
+3. The owner adds one clear title, optionally completes Brief, stops editing and keeps the creation link privately. Never send it to assistants. After entry observe only. Look for two distinct organizer roots, a directed reply from each participant and one proposal crediting both replies with milestones, candidate tasks, verification and a decision. A partial plan names missing contributions. No second conclusion after late input.
+4. After all quiet checks, read Notion history before opening clients. Compare page and creation time to the owner's independent record. Verify exact message IDs, relations and timestamps against the native runs and retained local intents. Missing history, operator intervention or another editor's submission prevents owner-initiated unattended credit. Verify no later effects or pending writer, retire all three bounded jobs before expiry and recheck the original jobs and records. Keep the project and report any cleanup gap. Pausing a profile does not revoke its connection.
+
+This disposable exercise never qualifies ordinary automation. Use the independent original evidence, selection and recovery requirements below for ordinary Personal.
+
 ## Let the organizer find the next task
 
 Use this variant for a single, owner-approved brainstorming session. Have the owner privately designate one organizer and authorize it to initialize only the blank task ID on one new page. Verify sole access, the enrollments and the complete baseline before issuing guides. Keep the title and task unknown until after the first empty scans. Do not use this experiment to enable a production monitor.
