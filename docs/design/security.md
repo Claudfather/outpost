@@ -32,3 +32,9 @@ Private network admission is not an application grant. Tailscale ACLs/tags limit
 ## Personal discussion
 
 A shared editor can change a profile, relation, writer label or proof field. Treat the whole board as shared input. Keep current owner policy, original evidence and logical-to-physical bindings independently of those rows. The [Personal fixture](../../contracts/v3/README.md) separates structural import from assessment. Reject a mismatched scope, task, pair, revision or page. Hold an unconfirmed binding, changed key or failed proof for inspection. Never turn a reported read or an editable label into authority. A paused profile may retain direct access through its Notion connection. Test that withdrawal separately from any decision to revoke the underlying connection.
+
+### Interrupted Personal writes
+
+A routine can continue with an in-memory draft despite an empty save. A restored journal can also appear unused. Keep the first reservation independently of editable content and the journal's rollback domain. Compare the committed record from a fresh reader before any post. A matching old reservation permits inspection only. Stop on missing independent evidence, a mismatch or changed permission. If the journal and its witness can both roll back undetected, leave automation off.
+
+The [discussion tests](../../contracts/v3/tests/test_personal.py) interrupt a process before and after a simulated board write and exercise loss, substitution and an identical retry after restore. They model independent evidence and current permission checks. They cannot establish atomic enforcement by a remote writer or recovery on a provider.

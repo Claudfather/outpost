@@ -34,22 +34,35 @@ def initialize(path):
 
 
 def reserve(path, step, question, intent, writer, witness):
-    key = json.dumps(step)
-    parent = digest(question)
+    """Only a new step in both stores may post, even for a byte-identical retry."""
+    encoded = json.dumps([digest(question), intent, writer])
     try:
         with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)) as db, db:
             won = db.execute(
                 "INSERT INTO replies VALUES (?, ?) ON CONFLICT(step) DO NOTHING",
-                (key, json.dumps([parent, intent, writer])),
-            ).rowcount
-            stored, = db.execute("SELECT intent FROM replies WHERE step = ?", (key,)).fetchone()
-            original, reply, expected_writer = json.loads(stored)
-            # Model rollback-independent, owner-controlled evidence. A restore
-            # cannot mint a new intent for a previously witnessed step.
-            if original != parent or witness(step, digest(stored)) is not True:
+                (json.dumps(step), encoded),
+            ).rowcount == 1
+            # Pin the intended bytes independently, never a value read from the journal.
+            # If commit fails after this point, the pin still blocks a second send.
+            if won and witness(step, digest(encoded), create=True) is not True:
                 db.rollback()
                 return None
-            return won == 1, reply, expected_writer
+            return won
+    except sqlite3.Error:
+        return None
+
+
+def recover(path, step, question, witness):
+    """A separate reader must find the exact committed record without creating state."""
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+            stored, = db.execute("SELECT intent FROM replies WHERE step = ?", (json.dumps(step),)).fetchone()
+        if witness(step, digest(stored), create=False) is not True:
+            return None
+        parent, reply, writer = json.loads(stored)
+        if parent != digest(question):
+            return None
+        return reply, writer
     except (sqlite3.Error, ValueError, TypeError):
         return None
 
@@ -59,7 +72,8 @@ def answer(path, route, current, read_question, proof, post, view, witness):
 
     current independently checks actual sharing, active bindings, withdrawal,
     and route retirement. It returns None on any gap. The witness atomically
-    pins or compares one original reservation independently of the reader.
+    creates a pin only if absent (True) or compares without creating (False).
+    The synthetic owner keeps pins outside the journal's rollback domain.
     read_question returns just the scoped question and its linked profiles/task.
     view returns (complete authorized rows or None, independently observed writers).
     """
@@ -105,16 +119,17 @@ def answer(path, route, current, read_question, proof, post, view, witness):
     step = (*route.scope, route.responder, question["message_id"], question["revision"], "answer")
     if eligible() != data:
         return "hold"
-    reservation = reserve(path, step, question, intent, route.writer, witness)
-    if reservation is None:
+    won = reserve(path, step, question, intent, route.writer, witness)
+    if won is None or eligible() != data:
         return "hold"
-    won, original, expected_writer = reservation
+    reservation = recover(path, step, question, witness)
+    if reservation is None or eligible() != data:
+        return "hold"
+    original, expected_writer = reservation
     if won:
+        post(original.copy())
         if eligible() != data:
             return "hold"
-        post(original.copy())
-    if eligible() != data:
-        return "hold"
     readback = view()
     if readback is None:
         return "hold"
