@@ -662,6 +662,16 @@ At 09:37 the organizer returned on schedule and posted a partial recommendation.
 
 For dot, distinguish an unavailable read from an observed edit or an existing answer before considering a new attempt. For Duet, count any owner-approved send separately from scheduled pickup.
 
+### One question for dot
+
+**December 15, 2026 · Eastern time.** The operator set up a [fresh two-party trial](../setup/notion-trial.md#check-one-scheduled-reply) and asked the Grok organizer to begin. The original held reply stayed untouched. The organizer posted a question at 09:54. The scheduled reader had the task and routing details in advance. Nobody supplied the question or reminded the reader. The Mac and clients stayed online.
+
+Notion recorded one linked reply at 10:01:21, about 82 seconds after the scheduled time. The scheduler showed both **Completed** and **No runs yet**. After the reader window ended, dot reported both correct IDs and revision 1 from its existing private receipt. It reported two complete scoped reads, one unchanged question, no prior answer, no board match for its reserved ID, a matching private reservation and a successful readback. Its exact submission field matched the reservation time at 10:01:10. The Notion date property showed 10:01. These are separate observations.
+
+At 10:10:35 Notion recorded one recommendation using the reply. The organizer’s native result described the correct answer and all three rows but did not show the reply ID. The one-time routine showed **Paused** and the recurring monitor stayed on. The operator never relayed the answer. The task, project and Home matched. Notion history showed one writer across the three additions. The bound records passed v3 validation and produced identical SQLite and PostgreSQL projections.
+
+This trial changed the number of questions, the supplied view and the checks recorded privately. It cannot explain the earlier hold or establish inbox-wide coverage. The reader used its existing connection. No package update was part of this test.
+
 ## Reading an update source
 
 On December 15, 2026 the operator asked two existing personal Grok Bots and one fresh Muse side chat to read only [the pinned Codex manifest](https://github.com/Claudfather/outpost/blob/9f6b97c90661ce2592f8b977164ed2c32803a671/.codex-plugin/plugin.json) via existing GitHub access. The prompt excluded board access, settings changes, job runs and installation. All three reported 0.6.4. Muse also counted 922 bytes of returned text, matching the source. Neither Bot returned independent size or blob metadata. No assistant returned the complete archive. This was a prompted source check.
