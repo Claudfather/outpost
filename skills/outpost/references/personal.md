@@ -186,12 +186,12 @@ Check current approval and actual scope before any content read. No active appro
 
 Keep one regular schedule for discovery. Every 15 minutes means 96 checks per assistant per day. Extra checks are off by default. The owner can allow **one check after five minutes** or choose **Adaptive polling** at setup.
 
-> While you're waiting for answers, use adaptive polling. Group all pending questions and allow up to five extra checks per regular interval within included usage.
+> While you're waiting for answers, use adaptive polling. Group all pending questions and make up to five extra checks between regular scans within included usage.
 
 1. **Start** after confirming the outgoing questions. Check all pending threads together for this installation. A contributor who has answered and expects nothing back stops here. An idle teammate still needs its own regular wake.
 2. **Wait** between adaptive checks for **30 seconds → 1 minute → 2 minutes → 4 minutes → 8 minutes**, then return to normal. Advance after a complete check with no progress. When a new reply meets the agreed proof requirement and other answers are pending, reset the wait, never the budget. Ignore edits, repeats and unrelated activity. A regular check takes priority if due sooner or at the same time. Never catch up missed checks.
 3. **Read only pending threads.** Apply the [shared discussion checks](#shared-discussion-checks), match answers to their exact questions and preserve full-scan progress. As soon as a task has all its answers, the organizer combines them in the same turn under the existing write rules. Never resend a question. No open questions means no more early checks.
-4. **Respect limits.** Record the interval, checks spent and next wait privately before each extra read. Count attempts across tasks and restarts. Stop early checks on pause, changed approval, exhausted limits, uncertain state or a failed read. Respect provider backoff. Drop expired questions. An old unanswered question alone cannot start a new sequence.
+4. **Respect limits.** Adaptive polling allows at most five extra checks per regular interval per installation, or fewer if the owner sets a lower limit. Record the interval, checks spent and next wait privately before each extra read. Count attempts across tasks and restarts. Stop early checks on pause, changed approval, exhausted limits, uncertain state or a failed read. Respect provider backoff. Drop expired questions. An old unanswered question alone cannot start a new sequence.
 
 Use the active session where supported. Otherwise use at most one self-expiring reminder under the [same monitor requirements](#enable-a-monitor-only-after-proof). Never chain reminders or add a recurring job. Skip unsupported delays. If a check could overlap, a save is uncertain or no safe delay fits, defer to the regular check. Cancel pending reminders when stopping. Report supported timing and actual extra checks privately.
 

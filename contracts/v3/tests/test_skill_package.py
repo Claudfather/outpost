@@ -15,6 +15,11 @@ from scripts import package_skill as pack
 
 
 class SkillPackage(unittest.TestCase):
+    def guide_section(self, guide, heading):
+        _, marker, section = guide.partition(heading + "\n")
+        self.assertTrue(marker, f"Missing guide section: {heading}")
+        return section.split("\n### ", 1)[0]
+
     def test_personal_capabilities_match_reviewed_fixture(self):
         caps = json.loads((pack.ROOT / pack.CAPABILITIES).read_bytes())
         fixture = load("personal.fixture.json")
@@ -57,8 +62,7 @@ class SkillPackage(unittest.TestCase):
         self.assertEqual(list(schema), list(expected))
         self.assertEqual(schema, expected)
 
-        self.assertIn("### One home\n", guide)
-        home = guide.split("### One home\n", 1)[1].split("\n### ", 1)[0]
+        home = self.guide_section(guide, "### One home")
         self.assertIn(home, pack.build(starter=True).decode())
         rows = [line.strip("| ").split(" | ") for line in home.splitlines()
                 if line.startswith("| ")][2:]
@@ -80,10 +84,11 @@ class SkillPackage(unittest.TestCase):
         self.assertNotRegex(setup, r"\]\((?!#)")
         self.assertNotIn("## Turn on team monitoring", starter)
         heading = "### While waiting for a reply"
-        waiting = guide.split(heading + "\n", 1)[1].split("\n### ", 1)[0]
+        waiting = self.guide_section(guide, heading)
         self.assertIn("one check after five minutes", waiting)
         self.assertIn("30 seconds → 1 minute → 2 minutes → 4 minutes → 8 minutes", waiting)
-        self.assertIn("five extra checks per regular interval", waiting)
+        limits = waiting.partition("**Respect limits.**")[2]
+        self.assertIn("five extra checks per regular interval per installation", limits)
         self.assertIn("regular check takes priority", waiting)
         self.assertIn("reset the wait, never the budget", waiting)
         self.assertNotIn(heading, starter)
