@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from datetime import datetime, timezone
 from io import BytesIO
 import json
 from pathlib import Path
@@ -53,10 +54,13 @@ def stores(root):
     return owner, journal
 
 
-def approve(owner, step, binding, request):
+def approve(owner, step, binding, request, *, deadline=None):
+    expires = int(time.time()) + 300
+    if deadline is not None:
+        expires = min(expires, deadline)
     with closing(sqlite3.connect(owner)) as db, db:
         db.execute("INSERT INTO approvals VALUES (?, ?, ?, ?, 'ready')",
-                   (json.dumps(step), binding, digest(request), int(time.time()) + 300))
+                   (json.dumps(step), binding, digest(request), expires))
 
 
 def launch(root, owner, journal, binding):
@@ -91,15 +95,21 @@ class InstalledHelper(unittest.TestCase):
         self.assertEqual(result.returncode, int(status in ("hold", "denied")))
         return status
 
+    def inspect(self, request=None):
+        return self.run_cli(dict(self.request if request is None else request, op="inspect"))
+
+    def assert_expired(self, request):
+        with closing(sqlite3.connect(self.owner)) as db, db:
+            db.execute("UPDATE approvals SET expires = 0")
+        self.assertEqual(self.inspect(request), "denied")
+        self.assertEqual(self.run_cli(request), "denied")
+
 
 class InstalledReply(InstalledHelper):
     def setUp(self):
         super().setUp()
         self.owner, self.journal, self.binding, self.request = provision(self.root)
         self.command = launch(self.root, self.owner, self.journal, self.binding)
-
-    def inspect(self):
-        return self.run_cli(dict(self.request, op="inspect"))
 
     def test_lost_response_and_concurrent_wakes_leave_one_pending_reply(self):
         self.assertEqual(self.inspect(), "hold")
@@ -145,10 +155,7 @@ class InstalledReply(InstalledHelper):
         self.assertEqual(self.run_cli('{"op":"reserve","op":"inspect"}'), "denied")
         self.assertEqual(self.run_cli("x" * 10000), "denied")
         self.assertEqual(self.run_cli(), "reserved")
-        with closing(sqlite3.connect(self.owner)) as db, db:
-            db.execute("UPDATE approvals SET expires = 0")
-        self.assertEqual(self.inspect(), "denied")
-        self.assertEqual(self.run_cli(), "denied")
+        self.assert_expired(self.request)
 
     def test_incomplete_control_or_changed_journal_holds(self):
         self.assertEqual(self.run_cli(), "reserved")
@@ -195,12 +202,21 @@ class InstalledReply(InstalledHelper):
         self.assertEqual(self.inspect(), "hold")
 
 
+def instant(seconds):
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
 class InstalledOrganizer(InstalledHelper):
     def setUp(self):
         super().setUp()
         self.owner, self.journal = stores(self.root)
         self.data = load("personal.fixture.json")
         self.question, self.answer = self.data["messages"][2:4]
+        start = int(time.time()) - 60
+        self.deadline = start + 180
+        self.question["submitted_at"] = instant(start)
+        self.answer["submitted_at"] = instant(start + 10)
+        self.note_time = instant(start + 30)
         self.data.update(messages=[], observations=[])
         self.data["participants"].append(dict(self.data["participants"][1], instance_id=str(uuid4())))
         organizer, *self.peers = [p["instance_id"] for p in self.data["participants"]]
@@ -216,21 +232,22 @@ class InstalledOrganizer(InstalledHelper):
         # Synthetic owner picks the plan and supplies the exact approved evidence.
         purpose = "note" if answers else "question"
         mid = str(uuid4())
-        body = "Check the launch day?" if peer == self.peers[0] else "Can we publish Thursday?"
         root = dict(self.question, task_id=task["task_id"], recipient_id=peer, message_id=mid,
-                    thread_id=mid, purpose=purpose, writer=None, body="Both sources agree." if answers else body)
+                    thread_id=mid, purpose=purpose, writer=None)
         if answers:
-            root["submitted_at"] = "2026-12-12T09:15:00.000Z"
+            root.update(body="Both sources agree.", submitted_at=self.note_time)
+        else:
+            root["body"] = "Check the launch day?" if peer == self.peers[0] else "Can we publish Thursday?"
         validate(dict(self.data, messages=[*self.data["messages"], root]))
         OPERATIONS.validate({**self.scope, **{k: self.data[k] for k in EDITION},
                              "op": "discuss", "record": root})
-        context = [self.discussion, task, self.peers, "2026-12-12T09:30:00.000Z", answers]
+        context = [self.discussion, task, self.peers, instant(self.deadline), answers]
         request = dict(self.scope, task_id=task["task_id"], recipient_id=peer, purpose=purpose,
                        revision=1, message_id=mid, context_sha256=digest(context), message_sha256=digest(root))
         step = (*self.scope.values(), task["task_id"], self.discussion, purpose)
         if not answers:
             step += (peer,)
-        approve(self.owner, step, self.binding, request)
+        approve(self.owner, step, self.binding, request, deadline=None if answers else self.deadline)
         return dict(request, op="reserve"), root
 
     def race(self, request):
@@ -239,15 +256,19 @@ class InstalledOrganizer(InstalledHelper):
             other["recipient_id"] = self.peers[1]
         with ThreadPoolExecutor(4) as pool:
             results = list(pool.map(self.run_cli, [request, other, request, request]))
+        self.assertEqual(results[1], "denied")
         self.assertCountEqual(results, ["reserved", "pending", "pending", "denied"])
-        self.assertEqual(self.run_cli(dict(request, op="inspect")), "pending")
+        self.assertEqual(self.inspect(request), "pending")
         self.assertEqual(self.run_cli(request), "pending")
 
-    def questions_and_answers(self, task):
+    def questions_and_answers(self, task, *, race=False):
         answers = []
         for peer in self.peers:
             request, root = self.proposal(task, peer)
-            self.race(request)
+            if race:
+                self.race(request)
+            else:
+                self.assertEqual(self.run_cli(request), "reserved")
             answer = dict(self.answer, task_id=task["task_id"], sender_id=peer, message_id=str(uuid4()),
                           thread_id=root["message_id"], parent_id=root["message_id"],
                           attribution="declared", evidence_ref=None)
@@ -258,16 +279,17 @@ class InstalledOrganizer(InstalledHelper):
     def test_two_tasks_with_the_same_title_one_question_per_peer_and_one_summary_per_task(self):
         self.data["tasks"].append(dict(self.task, task_id=str(uuid4())))
         for task in self.data["tasks"]:
-            answers = self.questions_and_answers(task)
+            answers = self.questions_and_answers(task, race=True)
             request, note = self.proposal(task, self.peers[0], answers)
             self.assertEqual(self.run_cli(dict(request, context_sha256=digest(answers[:1]))), "denied")
             self.race(request)
             self.data["messages"].append(note)
         validate(self.data)
         with closing(sqlite3.connect(self.journal)) as db:
-            saved = db.execute("SELECT intent FROM replies").fetchall()
-            self.assertEqual(len(saved), 6)
-            self.assertNotIn("launch", str(saved))
+            saved = db.execute("SELECT step, intent FROM replies").fetchall()
+            self.assertCountEqual([json.loads(step)[4] for step, _ in saved], ["question"] * 4 + ["note"] * 2)
+            for message in self.data["messages"]:
+                self.assertNotIn(message["body"], str(saved))
 
     def test_replaced_owner_approval_cannot_reopen_question_or_retarget_summary(self):
         answers = self.questions_and_answers(self.task)
@@ -283,18 +305,16 @@ class InstalledOrganizer(InstalledHelper):
     def test_changed_plan_wrong_mode_unselected_or_expired_cannot_consume(self):
         request, _ = self.proposal(self.task, self.peers[0])
         self.assertEqual(self.run_cli(request, self.command[:-2]), "denied")
-        self.assertEqual(self.run_cli(request, [*self.command[:-1], str(uuid4())]), "denied")
+        for other in (str(uuid4()), "x" * 36):
+            self.assertEqual(self.run_cli(request, [*self.command[:-1], other]), "denied")
         for change in ({"task_id": str(uuid4())}, {"recipient_id": str(uuid4())},
                        {"message_id": str(uuid4())}, {"message_sha256": digest("edited")},
                        {"context_sha256": digest("changed brief")}, {"revision": 2}, {"revision": True},
                        {"purpose": "note"}, {"op": "claim"}, {"discussion": self.discussion}):
             self.assertEqual(self.run_cli(request | change), "denied")
-        self.assertEqual(self.run_cli(dict(request, op="inspect")), "hold")
+        self.assertEqual(self.inspect(request), "hold")
         self.assertEqual(self.run_cli(request), "reserved")
-        with closing(sqlite3.connect(self.owner)) as db, db:
-            db.execute("UPDATE approvals SET expires = 0")
-        self.assertEqual(self.run_cli(request), "denied")
-        self.assertEqual(self.run_cli(dict(request, op="inspect")), "denied")
+        self.assert_expired(request)
 
     def test_lost_journal_cannot_repeat_the_question(self):
         question, _ = self.proposal(self.task, self.peers[0])
@@ -304,9 +324,8 @@ class InstalledOrganizer(InstalledHelper):
         self.assertEqual(self.run_cli(question), "hold")
 
     def test_expiry_before_first_scan_leaves_no_reservation(self):
+        self.deadline = int(time.time())
         question, _ = self.proposal(self.task, self.peers[0])
-        with closing(sqlite3.connect(self.owner)) as db, db:
-            db.execute("UPDATE approvals SET expires = unixepoch()")
         self.assertEqual(self.run_cli(question), "denied")
         with closing(sqlite3.connect(self.journal)) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM replies").fetchone()[0], 0)

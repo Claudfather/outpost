@@ -19,7 +19,10 @@ HEX = re.compile("[0-9a-f]{64}")
 
 
 def valid_id(value):
-    return type(value) is str and len(value) == 36 and str(UUID(value)) == value
+    try:
+        return type(value) is str and len(value) == 36 and str(UUID(value)) == value
+    except ValueError:
+        return False
 
 
 def valid(request, extra_id, hashes, *extra):
