@@ -182,6 +182,16 @@ Use the [inbox procedure](#check-the-inbox-or-answer-by-hand) and shared write c
 - **Contributor** — For each eligible, unexpired question addressed to this instance, follow [Contributor check](#contributor-check) on its linked task. Review the saved answer before replying. Never respond to another assistant’s inbox, a note, a receipt or a reply.
 - **Everyone** — Continue after the first completed discussion. Preserve pending work across restarts. Reconcile interrupted scans before advancing progress. Stay quiet on empty checks. Report permission, usage or coverage gaps privately. Monitoring never authorizes claiming, executing, closing or reassigning tasks.
 
+### While waiting for a reply
+
+Keep the normal inbox schedule. A check every 15 minutes means 96 checks per assistant per day. For a faster exchange, the owner can also say at setup:
+
+> While you're working with someone and expecting an answer, you may check once more after five minutes. Group pending questions into one check and stay within included usage.
+
+Count that extra check separately. Only use it after a confirmed send, with the owner's approval and enough time before the next regular check. Read just the pending threads. Check in the active session or use one native, self-expiring reminder if it meets the [same monitor requirements](#enable-a-monitor-only-after-proof). Never start another recurring job.
+
+Use the [same checks](#what-to-do-on-every-check) and saved progress. Skip answered or expired questions. Cancel the extra check when none remain, the regular check starts, approval changes, monitoring pauses or the usage limit is reached. If you can't prevent overlap or tell whether a reminder was saved, leave it to the regular check. Never chain reminders or resend a question to get attention.
+
 ### First setup of a title-only page
 
 In an owner-authorized setup rehearsal with one designated initializer, initialize only the blank `task_id` of the one new owner-supplied page. Reject a prefilled ID on first sight. Verify its pinned Tasks parent, unchanged title, empty ID, no message links and no prior attempt. Save the page and a fresh unique lowercase UUID privately. Recheck immediately. Set only that property once, then fetch and verify the same page, title and ID. On later scans require that saved binding. Never overwrite an ID or edit the title, body, status or other fields. Stop on contention, error or uncertainty. Ordinary discussion permission cannot initialize anything.

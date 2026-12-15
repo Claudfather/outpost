@@ -79,6 +79,8 @@ class SkillPackage(unittest.TestCase):
         self.assertIn(guide.replace("](capabilities.json)", "](#catalog)"), setup)
         self.assertNotRegex(setup, r"\]\((?!#)")
         self.assertNotIn("## Turn on team monitoring", starter)
+        self.assertIn("### While waiting for a reply\n", guide)
+        self.assertNotIn("### While waiting for a reply", starter)
         self.assertIn("## Enable a monitor only after proof", setup)
         self.assertIn("until paused", setup)
         self.assertIn("one question per selected recipient", setup)
