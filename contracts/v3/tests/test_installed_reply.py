@@ -121,6 +121,7 @@ class InstalledReply(unittest.TestCase):
         for field in ("outpost_id", "project_id", "recipient_id", "message_id", "reply_id"):
             self.assertEqual(self.run_cli(dict(self.request, **{field: "00000000-0000-4000-8000-00000000abcd"})),
                              "denied")
+        self.assertEqual(self.run_cli(dict(self.request, project_id="x" * 36)), "denied")
         for change in ({"op": "claim"}, {"op": "report_pickup"}, {"revision": True}, {"revision": 2},
                        {"reply_sha256": "a" * 64}, {"question_sha256": "b" * 64},
                        {"body": "private data"}, {"owner": str(self.owner)}, {"path": "outside"}):

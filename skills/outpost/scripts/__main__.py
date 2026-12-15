@@ -20,12 +20,18 @@ HASHES = ("question_sha256", "reply_sha256")
 HEX = re.compile("[0-9a-f]{64}")
 
 
+def valid_id(value):
+    try:
+        return type(value) is str and len(value) == 36 and str(UUID(value)) == value
+    except ValueError:
+        return False
+
+
 def valid(request):
     return (type(request) is dict and request.keys() == {*IDS, *HASHES, "revision", "op"}
             and request["op"] in ("reserve", "inspect")
             and type(request["revision"]) is int and 1 <= request["revision"] <= 2147483647
-            and all(type(request[k]) is str and len(request[k]) == 36
-                    and str(UUID(request[k])) == request[k] for k in IDS)
+            and all(valid_id(request[k]) for k in IDS)
             and request["message_id"] != request["reply_id"]
             and all(type(request[k]) is str and HEX.fullmatch(request[k]) for k in HASHES))
 
@@ -77,8 +83,8 @@ def check(request, owner, journal, binding):
             question = request["question_sha256"]
             intent = {"message_id": request["reply_id"], "sha256": request["reply_sha256"]}
             won = False
-            if request["op"] == "reserve" and pin == "ready":
-                won = reserve(journal, step, question, intent, binding, witness)
+            if request["op"] == "reserve":
+                won = reserve(journal, step, question, intent, binding, witness, ready=pin == "ready")
                 if won is None:
                     return "hold"
             if recover(journal, step, question, witness) != (intent, binding):
@@ -110,7 +116,18 @@ def main():
     if settings.mcp:
         from mcp.server.fastmcp import FastMCP
 
-        server = FastMCP("Outpost Personal", log_level="ERROR")
+        from mcp.types import TextContent
+
+        class ReplyServer(FastMCP):
+            async def call_tool(self, name, arguments):
+                # FastMCP can discard extra arguments or parse a JSON string as an object.
+                # Check the envelope before either conversion can change the request.
+                if name == "outpost_reply" and (type(arguments) is not dict
+                        or arguments.keys() != {"request"} or type(arguments["request"]) is not dict):
+                    return [TextContent(type="text", text="denied")], {"result": "denied"}
+                return await super().call_tool(name, arguments)
+
+        server = ReplyServer("Outpost Personal", log_level="ERROR")
         server.tool()(outpost_reply)
         server.run(transport="stdio")
         return
