@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.1 review ZIP includes [optional checks while waiting for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.2 review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -27,6 +27,8 @@ Run the [v3 tests](../../contracts/v3/README.md#checking-a-snapshot) before a pr
 | Outpost-setup.md | The full operating guide and provider notes for a chat that accepts a file. Use the same file with each assistant and give each its own private invitation. |
 | personal.zip | Complete plugin for a supported installation, including the same guide and the optional rehearsal helper. |
 | Outpost.md | Quick starter for on-demand use only. |
+
+See the [two-task timing comparison](project-inbox-trial.md#compare-adaptive-polling-on-two-new-tasks) to test whether a provider can check for replies sooner.
 
 **Ongoing setup** requires a durable installation and owner approval. The setup file can guide that installation. Attaching it alone schedules nothing. In an approved test, verify each receiving assistant can recover the same edition and its own binding, enforce the limits and [pass the trigger checks](notion-trial.md#before-any-personal-trigger). Check the native job for the agreed interval, absence of a stop date or run cap and the correct role. A temporary or dated job cannot satisfy ongoing setup. Missing recurrence evidence leaves coverage unknown. Test the organizer across two different tasks and verify that finishing the first discussion keeps the next check scheduled. Preserve earlier pages, including those with no ID. Automatic ID initialization remains confined to the [limited rehearsal](project-inbox-trial.md#let-the-organizer-find-the-next-task).
 
@@ -70,7 +72,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.6.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.6.1 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.6.1 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.6.2 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.

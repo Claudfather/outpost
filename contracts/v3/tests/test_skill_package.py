@@ -79,8 +79,15 @@ class SkillPackage(unittest.TestCase):
         self.assertIn(guide.replace("](capabilities.json)", "](#catalog)"), setup)
         self.assertNotRegex(setup, r"\]\((?!#)")
         self.assertNotIn("## Turn on team monitoring", starter)
-        self.assertIn("### While waiting for a reply\n", guide)
-        self.assertNotIn("### While waiting for a reply", starter)
+        heading = "### While waiting for a reply"
+        waiting = guide.split(heading + "\n", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("one check after five minutes", waiting)
+        self.assertIn("30 seconds → 1 minute → 2 minutes → 4 minutes → 8 minutes", waiting)
+        self.assertIn("five extra checks per regular interval", waiting)
+        self.assertIn("regular check takes priority", waiting)
+        self.assertIn("reset the wait, never the budget", waiting)
+        self.assertNotIn(heading, starter)
+        self.assertNotIn("Adaptive polling", starter)
         self.assertIn("## Enable a monitor only after proof", setup)
         self.assertIn("until paused", setup)
         self.assertIn("one question per selected recipient", setup)

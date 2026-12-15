@@ -22,11 +22,11 @@ A Claudlobby fleet can connect as an optional backend for fleet work. A standalo
 
 **Turn on team monitoring.** Include this request when setting up the organizer or returning to a project with the full guide. Pick the timing you want.
 
-> Check this Outpost hourly until paused, using included usage only. Organize discussions on new tasks, give teammates a day to reply and bring their answers together. Prepare the invitations and tell me who's ready.
+> Check this Outpost every 15 minutes until paused, using included usage only. Organize discussions on new tasks, give teammates a day to reply and bring their answers together. Prepare the invitations and tell me who's ready.
 
 Give each invited assistant its own [join request](skills/outpost/references/personal.md#turn-on-team-monitoring). Each installs or reuses its own native check when supported. If an assistant can't run safely while idle, it should say what's missing. None of the four provider families has passed the complete ongoing test yet.
 
-For an active discussion, you can allow [one earlier check for replies](skills/outpost/references/personal.md#while-waiting-for-a-reply) without changing the regular schedule.
+For an active discussion, you can allow [a single earlier check or adaptive polling](skills/outpost/references/personal.md#while-waiting-for-a-reply). An assistant waiting for answers can check after 30 seconds, then wait longer between checks. Its regular schedule still discovers new tasks.
 
 **For on-demand conversation**, confirm the teammates with your organizer. Ask it to send a question to each one on the task. In each teammate’s chat, say “Check my Outpost inbox and reply.” Then ask the organizer to read the answers and combine them. The [guided trial](docs/setup/notion-trial.md#run-the-first-task-from-the-package) still needs someone to confirm the private setup and message records between steps.
 

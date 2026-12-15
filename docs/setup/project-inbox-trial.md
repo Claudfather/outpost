@@ -14,6 +14,14 @@ Use this variant for a single, owner-approved brainstorming session. Have the ow
 4. Tell the owner when to add one ordinary task in **Home → Tasks**. Give an explicit local deadline that leaves time for the next scan and any observed delays. B can begin only before minute 55. The remainder of the 90 minutes allows replies and a recommendation. A clear title suffices. Leave its ID empty. No title prefix, copy of the task, attached view, predetermined question, role assignment on the page or chat kickoff. Watch **Recent messages**, which links every contribution to the task.
 5. Check the original title, body and earlier pages remain intact, only one fresh ID was initialized, and selected peers received different questions. Match receipts to exact replies and one recommendation. After 25 minutes missing input must remain visible. Report partial participation separately. No follow-up posts to coax a response. Retain this page and clean up as below using the correct scheduler for each participant.
 
+### Compare adaptive polling on two new tasks
+
+Use this separate rehearsal only with explicit approval for two new pages, the three roles, the extra checks and the usage limit. Keep the same organizer, two contributors and regular intervals as the comparison run. The single-task renderer above does not prepare this variant.
+
+1. In each private setup conversation, update the existing recurring job in place with the [reply guidance](../../skills/outpost/references/personal.md#while-waiting-for-a-reply) and the approved adaptive choice. Keep the exact binding and pause controls. Preserve the earlier journal and exclude every current task by page ID, including blank IDs. Stop on a partial inventory, uncertain replacement or duplicate job.
+2. Confirm each scheduled run sees the baseline with no writes. Record the delays the provider can support. Only then have the owner add two fresh titles under **Home → Tasks**. The organizer alone may fill the two blank IDs once each. Keep both discussions independent, with one question per contributor, one reply each and one recommendation per task. No hints or manual runs.
+3. Read the board before checking native reports. Compare creation to first question and last reply to recommendation per task using Notion history. Count actual extra reads across both tasks and record provider delays, unsupported waits, usage if visible and any duplicates. Confirm later checks preserve prior discussions. Keep permission to post separate from continued monitoring. Return to ordinary checks on completion and retire any temporary reminder.
+
 ### If no discussion appears
 
 Compare the Home view with the underlying Tasks source, including blank IDs, and check the page creation time. Keep these outcomes separate.
