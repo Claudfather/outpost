@@ -23,12 +23,24 @@ async def exercise(folder, request, command):
         if [tool.name for tool in tools.tools] != ["outpost_reply"]:
             raise AssertionError("unexpected tool list")
         results = []
-        for data in (dict(request, op="claim"), dict(request, project_id=request["message_id"]),
-                     request, dict(request, op="inspect"), request):
-            reply = await client.call_tool("outpost_reply", {"request": data})
+        attempts = [
+            {"request": request, "op": "inspect"},
+            {"request": json.dumps(request)},
+            {},
+            {"request": dict(request, project_id="x" * 36)},
+            {"request": dict(request, op="claim")},
+            {"request": dict(request, project_id=request["message_id"])},
+            {"request": request},
+            {"request": dict(request, op="inspect")},
+            {"request": request},
+        ]
+        for arguments in attempts:
+            reply = await client.call_tool("outpost_reply", arguments)
             if reply.isError:
                 raise AssertionError("tool failed")
             part, = reply.content
+            if reply.structuredContent != {"result": part.text}:
+                raise AssertionError("status representations disagree")
             results.append(part.text)
         return results
 
@@ -42,7 +54,7 @@ class ReplyMCP(unittest.TestCase):
             owner, journal, binding, request = provision(root)
             command = launch(root, owner, journal, binding)
             results = asyncio.run(asyncio.wait_for(exercise(root, request, command), timeout=30))
-            self.assertEqual(results, ["denied", "denied", "reserved", "pending", "pending"])
+            self.assertEqual(results, ["denied"] * 6 + ["reserved", "pending", "pending"])
             cli = subprocess.run(command, cwd=root, input=json.dumps(request), text=True,
                                  capture_output=True, timeout=10, check=True)
             self.assertEqual(json.loads(cli.stdout), {"status": "pending"})

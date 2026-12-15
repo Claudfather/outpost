@@ -134,7 +134,18 @@ def main():
     if settings.mcp:
         from mcp.server.fastmcp import FastMCP
 
-        server = FastMCP("Outpost Personal", log_level="ERROR")
+        from mcp.types import TextContent
+
+        class ReplyServer(FastMCP):
+            async def call_tool(self, name, arguments):
+                # FastMCP can discard extra arguments or parse a JSON string as an object.
+                # Check the envelope before either conversion can change the request.
+                if name == "outpost_reply" and (type(arguments) is not dict
+                        or arguments.keys() != {"request"} or type(arguments["request"]) is not dict):
+                    return [TextContent(type="text", text="denied")], {"result": "denied"}
+                return await super().call_tool(name, arguments)
+
+        server = ReplyServer("Outpost Personal", log_level="ERROR")
         server.tool()(outpost_reply)
         server.run(transport="stdio")
         return

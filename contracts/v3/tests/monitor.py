@@ -46,7 +46,12 @@ def enroll(installed, approved, qualified, lookup, create_once, now):
     create_once must conditionally create by binding under current approval,
     including after an uncertain response. Use None when unavailable.
     """
-    if installed is None or approved() != installed:
+    def matches(snapshot):
+        # Dataclass equality alone treats True and 1.0 as one second.
+        return (isinstance(snapshot, Installation) and type(snapshot.target.interval) is int
+                and snapshot == installed)
+
+    if installed is None or not matches(approved()):
         return "hold"
     target = installed.target
     fields = (*target.key, target.installation, target.connection, installed.package,
@@ -54,19 +59,19 @@ def enroll(installed, approved, qualified, lookup, create_once, now):
     if (not all(isinstance(field, str) and field.strip() for field in fields)
             or type(target.interval) is not int or target.interval <= 0):
         return "hold"
-    if qualified != installed or create_once is None:
+    if not matches(qualified) or create_once is None:
         return "on_demand"
 
     jobs = lookup(target.key)
     if jobs == ():
-        if approved() != installed:
+        if not matches(approved()):
             return "hold"
         try:
             create_once(target)
         except TimeoutError:
             pass  # Inspect even if the provider never returned the job ID.
         jobs = lookup(target.key)
-    if approved() != installed:
+    if not matches(approved()):
         return "hold"
     if not jobs:
         return "unknown"
