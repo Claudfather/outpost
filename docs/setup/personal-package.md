@@ -2,6 +2,22 @@
 
 Use this maintainer check before trying a live project. The review package supplies the operating guide and capability catalog. The owner chooses the workspace and approves each assistant separately. Leave polling off. Never put a binding or personal information in the shared package.
 
+## Where the inbox check lives
+
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. This 0.1.1 review ZIP is guidance only. It has no executable hooks, scheduler, credentials or persistent state. The earlier live tests used 0.1.0.
+
+| Component | Responsibility | What to observe |
+| --- | --- | --- |
+| Installed guide and model | Understand the question and draft a response from approved project material. | A fresh conversation finds the right guide and its own private binding. |
+| Enrollment | Match one native job to the Outpost, project and participant. Reconcile an interrupted setup before creating anything. | Repeat installation and a compatible upgrade preserve one job and respect pause. |
+| Provider scheduler | Wake the specific recipient on the approved schedule. Startup and resume hooks may also ask for a check. | Inspect the actual target and next run, then match two fresh unattended replies to native runs. |
+| Outpost write checks | Require current scope, the exact recipient and revision, a durable reservation and independent readback. | Race wake-ups and a manual answer, interrupt the writer and recover without posting twice. |
+| Notion | Keep the project, profiles, messages, pickup reports and task discussion readable. | Inspect the actual row, links and writer. A successful wake proves none of these. |
+
+For Grok, start with one [scheduled routine](https://docs.grok.com/grok-bot/skills-routines-and-automations) per enrolled Bot on the project. The [native trigger list](https://docs.grok.com/grok-bot/routine-triggers) did not list Notion on December 13, 2026. The [one-time rehearsal](https://github.com/Claudfather/outpost/blob/9a7d7710e4d75de218c321fa0767b8a6f4c835b2/docs/design/provider-validation.md#scheduled-return-on-grok) left scope enforcement and durable recovery open. Keep recurring jobs off.
+
+Run the [v3 tests](../../contracts/v3/README.md#checking-a-snapshot) before a provider trial. The [setup fixture](../../contracts/v3/tests/monitor.py) compares the installed target with independent current approval and the exact setup that passed the [scope and restart checks](notion-trial.md#before-any-personal-trigger). It assumes an atomic create or equivalent protected coordination. Missing proof leaves setup on demand. A lost response requires native readback. Only a matching active job with a next run inside the window counts as scheduled. This result says nothing about the last complete scan, proof status or whether old jobs have stopped. Test those separately [on the installed route](notion-trial.md#installed-and-idle-checks).
+
 ## Prepare a local copy
 
 Start in the reviewed repository on a disposable profile with Python 3.12. Set `TRIAL_DIR` to an empty, private directory outside the checkout. Keep the extracted folder at its original location while the local marketplace is configured.
@@ -35,6 +51,17 @@ claude plugin list --json
 ```
 
 Close the CLI. Start a fresh process outside the project and repeat the list command. Require one enabled Outpost entry. Compare the installed guide, catalog and notices against the trusted archive. The December 13, 2026 disposable test used Codex CLI 0.177.4 and Claude Code 2.1.346. Both listed 0.1.0 and retained the ten original files. A fresh Codex app server also listed the enabled `outpost:outpost` skill. These checks used empty local profiles without a model session, workspace connection or account changes.
+
+## Repeat a local guide update
+
+On an isolated test profile, start with the reviewed 0.1.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. For this exercise both archives have exactly the same ten paths. Replace the files in the disposable marketplace folder with the verified 0.1.1 files. Keep private settings outside it.
+
+- In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
+- In Claude Code, run `claude plugin update outpost@outpost-dev`.
+
+List from a fresh process outside the checkout, repeat the update and list again. Match exactly one enabled Outpost entry, the new version and every file at the reported installation path and local source. Treat old cache directories separately from active entries.
+
+On December 13, 2026, Codex CLI 0.177.4 and Claude Code 2.1.346 each listed 0.1.0, then 0.1.1 twice. Both final caches and both sources matched all ten candidate files. Claude also reported reading from the local source folder. The operator initiated each update. These local profiles contained no Outpost enrollment or schedule. Automatic updates, discovery by a model and preservation of a real monitor remain untested.
 
 ## Test whether the assistant can return
 
