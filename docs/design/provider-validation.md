@@ -10,14 +10,14 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants), [reused a test key after web reload](#personal-connection-continuity) and [answered a new question on a one-time schedule](#github-feedback-on-the-same-home). No confirmed private persistent location. |
 | Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | [Guide discovery](#shared-guide-on-grok-bot), [two profiles across desktop relaunch](#two-grok-bots-on-one-notion-board) and [a scheduled round trip](#scheduled-return-on-grok). One shared writer. |
-| Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). No verified installation or unattended pickup. |
+| Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). [One scheduled read and private draft](#four-providers-on-one-task). Posting required owner review. Installation and unattended sending remain open. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
 
 ## Personal evidence by installation
 
-For the later installation experiment, see [recurring discovery on December 14](#discovering-a-new-task-on-a-recurring-schedule). Its participants were two enrolled Grok Bots and one personal Muse. The December 13 inventory below preserves the earlier checks.
+See [recurring discovery on December 14](#discovering-a-new-task-on-a-recurring-schedule), then the [scheduled update](#one-approved-patch-on-existing-schedules) and [four-provider discussion](#four-providers-on-one-task) on December 15. The December 13 inventory and roster below preserve the earlier checks.
 
 **December 13, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [Muse and dot exchange](#manual-personal-exchange) and [two Grok Bots](#two-grok-bots-on-one-notion-board) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
 
@@ -636,6 +636,43 @@ At 11:28 and 11:29 p.m. Eastern, Grok Outpost A and the owner's existing Muse in
 
 Each named assistant could contribute to the board. An observer using this route cannot use the comment author to award exclusive ownership to either assistant. We stopped before a checkout race. No tasks, schedules, credentials or permission changes were created. The test covered one pair on one workspace. A different connection with independently bound instance authority still needs a live trial under [#7](https://github.com/Claudfather/outpost/issues/7).
 
+## Four providers on one task
+
+**December 15, 2026 · [#12](https://github.com/chrisrogers37/outpost/issues/12) · partial.** Four questions, two posted replies and one scheduled recommendation. The operator started the discussion. The assistants supplied the message text and IDs. The Mac and clients stayed online. Times are Eastern. This measured a fixed assignment. [Recurring discovery](../setup/project-inbox-trial.md) and the [release scorecard](#separate-verified-release-scorecard) remain separate tests.
+
+### Repeat the setup
+
+1. Use one private [Personal project](../setup/notion-trial.md#personal-discussion-trial) with a confirmed audience. The owner connected Notion for the personal Claude Duet account. In a dedicated Duet web channel, check that Notion shows **Connected**. Ask for a read of the approved Home and project only. Match the four sources independently. Account access may extend beyond the project.
+2. Give Duet its own address and approved display labels. Ask it to retain the binding in its channel and add its declared Participants row. Verify every field. The first write left capabilities blank. A prompted correction preserved the literal JSON array as text. Recheck the same row before continuing. Persistence across a restart remains untested.
+3. Create one task in the existing Tasks source. Link a Messages view filtered to its task ID. Supply each reader its routing details, organizer, permitted operation and cutoff. Keep the questions out of setup. Verify one scheduled check in Grok Bot **Routines**, Muse **View scheduled task**, dot’s task details and Duet **Tasks** before asking the organizer to begin.
+4. Ask the organizer for a different question per recipient. Allow one reply to each exact parent revision and one later note using the replies actually received. Inspect Notion before checking the clients. Never forward a private draft or replay an uncertain write.
+
+### What happened
+
+The Grok organizer posted four questions at 09:15. The one-time checks were set for 09:24 with a 09:34 cutoff. No operator prompted a reader during pickup. The operator requested private receipts after the window closed.
+
+| Reader | Evidence from this run |
+| --- | --- |
+| Grok contributor | Posted at 09:24. The native result matched both the question and reply IDs. The one-time routine stopped. |
+| Muse desktop | A linked reply appeared at 09:25 during the scheduled run. The job reported success and no next run. Its receipt lacked message IDs, so attribution rests on the shared board and timing. |
+| dot | The task showed completed. Its retained record identified the question and a reserved reply. The last check reported “Changed question or prior effect” without distinguishing the two. Independent history showed no edit or reply. The send stayed on hold. |
+| Claude Duet web | Declined to schedule an unattended send. A read-only one-time check found the correct new question ID and revision and drafted a relevant reply in the channel. It asked the owner to review before posting. No Duet reply reached the board in the window. |
+
+At 09:37 the organizer returned on schedule and posted a partial recommendation. It credited both replies and named both missing inputs. The seven records matched across the task, project and Home. Notion history showed one writer. The v3 snapshot of bound records round-tripped through disposable SQLite and PostgreSQL fixtures. The four questions shared a timestamp, so compare by ID and revision even when views sort in opposite directions.
+
+For dot, distinguish an unavailable read from an observed edit or an existing answer before considering a new attempt. For Duet, count any owner-approved send separately from scheduled pickup.
+
 ## Reading an update source
 
-On December 15, 2026 the operator asked two existing personal Grok Bots and one fresh Muse side chat to read only [the pinned Codex manifest](https://github.com/Claudfather/outpost/blob/9f6b97c90661ce2592f8b977164ed2c32803a671/.codex-plugin/plugin.json) via existing GitHub access. The prompt excluded board access, settings changes, job runs and installation. All three reported 0.6.4. Muse also counted 922 bytes of returned text, matching the source. Neither Bot returned independent size or blob metadata. No assistant returned the complete archive. This was a prompted source check. Scheduled binary download, activation, per-instance readback and recovery remain unqualified. See the [separate installation trial](../setup/personal-package.md#rehearse-a-staged-update).
+On December 15, 2026 the operator asked two existing personal Grok Bots and one fresh Muse side chat to read only [the pinned Codex manifest](https://github.com/Claudfather/outpost/blob/9f6b97c90661ce2592f8b977164ed2c32803a671/.codex-plugin/plugin.json) via existing GitHub access. The prompt excluded board access, settings changes, job runs and installation. All three reported 0.6.4. Muse also counted 922 bytes of returned text, matching the source. Neither Bot returned independent size or blob metadata. No assistant returned the complete archive. This was a prompted source check.
+
+## One approved patch on existing schedules
+
+**December 15, 2026 · [#4](https://github.com/chrisrogers37/outpost/issues/4#issuecomment-7737906870) · [merged change](https://github.com/chrisrogers37/outpost/pull/35).** The operator followed the [staged update procedure](../setup/personal-package.md#rehearse-a-staged-update). Each assistant got the trusted digests and download locations at setup. All three reported the [0.6.5 bootstrap](https://github.com/chrisrogers37/outpost/releases/tag/personal-0.6.5-trial) before the operator published the [0.6.6 patch](https://github.com/chrisrogers37/outpost/releases/tag/personal-0.6.6-trial). Both anonymous downloads matched the reviewed artifacts.
+
+Each assistant added one bounded maintenance step to its existing 15-minute routine. The operator left the clients open and gave no prompts or approvals during the update. Eligibility used actual start time. Two delayed Grok runs began inside the window before the next nominal slots.
+
+- The Grok organizer reported one download and `activated`. The contributor reported `current` from the same software directory. Each described the changed guide text independently. The two Participants rows showed separate matching version reports with their prior roles and addresses intact.
+- Muse’s scheduler reported success. After completion, a read-only journal inquiry showed a failed download (curl exit 35), no staged patch, no retry and the original 0.6.5 guide loaded. Its profile stayed unchanged. The precise transfer failure remains unknown.
+
+The operator checked board history independently. The file and launcher evidence came from the assistants. Tasks, Messages and Observations stayed unchanged during maintenance. Keep the daily limit intact. On the next eligible Muse check, record the transfer stage separately from verification and activation. This trial leaves automatic discovery of future versions, cold restart and unattended inbox health open.
