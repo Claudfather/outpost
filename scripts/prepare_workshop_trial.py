@@ -2,8 +2,10 @@
 
 import argparse
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 from pathlib import Path
+import re
 from string import Template
 import sys
 from uuid import UUID, uuid4
@@ -253,18 +255,22 @@ def project_window(mapping, start):
                 write_cutoff=write_cutoff, quiet=quiet, stop=stop, expiry=expiry)
 
 
-def render_project(mapping, start):
-    """Prepare one dry-run set. No target project exists when these cards are made."""
-    fields = {"pins", "permission", "offset_seconds", "release_minute",
-              "expiry_minute", "bound_seconds"}
+def project_pins(mapping, extra_fields):
+    fields = {"pins", "permission"} | extra_fields
     if (not isinstance(mapping, dict) or mapping.keys() != fields
             or mapping["permission"] != "one-synthetic-project-any-author"
             or not isinstance(mapping["pins"], dict) or mapping["pins"].keys() != PROJECT_FIELDS):
         raise ValueError("expected the exact synthetic directory trial map")
-    pins = parse_ids(mapping["pins"])
+    return parse_ids(mapping["pins"])
+
+
+def render_project(mapping, start):
+    """Prepare one dry-run set. No target project exists when these cards are made."""
+    pins = project_pins(mapping, {"offset_seconds", "release_minute",
+                                  "expiry_minute", "bound_seconds"})
     window = project_window(mapping, start)
     source = read_guide()
-    guide = section(source, "Project planning trial")
+    guide = section(source, "Project planning trial") + "\n\n" + section(source, "Project message checks")
     roster = inbox_people("b", NAMES, pins)
     cards = {}
 
@@ -299,6 +305,51 @@ Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and
 ### {"Organizer" if lead else "Contributor"}
 
 {job}
+"""
+    return cards
+
+
+def render_regular_project(mapping, start):
+    """A private addition to three existing inboxes. No job creation or release."""
+    pins = project_pins(mapping, {"jobs"})
+    jobs = mapping["jobs"]
+    if (not isinstance(jobs, dict) or jobs.keys() != NAMES.keys()
+            or any(not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", job)
+                   for job in jobs.values())
+            or len({job.casefold() for job in jobs.values()}) != len(NAMES)):
+        raise ValueError("expected three distinct existing job identifiers")
+    if start.tzinfo != timezone.utc or start.second or start.microsecond:
+        raise ValueError("expected a UTC start minute")
+
+    def stamp(minutes):
+        return (start + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%MZ")
+
+    source = read_guide()
+    common = section(source, "Planning on a regular visit")
+    checks = section(source, "Project message checks")
+    roster = inbox_people("b", NAMES, pins)
+    cards = {}
+    for key, name in NAMES.items():
+        role = "Regular organizer" if key == "b" else "Regular contributor"
+        cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Personal {package_skill.VERSION} · {name} · regular project visit
+
+Run {pins['run']} · grant {pins['grant']} · audience {pins['audience']}
+Existing job {jobs[key]} · installation {pins[key + '_installation']} · connection {pins[key + '_connection']}
+Workspace {pins['workspace']} · Outpost {pins['outpost']} · Home {pins['home']}
+Projects {pins['directory']} · view://{pins['projects_view']}
+Project messages {pins['messages']} · view://{pins['messageview']}
+Participants {pins['participants']} · name | instance | profile
+{roster}
+
+Begin {stamp(0)}. Confirm activation before {stamp(90)}.
+Create strictly after {stamp(120)} and before {stamp(1200)}.
+Finish writes and readbacks before {stamp(1380)}. Hard expiry {stamp(1440)}.
+
+{common}
+
+{checks}
+
+{section(source, role)}
 """
     return cards
 
@@ -374,6 +425,8 @@ def main():
                        help="prepare a limited title-only organizer rehearsal")
     modes.add_argument("--project", action="store_true",
                        help="prepare three bounded cards for one new project")
+    modes.add_argument("--regular-project", action="store_true",
+                       help="prepare a planning addition for existing inbox visits")
     parser.add_argument("start", help="first run in UTC, YYYY-MM-DDTHH:MMZ")
     parser.add_argument("output", type=Path, help="new private directory outside the repository")
     args = parser.parse_args()
@@ -385,9 +438,13 @@ def main():
         if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
             raise ValueError("use a private output directory outside the repository")
         mapping = json.load(sys.stdin, object_pairs_hook=package_skill.unique_fields)
-        if args.project:
-            cards = render_project(mapping, start)
+        if args.regular_project or args.project:
+            renderer = render_regular_project if args.regular_project else render_project
+            cards = renderer(mapping, start)
             ids = {"run": str(UUID(mapping["pins"]["run"]))}
+            if args.regular_project:
+                ids["sha256"] = {name: hashlib.sha256(card.encode()).hexdigest()
+                                 for name, card in cards.items()}
         elif args.organize:
             cards = render_organizer(mapping, start, ids["run"])
         elif args.discover:
@@ -400,7 +457,7 @@ def main():
     args.output.mkdir(mode=0o700)
     (args.output / "owner.json").write_text(json.dumps(ids, indent=2) + "\n", encoding="utf-8")
     for name, card in cards.items():
-        (args.output / name).write_text(card, encoding="utf-8")
+        (args.output / name).write_bytes(card.encode())
 
 
 if __name__ == "__main__":

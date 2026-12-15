@@ -1,6 +1,7 @@
 """Check private planning cards with no live accounts, project or topic."""
 
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -102,3 +103,60 @@ class ProjectCards(unittest.TestCase):
             self.assertEqual(len(list(dest.glob("*.md"))), 3)
             self.assertNotEqual(run().returncode, 0)
             self.assertEqual(json.loads((dest / "owner.json").read_text()), record)
+
+    def regular(self):
+        return dict(permission=self.mapping["permission"], pins=self.mapping["pins"],
+                    jobs={k: "job-" + k for k in trial.NAMES})
+
+    def test_regular_cards_are_private_and_have_no_fixed_slots(self):
+        mapping = self.regular()
+        guide = pack.build(setup_guide=True).decode()
+        self.assertNotIn("### Planning on a regular visit", pack.build(starter=True).decode())
+        for role, card in zip(trial.NAMES, trial.render_regular_project(mapping, self.start).values()):
+            self.assertIn(trial.section(guide, "Planning on a regular visit"), card)
+            self.assertIn(trial.section(guide, "Project message checks"), card)
+            self.assertEqual(trial.section(guide, "Regular organizer") in card, role == "b")
+            self.assertEqual(trial.section(guide, "Regular contributor") in card, role != "b")
+            for peer, job in mapping["jobs"].items():
+                self.assertIn(mapping["pins"][peer], card)
+                self.assertIn(mapping["pins"][peer + "_page"].replace("-", ""), card)
+                for value in (job, mapping["pins"][peer + "_installation"],
+                              mapping["pins"][peer + "_connection"]):
+                    self.assertEqual(value in card, peer == role)
+            for time in ("15T11:30", "15T13:00", "15T13:30", "16T07:30", "16T10:30", "16T11:30"):
+                self.assertIn("2026-12-" + time + "Z", card)
+            for other in ("### Project planning trial", "reply cutoff", "observation slots"):
+                self.assertNotIn(other, card)
+
+    def test_regular_scope_and_jobs_are_exact(self):
+        mapping = self.regular()
+        jobs = mapping["jobs"]
+        pins = mapping["pins"]
+        for change in (dict(permission=False), dict(jobs={}), dict(topic="known"),
+                       dict(jobs=dict(jobs, c="JOB-B")), dict(jobs=dict(jobs, b="\n")),
+                       dict(jobs=dict(jobs, b=1)), dict(jobs=dict(jobs, other="other")),
+                       dict(pins=dict(pins, directory=pins["b"].replace("-", "").upper()))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                trial.render_regular_project({**mapping, **change}, self.start)
+        for time in (self.start.replace(second=1), self.start.replace(tzinfo=None)):
+            with self.assertRaises(ValueError):
+                trial.render_regular_project(mapping, time)
+
+    def test_regular_command_fingerprints_the_exact_bytes(self):
+        with TemporaryDirectory() as parent:
+            dest = Path(parent) / "private"
+            cmd = [sys.executable, "-B", trial.__file__, "--regular-project",
+                   "2099-12-15T11:30Z", str(dest)]
+            data = json.dumps(self.regular())
+            for args, content in ((["--project"], data), ([], '{"jobs":{},' + data[1:])):
+                result = subprocess.run([*cmd, *args], input=content, text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(dest.exists())
+            subprocess.run(cmd, input=data, text=True, check=True)
+            self.assertEqual(dest.stat().st_mode & 0o077, 0)
+            expected = trial.render_regular_project(self.regular(), self.start.replace(year=2099))
+            hashes = {name: sha256(card.encode()).hexdigest() for name, card in expected.items()}
+            self.assertEqual(json.loads((dest / "owner.json").read_text()),
+                             {"run": self.mapping["pins"]["run"], "sha256": hashes})
+            self.assertEqual({p.name: sha256(p.read_bytes()).hexdigest() for p in dest.glob("*.md")},
+                             hashes)
