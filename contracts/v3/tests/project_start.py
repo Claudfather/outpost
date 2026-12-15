@@ -7,7 +7,6 @@ from uuid import UUID
 from installed import digest, recover, reserve
 from monitor import Draft, intake
 from personal import validate
-from scripts.prepare_workshop_trial import REGULAR_TEAM
 
 
 def canonical(value):
@@ -62,7 +61,7 @@ def admit(scope, receipts, released, created, first, current, *, inventory, perm
     """All times are seconds on the same fake UTC clock. One independent reader."""
     if permission != "one-synthetic-project-any-author" or released != scope:
         return None
-    if (type(created) is not int or first is None or current is None
+    if (len(scope.people) != 3 or type(created) is not int or first is None or current is None
             or set(receipts) != {person for person, _ in scope.people}
             or any(value != (scope, "empty") for value in receipts.values())
             or not scope.release < created < scope.finish <= first.seen
@@ -175,10 +174,14 @@ class Visit:
 def prepare_regular(scope, approved, empty):
     """Fingerprint the full set of preflight receipts. This alone cannot release anything."""
     actors = dict(scope.people)
-    size = len(REGULAR_TEAM)
-    if (len(scope.people) != size or len(actors) != size or not approved or not empty
+    size = 5  # Independent of the card renderer and the historical timed trial.
+    if (len(scope.people) != size or not approved or not empty
             or approved.keys() != actors.keys() or len(set(approved.values())) != size
             or len(empty) != size or {v.actor for v in empty} != actors.keys()):
+        return None
+    try:
+        scope.routes()
+    except (AttributeError, TypeError, ValueError):
         return None
     begin = scope.release - 120 * 60
     for v in empty:
@@ -201,7 +204,8 @@ def activate_regular(scope, approved, empty, confirmations, committed, *, clear)
     return digest([prepared, confirmations, committed])
 
 
-def regular_visits(scope, approved, empty, decision, visits, entry, edited, messages, originals):
+def regular_visits(scope, approved, empty, decision, visits, entry, edited, messages, originals,
+                   credited_replies):
     """Replay project evidence only. A hold here cannot cancel ordinary inbox work."""
     page, created = entry
     if (type(created) is not int or type(edited) is not int
@@ -211,6 +215,8 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
     previous = {v.actor: v for v in empty}
     questions = {mid for mid, row in messages.items() if row["purpose"] == "question"}
     replies = {mid for mid, row in messages.items() if row["purpose"] == "reply"}
+    if credited_replies != replies:
+        return False
     required = {"question": set(), "reply": questions, "note": questions | replies}
     first = {}
     inputs = set()
@@ -276,14 +282,13 @@ def score_regular(scope, profiles, rows, originals, *, activation, released, vis
     except (ValueError, KeyError, TypeError, AttributeError):
         return "partial"
     messages = {m["message_id"]: m for m in data["messages"]}
-    replies = {mid for mid, row in messages.items() if row["purpose"] == "reply"}
     if (len(messages) != len(scope.routes()) or originals.keys() != messages.keys()
             or opening_clear is not True
-            or intervention is not False or credited_replies != replies or retired is not True):
+            or intervention is not False or retired is not True):
         return "partial"
     decision = activate_regular(scope, **activation)
     if (not decision or released != {actor: decision for actor, _ in scope.people}
             or not regular_visits(scope, activation["approved"], activation["empty"],
-                                  decision, visits, entry, edited, messages, originals)):
+                                  decision, visits, entry, edited, messages, originals, credited_replies)):
         return "partial"
     return "declared collaboration"

@@ -333,10 +333,11 @@ def render_regular_project(mapping, start):
     source = read_guide()
     common = section(source, "Planning on a regular visit")
     checks = section(source, "Project message checks")
+    organizer = section(source, "Regular organizer")
+    contributor = section(source, "Regular contributor")
     roster = inbox_people("b", REGULAR_TEAM, pins)
     cards = {}
     for key, name in REGULAR_TEAM.items():
-        role = "Regular organizer" if key == "b" else "Regular contributor"
         cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Personal {package_skill.VERSION} · {name} · regular project visit
 
 Run {pins['run']} · grant {pins['grant']} · audience {pins['audience']}
@@ -355,7 +356,7 @@ Finish writes and readbacks before {stamp(1380)}. Hard expiry {stamp(1440)}.
 
 {checks}
 
-{section(source, role)}
+{organizer if key == "b" else contributor}
 """
     return cards
 

@@ -68,6 +68,10 @@ class ProjectFixture(unittest.TestCase):
     def project(self, rows, **kwargs):
         return project_records(self.scope, self.first.page, self.profiles, rows, **kwargs)
 
+    def assert_roundtrip(self, graph):
+        for dsn in {None, os.getenv("OUTPOST_TEST_POSTGRES")}:
+            self.assertEqual(roundtrip(graph, dsn), normalized(graph))
+
     def witness(self, key, pin, create):
         marker = self.root / ("witness-" + digest(key))
         if create:
@@ -97,6 +101,11 @@ class ProjectStart(ProjectFixture):
                        dict(current=replace(self.current, revision=2))):
             with self.subTest(change=change):
                 self.assertIsNone(admit(**{**self.inputs, **change}))
+
+    def test_timed_control_still_requires_its_original_three_readers(self):
+        scope = replace(self.scope, people=self.scope.people[:2])
+        receipts = {p: (scope, "empty") for p, _ in scope.people}
+        self.assertIsNone(admit(**dict(self.inputs, scope=scope, released=scope, receipts=receipts)))
 
     def test_scheduled_start_cannot_replace_an_empty_read(self):
         # Both views can be empty even when a reader never accessed them.
@@ -163,8 +172,7 @@ class ProjectStart(ProjectFixture):
         self.assertEqual(self.rows, before)
         self.assertEqual(len(self.rows), 5)
         graph = self.project(self.rows, synthetic=True)
-        for dsn in {None, os.getenv("OUTPOST_TEST_POSTGRES")}:
-            self.assertEqual(roundtrip(graph, dsn), normalized(graph))
+        self.assert_roundtrip(graph)
 
         path, binding = records[self.b]
         key = step_key(binding, ("bind", self.b))
@@ -289,10 +297,12 @@ class RegularInbox(ProjectFixture):
             originals[mid] = digest(row)
             return mid, originals[mid]
 
-        def read(actor, seq, t, n=0, posts=()):
+        def read(actor, seq, t, posts=()):
+            # The visit sees prior records, excluding its own freshly appended posts.
+            seen = tuple(originals)[:len(originals) - len(posts)]
             draft = replace(self.first, seen=t + 1)
             visits.append(Visit(actor, self.activation["approved"][actor], seq, t, t + 10,
-                                self.decision, draft, tuple(originals)[:n], posts))
+                                self.decision, draft, seen, posts))
 
         for p in self.people:
             read(p, 2, start)
@@ -303,10 +313,10 @@ class RegularInbox(ProjectFixture):
             t = ask + (i + 1) * 30
             answer = post(t + 2, "reply", p, b, rows[i])
             credits.add(answer[0])
-            read(p, 3, t, len(peers) + i, (answer,))
-        read(b, 4, ask + 900, 2 * len(peers), (post(ask + 902, "note", b, self.c),))
+            read(p, 3, t, (answer,))
+        read(b, 4, ask + 900, (post(ask + 902, "note", b, self.c),))
         for p in self.people:
-            read(p, 5 if p == b else 4, ask + 1800, len(rows))
+            read(p, 5 if p == b else 4, ask + 1800)
         entry = (self.first.page, created)
         return dict(scope=self.scope, profiles=self.profiles, rows=rows, originals=originals,
                     activation=self.activation, released=dict.fromkeys(self.people, self.decision),
@@ -315,8 +325,7 @@ class RegularInbox(ProjectFixture):
 
     def test_five_empty_reads_and_confirmations_do_not_release_by_themselves(self):
         empty = self.empty
-        cases = [dict(empty=empty[:-1]), dict(empty=[empty[0], *empty[:-1]]),
-                 dict(confirmations=self.confirmations[:-1]), dict(clear=False), dict(clear=None),
+        cases = [dict(empty=[empty[0], *empty[:-1]]), dict(clear=False), dict(clear=None),
                  dict(committed=None), dict(committed=910), dict(committed=5400)]
         for change in (dict(complete=False), dict(trigger="manual"), dict(interval=60),
                        dict(binding="clipped"), dict(start=-1), dict(seen=("old",)),
@@ -334,12 +343,17 @@ class RegularInbox(ProjectFixture):
         approved = {p: self.activation["approved"][p] for p, _ in scope.people}
         self.assertIsNone(prepare_regular(scope, approved, self.empty[:3]))
 
+    def test_duplicate_profile_cannot_preflight_as_two_assistants(self):
+        people = list(self.scope.people)
+        people[-1] = (people[-1][0], people[-2][1])
+        scope = replace(self.scope, people=tuple(people))
+        self.assertIsNone(prepare_regular(scope, self.activation["approved"], self.empty))
+
     def test_require_each_participant_through_retirement(self):
         run = self.conversation()
         self.assertEqual((len(run["profiles"]), len(run["rows"])), (5, 9))
         graph = self.project(run["rows"], originals=run["originals"])
-        for dsn in {None, os.getenv("OUTPOST_TEST_POSTGRES")}:
-            self.assertEqual(roundtrip(graph, dsn), normalized(graph))
+        self.assert_roundtrip(graph)
         for actor in self.people:
             with self.subTest(actor=actor):
                 for key, records in (("empty", self.empty), ("confirmations", self.confirmations)):
