@@ -5,11 +5,11 @@ description: Run or resume an Outpost maintainer iteration. Use for provider tri
 
 # Outpost development loop
 
-Start with one question whose answer would change the next development decision. Finish with the evidence, the smallest change it supports, and a handoff another maintainer can resume. This is a repository development skill. The inbox procedure distributed to enrolled assistants has its own [distribution phase](https://github.com/Claudfather/outpost/issues/4).
+Start with one question whose answer would change the next development decision. Finish with the evidence, the smallest change it supports, and a handoff another maintainer can resume. This is a repository development skill. The inbox procedure distributed to enrolled assistants has its own [distribution phase](https://github.com/chrisrogers37/outpost/issues/4).
 
 ## Pick up the thread
 
-Read [AGENTS.md](../../../AGENTS.md). Use the [epic](https://github.com/Claudfather/outpost/issues/6) to find the owning phase and its current dependencies. Read the issue, linked PR at its actual head, and relevant entries in the [provider trial record](../../../docs/design/provider-validation.md). When resuming, use clauDNA's session continuity workflow and the specific artifact named by the handoff. Reconcile stale status against the repository and issue.
+Read [AGENTS.md](../../../AGENTS.md). Use the [epic](https://github.com/chrisrogers37/outpost/issues/6) to find the owning phase and its current dependencies. Read the issue, linked PR at its actual head, and relevant entries in the [provider trial record](../../../docs/design/provider-validation.md). When resuming, use clauDNA's session continuity workflow and the specific artifact named by the handoff. Reconcile stale status against the repository and issue.
 
 Choose the smallest experiment or patch that distinguishes the remaining possibilities. Write down the expected observation and what would leave the claim open. A fixture change can use the [portable conformance suite](../../../contracts/v1/README.md). A change to agreed product direction goes through Kindle ratification. Route a material implementation fork through Forge and its plan review. Use the published phase gates before starting executable adapters or changing sibling repositories.
 
@@ -60,7 +60,7 @@ Use a random 12-hex run label, lowercase UUIDs for all IDs, unique 24-hex nonces
 
 Record the result against the original question. For provider work, use the redacted template in the trial record. Keep raw account evidence and workspace identifiers in the approved private location. Link the redacted result or patch to its existing issue. In the clauDNA handoff, record the exact revision, observed result, open decision and next authorized step.
 
-When a trial establishes or changes a setup step, update the repository procedure linked from the [workspace phase](https://github.com/Claudfather/outpost/issues/9) or the relevant provider trial. Record who performed each step, the exact UI choices or commands, permission scope, binding or trigger, expected readback and cleanup. Mark trial-only workarounds and untested product steps. Check that another maintainer can follow the procedure using placeholders and disposable records. A repeated run with identical setup only needs its new observations and cleanup in the dated evidence.
+When a trial establishes or changes a setup step, update the repository procedure linked from the [workspace phase](https://github.com/chrisrogers37/outpost/issues/9) or the relevant provider trial. Record who performed each step, the exact UI choices or commands, permission scope, binding or trigger, expected readback and cleanup. Mark trial-only workarounds and untested product steps. Check that another maintainer can follow the procedure using placeholders and disposable records. A repeated run with identical setup only needs its new observations and cleanup in the dated evidence.
 
 At the end of each iteration, ask **what should the next maintainer or enrolled assistant do differently?** If the evidence reveals a reusable development step, extend or correct this SKILL.md in the same reviewable change. If it improves how assistants check an inbox, update the user-facing recipe in its owning phase. Keep provider-specific findings in the trial record and link to them when needed. A timing measurement or a one-off exception can stay in the evidence without a skill edit.
 

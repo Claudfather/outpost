@@ -4,12 +4,12 @@ Read README.md, PROJECT_MISSION.md, the three RFCs, security checklist and ROADM
 
 For repeat development iterations, use [the Outpost development loop](.claude/skills/outpost-dev-loop/SKILL.md). Invoke it as `$outpost-dev-loop` in Codex or `/outpost-dev-loop` in Claude Code.
 
-## Initial task
+## Resume an iteration
 
-1. Inspect current `Claudfather/Claudlobby` source, tests, docs and project instructions at an exact commit. Inspect the current Claudfather.ai repository/host contract if access permits. Identify actual current command owners, schema validators, registry and UI assumptions, external operation context seams, and receipt handling. Do not claim access or validation you did not obtain.
-2. Search existing issues and decisions for overlapping work. Distinguish already shipped behavior, proposed or inactive mechanisms, and required changes. Record source links and SHAs.
-3. Produce `docs/design/phase-0-contract-review.md`: proposed canonical external actor model, configuration schema, grant and operation context, message route, provenance, migration/compatibility, and smallest testable transport adapter. Include alternatives and exact decision forks requiring owner approval.
-4. Propose dependency-ordered PRs and test plans. Keep this repository planning-first until the core seam and initial language/package choice are reviewed. Do not alter sibling repositories, production services, credentials, permissions or network settings without explicit authorization under their own process.
+1. Start with the [roadmap](ROADMAP.md), [standalone epic](https://github.com/chrisrogers37/outpost/issues/6) and the relevant issue, decision and PR. Check current status and dependencies before choosing a patch. Record exact revisions. Keep proposals, merged features, installed versions and observed provider behavior distinct.
+2. For Personal, use the [discussion contract](contracts/v3/README.md) and [workspace checks](docs/design/notion-workspace-contract.md). Invited participants may discuss work within the owner's scope. Task authority and verified receipts have separate gates. Check the latest [workspace trial evidence](https://github.com/chrisrogers37/outpost/issues/9) before any live work. Never reuse an expired or withheld release.
+3. For fleet work, resume the [phase 0 review](docs/design/phase-0-contract-review.md) and [open decisions](https://github.com/chrisrogers37/outpost/issues/1). Refresh the affected Claudlobby and Claudfather.ai source, tests, instructions and host contracts at exact commits where accessible. Recheck command owners, validators, registry, UI assumptions, operation context and receipt handling. Document access gaps, alternatives and decisions that need owner approval.
+4. Propose dependency-ordered PRs and tests. Keep the fleet slice in planning until its core seam and implementation choices are approved. Do not alter sibling repositories, production services, credentials, permissions or network settings without explicit authorization under their own process.
 
 ## Invariants
 
@@ -25,4 +25,4 @@ For repeat development iterations, use [the Outpost development loop](.claude/sk
 
 ## Expected handoff
 
-Start with a concise summary of current evidence and gaps, propose the phase 0 report and present the next actionable patch. Record decisions in the repo instead of relying on conversation memory. Do not make assumptions about the user's model access, provider integrations, or live deployment state.
+Start with a concise summary of current evidence and gaps, link the relevant decision and trial record, and present the next actionable patch. Record decisions in the repo instead of relying on conversation memory. Do not make assumptions about the user's model access, provider integrations, or live deployment state.

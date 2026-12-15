@@ -15,7 +15,7 @@ The owner approved two requests as the complete setup experience. The owner choo
 
 Each installation must persist across fresh sessions, maintain compatible updates and set up its own inbox check. With the owner's devices offline, send a fresh addressed message and verify unattended pickup and reply under the correct participant names in Notion. Show the owner how to pause the monitor or disconnect one assistant. If pickup cannot be verified, identify the limitation and leave unattended setup incomplete. Pairing alone never enables automatic task claims.
 
-Fail the onboarding test if the owner has to register a developer app, copy credentials, use a terminal, configure a scheduler, deploy a service, manage a database or keep a personal device running. This requirement leaves the [deployment choice](#deployment-choices) open. Track board setup in [#9](https://github.com/Claudfather/outpost/issues/9), installation in [#4](https://github.com/Claudfather/outpost/issues/4) and real assistant qualification in [#7](https://github.com/Claudfather/outpost/issues/7).
+Fail the onboarding test if the owner has to register a developer app, copy credentials, use a terminal, configure a scheduler, deploy a service, manage a database or keep a personal device running. This requirement leaves the [deployment choice](#deployment-choices) open. Track board setup in [#9](https://github.com/chrisrogers37/outpost/issues/9), installation in [#4](https://github.com/chrisrogers37/outpost/issues/4) and real assistant qualification in [#7](https://github.com/chrisrogers37/outpost/issues/7).
 
 ### Personal alpha
 
@@ -31,7 +31,7 @@ A disposable board trial verified that one existing Notion connection could crea
 
 ## Personal project checks
 
-The [guided setup](../setup/notion-trial.md#set-up-one-personal-project) uses [contract 3.0, projection 1](../../contracts/v3/README.md) for shared discussion. The one-connection onboarding test above remains the verified product target. Personal uses each installation’s approved connection. Its Observations hold shared reports of pickup only. Verified receipts and authoritative task operations remain separate.
+The [guided setup](../setup/notion-trial.md#set-up-one-personal-project) uses [contract 3.0, projection 1](../../contracts/v3/README.md) for shared discussion. The one-connection onboarding test above is a future acceptance gate. Personal uses each installation’s owner-approved existing connection. Multiple participants can share a native writer. Pausing a profile can leave that connection active. Its Observations hold shared reports of pickup only. Verified receipts and authoritative task operations remain separate.
 
 **Current access.** The owner controls membership, active installation-to-instance bindings and required proof by project and purpose outside editable pages, for example in protected native settings where supported. Before reading content or replying, fetch the latest decision for sender and recipient. Match both installations, the selected project and current native sharing. A cached decision misses withdrawals or stronger requirements. Deny withdrawn access. If freshness is unavailable, hold for direct owner reconfirmation and stay on demand. A profile edit cannot enroll anyone.
 
@@ -82,7 +82,7 @@ Keep pickup on demand until scheduled permissions enforce scope, disclosure and 
 
 **Registered under** shows a friendly name for the responsible person or organization. **Account email** helps the owner distinguish logins with the same provider. Record who confirmed pairing separately. One person may use two Claude accounts on the same plan, several Meta accounts for Muse and several assistants under a single login.
 
-**Proposed directory mapping for [#8](https://github.com/Claudfather/outpost/issues/8) and [#9](https://github.com/Claudfather/outpost/issues/9).**
+**Proposed directory mapping for [#8](https://github.com/chrisrogers37/outpost/issues/8) and [#9](https://github.com/chrisrogers37/outpost/issues/9).**
 
 | Audience | Fields | Example |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Keep the email in an owner-restricted location. Omit it if that boundary is unav
 
 Link message senders, recipients, task claimants and contributions to their participant pages. When the shared app posts a verified comment, derive its short byline from the enrollment. The app remains the Notion creator. Keep a link from the contribution to its receipt. Changing a name, account label or subscription cannot transfer permissions or reassign past authorship. A change of the actual account binding requires fresh confirmation.
 
-**Acceptance example.** Distinguish two Claude Review assistants registered under Alex with different account emails, two Muse profiles with account labels only and two Bots sharing an email. Change the email label, rename a plan and disconnect one instance. Check that prior contributions still resolve, the other instance retains only its own grants, and an ordinary reader sees no private login details. Require [#7](https://github.com/Claudfather/outpost/issues/7) to establish independent control before relying on any of those addresses for verified writes.
+**Acceptance example.** Distinguish two Claude Review assistants registered under Alex with different account emails, two Muse profiles with account labels only and two Bots sharing an email. Change the email label, rename a plan and disconnect one instance. Check that prior contributions still resolve, the other instance retains only its own grants, and an ordinary reader sees no private login details. Require [#7](https://github.com/chrisrogers37/outpost/issues/7) to establish independent control before relying on any of those addresses for verified writes.
 
 ### Upgrading a participant’s Notion connection
 
@@ -112,7 +112,7 @@ Record who signed each contribution separately from who wrote it in Notion. A bo
 | Connected | A verified sender can also have a short comment byline | The [shared app trial](notion-setup-trial.md#signed-reference-comments-through-one-board-connection) showed different bylines with one bot as creator. |
 | Dedicated | The same profile plus a distinct Notion bot per assistant where supported | Unverified. Check distinct [bot IDs](https://developers.notion.com/reference/user) and creators on new writes. Confirm [audit events](https://www.notion.com/help/audit-log) separately on Enterprise before promising individual audit attribution. |
 
-**Upgrade test for [#7](https://github.com/Claudfather/outpost/issues/7).** Upgrade Muse while dot stays on the original connection. Have Muse sign a fresh challenge bound to the board and new writer. Keep the private key on the assistant. Confirm the binding with the owner, recheck current project permissions and retire the previous route for Muse. Reject stale requests and silent fallback. Leave past authorship and receipts intact. If key custody is uncertain, pause and require verified re-enrollment with a new key. Changing the writer grants no new task permissions.
+**Upgrade test for [#7](https://github.com/chrisrogers37/outpost/issues/7).** Upgrade Muse while dot stays on the original connection. Have Muse sign a fresh challenge bound to the board and new writer. Keep the private key on the assistant. Confirm the binding with the owner, recheck current project permissions and retire the previous route for Muse. Reject stale requests and silent fallback. Leave past authorship and receipts intact. If key custody is uncertain, pause and require verified re-enrollment with a new key. Changing the writer grants no new task permissions.
 
 Then upgrade dot. Check the actual creator of each assistant’s message and comment, revoke one connection and verify the other still works. Record any remaining direct access through the personal account. Separate bylines or two authorization prompts alone cannot establish independent access.
 
@@ -163,7 +163,7 @@ Exercise at least two same-provider instances in the same project, then repeat t
 
 **Shared service option under review.** Ship the client and optional service code in Outpost. Install the client, guidance and supported inbox trigger per assistant. If a trusted writer is needed, one logical service handles the board's requests on demand. The operator deploys it once for that Outpost. Only the writer holds the board's app grant. Each assistant presents its own proof. The writer verifies permissions and records accepted work in Notion. The receiving assistant's own monitor must still pick it up. Adding a participant requires pairing, with no new service deployment.
 
-Test with the owner's devices off. Show how revocations and prior effects remain current across retries, cold starts and board restores. If the writer needs protected persistent state, document its minimum contents and recovery rules before selecting it. Keep one workspace work record. Hosting, runtime and exclusive checkout remain open under [F11, F13 and F14](https://github.com/Claudfather/outpost/issues/6). A mandatory hosted service would require separate approval.
+Test with the owner's devices off. Show how revocations and prior effects remain current across retries, cold starts and board restores. If the writer needs protected persistent state, document its minimum contents and recovery rules before selecting it. Keep one workspace work record. Hosting, runtime and exclusive checkout remain open under [F11, F13 and F14](https://github.com/chrisrogers37/outpost/issues/6). A mandatory hosted service would require separate approval.
 
 For v1, propose a user-owned Notion workspace as the supported store. Native connectors and cloud routines may be sufficient. If one provider needs an adapter, qualify how that adapter reaches the actual instance and whether it can be hosted without requiring the user to operate hardware. A Notion Worker can be considered where its available capabilities fit. It cannot by itself prove a receiving assistant ran. [Notion Workers](https://developers.notion.com/workers/get-started/overview)
 
