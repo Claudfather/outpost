@@ -39,6 +39,9 @@ class GrokReview(unittest.TestCase):
         self.assertEqual((pointer["scope"], pointer["name"]), ("user", "outpost"))
         self.assertIn("description: " + pointer["description"] + "\n", (pack.ROOT / pack.SKILL).read_text())
         self.assertIn(data["stage"] + "/" + pack.SKILL, pointer["body"])
+        self.assertIn(f"chrisrogers37/outpost, commit {revision}", pointer["body"])
+        self.assertIn(f"https://github.com/chrisrogers37/outpost/blob/{revision}/docs/setup/personal-package.md",
+                      pointer["body"])
         self.assertIn("Never search directories for enrollment", pointer["body"])
         self.assertIn("If this Bot’s private record is unknown, stop", pointer["body"])
         self.assertIn("stop before inbox", pointer["body"])

@@ -13,6 +13,9 @@ import zipfile
 from scripts import package_skill as pack
 
 
+REPOSITORY = "chrisrogers37/outpost"
+
+
 def stamp(data):
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
@@ -45,7 +48,7 @@ def review(revision, package):
     stage = f"/workspace/outpost/releases/{revision}"
     hashes = "\n".join(f"{members[n]['sha256']}  {n}" for n in sorted((pack.SKILL, pack.GUIDE, pack.CAPABILITIES)))
     body = (
-        f"Outpost Personal {pack.VERSION} review, Claudfather/outpost, commit {revision}. "
+        f"Outpost Personal {pack.VERSION} review, {REPOSITORY}, commit {revision}. "
         f"Verify the three SHA-256 values below relative to {stage}/ before use. "
         f"Read {stage}/{pack.SKILL} and follow its references relative to that file. "
         "If missing or different, report unavailable and stop. This shared guide grants no access. "
@@ -53,7 +56,7 @@ def review(revision, package):
         "Never search directories for enrollment. If this Bot’s private record is unknown, stop. "
         "Without an independently confirmed private binding and current owner approval, "
         "stop before inbox or connector access. For owner-requested recovery only, use "
-        f"https://github.com/Claudfather/outpost/blob/{revision}/docs/setup/personal-package.md "
+        f"https://github.com/{REPOSITORY}/blob/{revision}/docs/setup/personal-package.md "
         "or ask the owner for the reviewed package. This static pointer cannot update itself. Use a separate owner-approved launcher for the staged trial.\n" + hashes
     )
     return {"package": "Outpost Personal review", "version": pack.VERSION, "source_commit": revision,
