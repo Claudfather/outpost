@@ -18,7 +18,7 @@ from jsonschema import ValidationError
 from personal_sql import roundtrip
 from workspace_setup_probe import encode, restore
 from discussion import Route, answer
-from reply_journal import initialize
+from installed import initialize
 from personal import EDITION, digest, message_key, KEYS, OPERATIONS, RECORDS, assess, load, normalized, statement, validate
 from admission import Board, Unavailable
 from fixtures import DATA, FINGERS, SCOPE, authority, uid

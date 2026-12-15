@@ -42,3 +42,11 @@ The [discussion tests](../../contracts/v3/tests/test_personal.py) interrupt a pr
 ### Installing a monitor
 
 An interrupted install can leave a running job after the provider loses its reply. Check the [native schedule](../setup/personal-package.md#where-the-inbox-check-lives) by the stable binding, including paused jobs, before creating one. Require duplicate prevention across simultaneous installers. Leave an unknown outcome unresolved. A package update must preserve pause and requalify changed controls before resuming. Setup status never grants access to messages or work. Recheck the actual installation and current scope on every wake.
+
+### Personal helper boundary
+
+The [0.2.0 rehearsal](../setup/reply-helper.md) has one operation for reply fingerprints, with reserve and inspect modes. Only the trusted launcher selects the binding, private journal and independently provisioned approval database. The helper can consume an exact current approval and compare a saved intent. It has no connector, message content, general file tool, task authority or delivery operation.
+
+The two paths must be ordinary files in disjoint directories. Disjoint paths on one computer cannot guarantee independence from the same restore, owner or account. An actor able to replace the executable, change launcher arguments, edit either store or use a separate native connector is outside this check. The binding fingerprint is public context for matching, never an authenticator. Do not expose this configuration to untrusted callers or point it at real approvals. Protect current owner decisions, original reply bytes, caller identity and the write boundary separately before any production use.
+
+A failed local commit after consuming an approval can leave a spent step with no local copy. Hold for inspection even if the same request is submitted. A complete rollback of both stores remains undetectable here. Never issue replacement approval to repair an unknown send.

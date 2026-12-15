@@ -14,11 +14,16 @@ def initialize(path):
         db.execute("CREATE TABLE replies (step TEXT PRIMARY KEY, intent TEXT NOT NULL)")
 
 
-def reserve(path, step, question, intent, writer, witness):
+def reserve(path, step, question, intent, writer, witness, *, ready=True):
     """Only a new step in both stores may post, even for a byte-identical retry."""
     encoded = json.dumps([digest(question), intent, writer])
     try:
         with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)) as db, db:
+            if not ready:
+                # The pin can become visible before the first writer commits.
+                # Wait for that writer without inserting or repairing a spent step.
+                db.execute("BEGIN IMMEDIATE")
+                return False
             won = db.execute(
                 "INSERT INTO replies VALUES (?, ?) ON CONFLICT(step) DO NOTHING",
                 (json.dumps(step), encoded),

@@ -46,7 +46,9 @@ class SkillPackage(unittest.TestCase):
             self.assertEqual(run("--verify", path).returncode, 0)
             with zipfile.ZipFile(path) as archive:
                 self.assertEqual(archive.namelist(), sorted(pack.FILES))
-                self.assertEqual(len(archive.namelist()), 10)
+                self.assertEqual(len(archive.namelist()), 13)
+                for file in ("__main__.py", "reply_journal.py", "record_digest.py"):
+                    self.assertIn("skills/outpost/scripts/" + file, archive.namelist())
                 for entry in archive.infolist():
                     self.assertEqual(entry.external_attr >> 16, 0o100644)
                     self.assertEqual(archive.read(entry), (pack.ROOT / entry.filename).read_bytes())
@@ -65,9 +67,12 @@ class SkillPackage(unittest.TestCase):
             self.assertEqual(catalog["plugins"][0]["source"], {"source": "local", "path": "./"})
             # A URL source makes Codex try to clone the unpacked archive as a Git repository.
             catalog["plugins"][0]["source"] = {"source": "url", "url": "./"}
-            for name, change in ((pack.MANIFESTS[1], {"hooks": {"extra": True}}),
+            helper = json.loads((root / pack.CAPABILITIES).read_bytes())["reply_helper"]
+            for name, change in ((pack.CAPABILITIES, {"reply_helper": {**helper, "automatic": True}}),
+                                 (pack.CAPABILITIES, {"reply_helper": {**helper, "automatic": 0}}),
+                                 (pack.MANIFESTS[1], {"hooks": {"extra": True}}),
                                  (pack.CATALOGS[1], catalog),
-                                 (pack.MANIFESTS[0], {"version": "0.2.0"}),
+                                 (pack.MANIFESTS[0], {"version": pack.VERSION + "-unknown"}),
                                  (pack.CATALOGS[1], {"hooks": {}}),
                                  (pack.CAPABILITIES, {"projection_revision": True}),
                                  (pack.CAPABILITIES, {"grants": ["write"]}),

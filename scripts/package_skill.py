@@ -9,13 +9,15 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 SKILL = "skills/outpost/SKILL.md"
 GUIDE = "skills/outpost/references/personal.md"
 CAPABILITIES = "skills/outpost/references/capabilities.json"
 MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json")
 CATALOGS = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
-FILES = (*MANIFESTS, *CATALOGS, SKILL, GUIDE, CAPABILITIES, "LICENSE", "UPSTREAM.md")
+HELPER = ("skills/outpost/scripts/__main__.py", "skills/outpost/scripts/record_digest.py",
+          "skills/outpost/scripts/reply_journal.py")
+FILES = (*MANIFESTS, *CATALOGS, SKILL, GUIDE, CAPABILITIES, *HELPER, "LICENSE", "UPSTREAM.md")
 
 
 def unique_fields(items):
@@ -50,6 +52,11 @@ def check_metadata(files):
 
     caps = docs[CAPABILITIES]
     providers = caps.pop("providers")
+    helper = caps.pop("reply_helper")
+    if (helper != {"mode": "rehearsal", "entry": "skills/outpost/scripts",
+                  "transports": ["cli", "mcp_stdio"], "automatic": False}
+            or helper["automatic"] is not False):
+        raise ValueError("unexpected reply helper")
     expected = {
         "version": VERSION, "edition": "personal",
         "contract_major": 3, "contract_minor": 0, "projection_revision": 1,

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from personal import EDITION, OPERATIONS, SCOPE, assess, digest, validate
-from reply_journal import recover, reserve
+from installed import recover, reserve
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 from referencing import Registry, Resource
 
-from record_digest import digest
+from installed import digest
 
 ROOT = Path(__file__).resolve().parents[1]
 

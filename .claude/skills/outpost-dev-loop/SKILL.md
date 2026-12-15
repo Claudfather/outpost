@@ -31,6 +31,8 @@ Before racing a checkout, have each authorized assistant leave a distinct synthe
 
 For a [shared storage trial](../../../docs/setup/storage-trial.md), preserve the initial digests before asking for the values. Compare the actual program start and end times. Two jobs due together can run sequentially. Two overlapping processes under one Bot test a different claim from two native runs. Check the stored winner against both results. Start order and one assistant’s explanation can mislead. Record which runs overlapped and whether the client or owner hardware was online.
 
+For a [packaged reply check](../../../docs/setup/reply-helper.md), compare package bytes separately from mutable databases. Run the same request against the current journal and a pre-write copy while retaining the current approval. Reverse the restore in a separate local test. Neither case may reserve a second reply. Report whether the command came from a staged folder or an installed copy, and whether a provider or the test operator launched it. An SDK test alone cannot qualify a provider integration.
+
 ### Check a two-assistant signing transcript
 
 Use the [offline check](scripts/check-continuity.mjs) for the two-party synthetic Ed25519 trial only. From the repository root with Node 22 or later, run `node .claude/skills/outpost-dev-loop/scripts/check-continuity.mjs < private-trial.json`. Keep the input outside Git in the scoped trial directory. The [generated test cases](scripts/check-continuity.test.mjs) run with `node --test .claude/skills/outpost-dev-loop/scripts/check-continuity.test.mjs`.

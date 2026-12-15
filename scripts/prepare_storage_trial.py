@@ -8,11 +8,11 @@ from hashlib import sha256
 
 
 def build():
-    tests = Path(__file__).resolve().parents[1] / "contracts" / "v3" / "tests"
+    root = Path(__file__).resolve().parents[1]
     output = BytesIO()
     with ZipFile(output, "w") as archive:
         for name in ("storage_trial.py", "record_digest.py", "reply_journal.py"):
-            source = tests / name
+            source = root / ("contracts/v3/tests" if name == "storage_trial.py" else "skills/outpost/scripts") / name
             if source.is_symlink() or not source.is_file():
                 raise ValueError("unexpected trial source")
             entry = ZipInfo("__main__.py" if name == "storage_trial.py" else name)

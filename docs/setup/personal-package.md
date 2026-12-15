@@ -1,10 +1,10 @@
 # Check an Outpost Personal installation
 
-Use this maintainer check before trying a live project. The review package supplies the operating guide and capability catalog. The owner chooses the workspace and approves each assistant separately. Leave polling off. Never put a binding or personal information in the shared package.
+Use this maintainer check before trying a live project. The review package supplies the operating guide, capability catalog and an optional rehearsal command. The owner chooses the workspace and approves each assistant separately. Leave polling off. Never put a binding or personal information in the shared package.
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. This 0.1.1 review ZIP is guidance only. It has no executable hooks, scheduler, credentials or persistent state. The earlier live tests used 0.1.0.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.2.0 review ZIP adds a [reply reservation helper](reply-helper.md) to the guide. It has no automatic hooks, registered services, scheduler, credentials or personal state. The earlier live guide tests used 0.1.0.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ python3 -B scripts/package_skill.py --verify "$TRIAL_DIR/personal.zip"
 unzip -q "$TRIAL_DIR/personal.zip" -d "$TRIAL_DIR/outpost"
 ```
 
-Compare the printed SHA-256 to the independently reviewed build. Stop if the hashes differ. The ZIP contains ten allowlisted files, including the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
+Compare the printed SHA-256 to the independently reviewed build. Stop if the hashes differ. The ZIP contains thirteen allowlisted files, including three Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
 
 ## Install on one approved test profile
 
@@ -56,7 +56,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.1.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. For this exercise both archives have exactly the same ten paths. Replace the files in the disposable marketplace folder with the verified 0.1.1 files. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.1.1 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare the ten common paths and the three new helper modules. Use a clean replacement of the disposable marketplace source with the verified 0.2.0 tree. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.
@@ -64,6 +64,8 @@ On an isolated test profile, start with the reviewed 0.1.0 package installed as 
 List from a fresh process outside the checkout, repeat the update and list again. Match exactly one enabled Outpost entry, the new version and every file at the reported installation path and local source. Treat old cache directories separately from active entries.
 
 On December 13, 2026, Codex CLI 0.177.4 and Claude Code 2.1.346 each listed 0.1.0, then 0.1.1 twice. Both final caches and both sources matched all ten candidate files. Claude also reported reading from the local source folder. The operator initiated each update. These local profiles contained no Outpost enrollment or schedule. Automatic updates, discovery by a model and preservation of a real monitor remain untested.
+
+A second test that day used the same two CLI versions and isolated profiles. Both listed 0.1.1, 0.2.0 and 0.2.0 with one enabled entry each. Both installed copies and both sources matched all thirteen files. The [cross-installation rehearsal](reply-helper.md#observed-results) invoked these copies explicitly. No app registration, background process or automatic update was tested.
 
 ## Test whether the assistant can return
 

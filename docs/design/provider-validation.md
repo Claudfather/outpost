@@ -83,7 +83,7 @@ These eight slots require independent enrollment, verified receipt, denial and i
 
 ## Shared reply storage on Grok
 
-**December 13, 2026 · Grok Bot 1.11.1 on macOS · [#4](https://github.com/Claudfather/outpost/issues/4) and [#10](https://github.com/Claudfather/outpost/issues/10).** After an [empty routine-state readback](https://github.com/Claudfather/outpost/blob/9a7d7710e4d75de218c321fa0767b8a6f4c835b2/docs/design/provider-validation.md#scheduled-return-on-grok), could scheduled Bots share one pending reply on their own cloud computer? **Yes, in a short synthetic test.** The [procedure and verifier](../setup/storage-trial.md) use the same SQLite reservation as the [offline checks](../../contracts/v3/tests/reply_journal.py). This tests the storage step in isolation. No message was sent through Notion.
+**December 13, 2026 · Grok Bot 1.11.1 on macOS · [#4](https://github.com/Claudfather/outpost/issues/4) and [#10](https://github.com/Claudfather/outpost/issues/10).** After an [empty routine-state readback](https://github.com/Claudfather/outpost/blob/9a7d7710e4d75de218c321fa0767b8a6f4c835b2/docs/design/provider-validation.md#scheduled-return-on-grok), could scheduled Bots share one pending reply on their own cloud computer? **Yes, in a short synthetic test.** The [procedure and verifier](../setup/storage-trial.md) use the same SQLite reservation as the [offline checks](../../skills/outpost/scripts/reply_journal.py). This tests the storage step in isolation. No message was sent through Notion.
 
 The owner approved the disposable B and C trials within existing usage. The operator attached the reviewed ZIP to B once. B reported Python 3.13.5 and a matching hash. The operator specified the program, folder, actions and one-time windows in chat. No values or winning answers were supplied. The Mac and client stayed online. Times below are Eastern, from program output in the native chats. Program times differ from routine dispatch times.
 
@@ -101,6 +101,21 @@ The owner approved the disposable B and C trials within existing usage. The oper
 **What remains open.** [Grok’s computer documentation](https://docs.grok.com/grok-bot/computer-and-apps) describes one computer per account. The operator verified transcript consistency and native cards, with no independent view of the cloud files or system clock. In a [local restore control](../../contracts/v3/tests/test_storage_trial.py), the first writer reserved a step. Restoring the entire pre-write directory removed both the reservation and its comparison file. A second writer then reserved the same step. No live computer was reset. [Grok’s retention and reset rules](https://docs.grok.com/grok-bot/security/data-and-privacy) also distinguish computer files from chat and routine storage. Keep recovery on hold after state loss. Do not silently initialize another journal.
 
 [Grok documents a local MCP command](https://docs.grok.com/grok-bot/mcp) on that computer, available across the account. This is a candidate for calling the same operation from the installed guide. No such app was installed. Shared access cannot establish which Bot requested a write. The next check needs a runtime-enforced project boundary and a way to reconcile against independent evidence. This exercise grants no identity, restart, hardware-offline or installed monitor qualification. Leave recurring pickup off.
+
+## Packaged reply check on Grok
+
+**December 13, 2026 · 10:56–11:02 p.m. Eastern · Personal 0.2.0.** Could B and C use the same packaged command and avoid reserving a second reply after the assistant journal was rolled back? **Yes, while the separate approval record stayed current.** The operator supplied the commands in both chats and kept the client online. This was a manual check on the shared computer using the [reviewed package](https://github.com/Claudfather/outpost/tree/e456dd7f51a346846c34fef75e8cf26215a5cfd2/skills/outpost) and [synthetic setup](../setup/reply-helper.md#repeat-the-two-bot-check).
+
+| Caller | Request | Reported result |
+| --- | --- | --- |
+| B | Different project | `denied` (exit 1) |
+| B | Exact approved reply | `reserved` (exit 0) |
+| C | Same reply and journal | `pending` (exit 0) |
+| C | Same reply and approval, pre-write journal copy | `hold` (exit 1) |
+
+Both Bots reported the same saved fingerprint as the independent local run. C reported an unchanged 19-file tree after both checks. The package itself matched exactly. The whole directory initially differed from the local result. The operator reproduced its reported hash by substituting the [SQLite writer version](https://www.sqlite.org/fileformat2.html#write_library_version_number_and_version_valid_for_number) in memory for the two updated databases (3.46.1 on Grok, 3.50.4 locally). Neither original was edited. The operator saw chat results, with no independent filesystem view.
+
+B reported checking the final fingerprint and removing only the 19 temporary files and their empty directories. The attachment, prior guide and jobs stayed in place. There was no Notion access, job creation, installed upgrade, native MCP registration or unattended pickup in this trial. The two stores shared one computer. Restoring both together can still erase the evidence. Leave recurring monitoring off.
 
 ## Conformance tests
 

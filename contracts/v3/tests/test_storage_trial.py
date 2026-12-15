@@ -43,8 +43,9 @@ class StorageTrial(unittest.TestCase):
         with ZipFile(self.zip) as archive:
             self.assertEqual(archive.namelist(), ["__main__.py", "record_digest.py", "reply_journal.py"])
             for name in archive.namelist():
-                source = "storage_trial.py" if name == "__main__.py" else name
-                self.assertEqual(archive.read(name), Path(__file__).with_name(source).read_bytes())
+                path = Path(__file__).with_name("storage_trial.py") if name == "__main__.py" else (
+                    Path(__file__).resolve().parents[3] / "skills/outpost/scripts" / name)
+                self.assertEqual(archive.read(name), path.read_bytes())
 
     def test_two_processes_share_one_reservation_and_retries_only_read_it(self):
         setup = self.step("prepare")
