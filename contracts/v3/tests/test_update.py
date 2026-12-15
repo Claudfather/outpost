@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -20,23 +21,6 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def release(version, change=None):
-    source = io.BytesIO(pack.build())
-    target = io.BytesIO()
-    with zipfile.ZipFile(source) as current, zipfile.ZipFile(target, "w") as candidate:
-        for entry in current.infolist():
-            data = current.read(entry)
-            if entry.filename.endswith(".json"):
-                data = data.replace(pack.VERSION.encode(), version.encode())
-            if entry.filename == pack.GUIDE:
-                data += b"\nTrial readback marker.\n"
-            if change:
-                data = change(entry, data)
-            if data is not None:
-                candidate.writestr(entry, data)
-    return target.getvalue()
-
-
 class UpdateTrial(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -51,13 +35,30 @@ class UpdateTrial(unittest.TestCase):
             self.launcher.write_bytes(archive.read("skills/outpost/scripts/update.py"))
         series, revision = pack.VERSION.rsplit(".", 1)
         self.new = f"{series}.{int(revision) + 1}"
-        self.candidate = release(self.new)
+        self.candidate = self.release(self.new)
         self.incoming = self.store / "incoming.zip"
         self.pins = (digest(self.base), digest(self.candidate))
 
+    def release(self, version, change=None):
+        source = io.BytesIO(self.base)
+        target = io.BytesIO()
+        with zipfile.ZipFile(source) as current, zipfile.ZipFile(target, "w") as candidate:
+            for entry in current.infolist():
+                data = current.read(entry)
+                if entry.filename.endswith(".json"):
+                    data = data.replace(pack.VERSION.encode(), version.encode())
+                if entry.filename == pack.GUIDE:
+                    data += b"\nTrial readback marker.\n"
+                if change:
+                    data = change(entry, data)
+                if data is not None:
+                    candidate.writestr(entry, data)
+        return target.getvalue()
+
+
     def run_cli(self, *options, pins=None):
         return subprocess.run([sys.executable, "-I", "-B", self.launcher, self.store,
-                               *(pins or self.pins), *options], capture_output=True, text=True, cwd=self.root)
+                               *(pins or self.pins), *options], capture_output=True, text=True, cwd=self.root, timeout=10)
 
     def test_two_bots_one_activation_independent_fresh_readbacks(self):
         settings = {"B": b"organizer, journal 12, 15 min", "C": b"contributor, journal 47, 15 min"}
@@ -97,6 +98,15 @@ class UpdateTrial(unittest.TestCase):
         self.assertEqual(wake(100 + update.DAY), "activated")
         self.assertEqual(wake(100 + 2 * update.DAY), "current")
 
+    def test_damaged_check_marker_cannot_block_another_process(self):
+        marker = self.store / "last-attempt"
+        for make in (lambda: marker.write_bytes(b"0" * 13), lambda: os.mkfifo(marker),
+                     lambda: marker.symlink_to("unknown"), lambda: marker.write_bytes(b"1_2")):
+            make()
+            self.assertNotEqual(self.run_cli("--check").returncode, 0)
+            marker.unlink()
+        self.assertEqual(json.loads(self.run_cli().stdout)["state"], "ready")
+
     def test_interrupted_promotion_keeps_bootstrap_and_budget(self):
         replace = update.os.replace
 
@@ -131,11 +141,11 @@ class UpdateTrial(unittest.TestCase):
                 entry.external_attr = 0o120777 << 16
             return data
 
-        samples = [b"bad zip", release("0.0.0"), release(pack.VERSION), release("9.0.0"),
-                   release(self.new, link),
-                   release(self.new, lambda e, d: None if e.filename == "LICENSE" else d)]
+        samples = [b"bad zip", self.release("0.0.0"), self.release(pack.VERSION), self.release("9.0.0"),
+                   self.release(self.new, link),
+                   self.release(self.new, lambda e, d: None if e.filename == "LICENSE" else d)]
         for name in (pack.SKILL, pack.CAPABILITIES, pack.MANIFESTS[1], "skills/outpost/scripts/update.py"):
-            samples.append(release(self.new, lambda e, d: d + b" " if e.filename == name else d))
+            samples.append(self.release(self.new, lambda e, d: d + b" " if e.filename == name else d))
         for candidate in samples:
             with self.subTest(digest=digest(candidate)):
                 self.incoming.write_bytes(candidate)
@@ -143,10 +153,3 @@ class UpdateTrial(unittest.TestCase):
                 self.assertEqual((state, package[0]), ("held", pack.VERSION))
                 self.assertFalse((self.store / "active.zip").exists())
                 (self.store / "last-attempt").unlink()
-
-    def test_checks_are_absent_from_starter(self):
-        self.assertNotIn("## Check a staged update", pack.build(starter=True).decode())
-        setup = pack.build(setup_guide=True).decode()
-        for expected in ("## Check a staged update", "one software directory", "24 hours",
-                         "Every enrolled Bot", "only your exact Participants row", "regular wakes only"):
-            self.assertIn(expected, setup)

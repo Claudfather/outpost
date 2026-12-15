@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 import time
 import zipfile
@@ -17,14 +18,23 @@ GUIDE = "skills/outpost/references/personal.md"
 CATALOG = "skills/outpost/references/capabilities.json"
 DAY = 86_400
 LIMIT = 1_048_576
+PACKAGE_ERRORS = (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError)
+
+
+def read_regular(path, limit):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags), "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            raise ValueError("expected a regular file")
+        data = source.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("file exceeds size limit")
+        return data
 
 
 def read_archive(path, digest):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > LIMIT:
-        raise ValueError("expected a regular review ZIP")
-    with path.open("rb") as source:
-        data = source.read(LIMIT + 1)
-    if len(data) > LIMIT or hashlib.sha256(data).hexdigest() != digest:
+    data = read_regular(path, LIMIT)
+    if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("unrecognized package")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         files = {}
@@ -87,12 +97,15 @@ def load(root, base, patch, *, check=False):
             return "current", selected
 
         attempt = root / "last-attempt"
-        last = int(attempt.read_text()) if attempt.exists() else None
         now = int(time.time())
-        if last is not None and (last < 0 or last > now):
-            raise ValueError("check the installation clock")
-        if not check or (last is not None and now - last < DAY):
-            return ("held" if last is not None else "ready"), original
+        if attempt.exists() or attempt.is_symlink():
+            stamp = read_regular(attempt, 12)
+            if not stamp.isdigit() or int(stamp) > now:
+                raise ValueError("check the installation clock")
+            if not check or now - int(stamp) < DAY:
+                return "held", original
+        elif not check:
+            return "ready", original
 
         # Reserve before inspecting the candidate. Interrupted attempts use the same budget.
         replace(attempt, str(now).encode())
@@ -100,7 +113,7 @@ def load(root, base, patch, *, check=False):
             selected = read_archive(root / "incoming.zip", patch)
             check_patch(original, selected)
             replace(active, selected[2])
-        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError):
+        except PACKAGE_ERRORS:
             return "held", original
         return "activated", read_archive(active, patch)
     finally:
@@ -122,7 +135,7 @@ def main():
         if args.guide:
             print(files[GUIDE].decode())
             print(files[CATALOG].decode())
-    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError):
+    except PACKAGE_ERRORS:
         parser.exit(1, "Installation unavailable. Stop before inbox access and verify the saved package.\n")
 
 

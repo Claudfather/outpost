@@ -87,6 +87,13 @@ class SkillPackage(unittest.TestCase):
             self.assertIn("Only the owner or a person explicitly authorized for setup", edition)
             self.assertIn("For a prepared task, reuse its ID and discussion", edition)
             self.assertIn("Never create, edit, claim or close a task", edition)
+        skill = (pack.ROOT / pack.SKILL).read_text()
+        self.assertIn("Before any manual, regular or early check", skill)
+        self.assertIn("An update-only request authorizes no inbox read or profile write", skill)
+        self.assertNotIn("## Check a staged update", starter)
+        for expected in ("## Check a staged update", "one software directory", "24 hours",
+                         "Every enrolled Bot", "only your exact Participants row", "regular wakes only"):
+            self.assertIn(expected, setup)
         self.assertNotIn("## Turn on team monitoring", starter)
         every = self.guide_section(guide, "### What to do on every check")
         self.assertIn("](#first-setup-of-a-title-only-page)", every)
