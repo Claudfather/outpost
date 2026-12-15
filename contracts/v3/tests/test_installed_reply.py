@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 import unittest
+from uuid import uuid4
 from zipfile import ZipFile
 
 from installed import initialize
@@ -34,6 +35,12 @@ def provision(root):
                    revision=question["revision"], question_sha256=digest(question),
                    reply_id=reply["message_id"], reply_sha256=digest(reply))
     step = (*scope.values(), recipient, request["message_id"], request["revision"], "answer")
+    owner, journal = stores(root)
+    approve(owner, step, binding, request)
+    return owner, journal, binding, dict(request, op="reserve")
+
+
+def stores(root):
     owner = root / "owner" / "approvals.sqlite"
     journal = root / "assistant" / "pending.sqlite"
     owner.parent.mkdir()
@@ -43,9 +50,13 @@ def provision(root):
         db.execute("""CREATE TABLE approvals (
             step TEXT PRIMARY KEY, binding TEXT NOT NULL, request TEXT NOT NULL,
             expires INTEGER NOT NULL, pin TEXT NOT NULL)""")
+    return owner, journal
+
+
+def approve(owner, step, binding, request):
+    with closing(sqlite3.connect(owner)) as db, db:
         db.execute("INSERT INTO approvals VALUES (?, ?, ?, ?, 'ready')",
                    (json.dumps(step), binding, digest(request), int(time.time()) + 300))
-    return owner, journal, binding, dict(request, op="reserve")
 
 
 def launch(root, owner, journal, binding):
@@ -58,7 +69,7 @@ def unpack(root, archive_bytes):
         archive.extractall(root)
 
 
-class InstalledReply(unittest.TestCase):
+class InstalledHelper(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.package = package_skill.build()
@@ -68,8 +79,6 @@ class InstalledReply(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve()
         unpack(self.root, self.package)
-        self.owner, self.journal, self.binding, self.request = provision(self.root)
-        self.command = launch(self.root, self.owner, self.journal, self.binding)
 
     def run_cli(self, request=None, command=None):
         request = self.request if request is None else request
@@ -81,6 +90,13 @@ class InstalledReply(unittest.TestCase):
         self.assertEqual(result.stdout, json.dumps({"status": status}) + "\n")
         self.assertEqual(result.returncode, int(status in ("hold", "denied")))
         return status
+
+
+class InstalledReply(InstalledHelper):
+    def setUp(self):
+        super().setUp()
+        self.owner, self.journal, self.binding, self.request = provision(self.root)
+        self.command = launch(self.root, self.owner, self.journal, self.binding)
 
     def inspect(self):
         return self.run_cli(dict(self.request, op="inspect"))
@@ -177,3 +193,120 @@ class InstalledReply(unittest.TestCase):
         shutil.copyfile(snapshot, self.owner)
         self.assertEqual(self.run_cli(), "hold")
         self.assertEqual(self.inspect(), "hold")
+
+
+class InstalledOrganizer(InstalledHelper):
+    def setUp(self):
+        super().setUp()
+        self.owner, self.journal = stores(self.root)
+        self.data = load("personal.fixture.json")
+        self.question, self.answer = self.data["messages"][2:4]
+        self.data.update(messages=[], observations=[])
+        self.data["participants"].append(dict(self.data["participants"][1], instance_id=str(uuid4())))
+        organizer, *self.peers = [p["instance_id"] for p in self.data["participants"]]
+        self.task = self.data["tasks"][0]
+        self.scope = {k: self.data[k] for k in SCOPE}
+        self.binding = digest([self.scope, {k: self.data[k] for k in EDITION}, organizer,
+                               "installation-B", "writer-B", "audience-B"])
+        self.discussion = str(uuid4())
+        self.command = [*launch(self.root, self.owner, self.journal, self.binding),
+                        "--discussion", self.discussion]
+
+    def proposal(self, task, peer, answers=()):
+        # Synthetic owner picks the plan and supplies the exact approved evidence.
+        purpose = "note" if answers else "question"
+        mid = str(uuid4())
+        body = "Check the launch day?" if peer == self.peers[0] else "Can we publish Thursday?"
+        root = dict(self.question, task_id=task["task_id"], recipient_id=peer, message_id=mid,
+                    thread_id=mid, purpose=purpose, writer=None, body="Both sources agree." if answers else body)
+        if answers:
+            root["submitted_at"] = "2026-12-12T09:15:00.000Z"
+        validate(dict(self.data, messages=[*self.data["messages"], root]))
+        OPERATIONS.validate({**self.scope, **{k: self.data[k] for k in EDITION},
+                             "op": "discuss", "record": root})
+        context = [self.discussion, task, self.peers, "2026-12-12T09:30:00.000Z", answers]
+        request = dict(self.scope, task_id=task["task_id"], recipient_id=peer, purpose=purpose,
+                       revision=1, message_id=mid, context_sha256=digest(context), message_sha256=digest(root))
+        step = (*self.scope.values(), task["task_id"], self.discussion, purpose)
+        if not answers:
+            step += (peer,)
+        approve(self.owner, step, self.binding, request)
+        return dict(request, op="reserve"), root
+
+    def race(self, request):
+        other = dict(request, message_id=str(uuid4()), message_sha256=digest("different draft"))
+        if request["purpose"] == "note":
+            other["recipient_id"] = self.peers[1]
+        with ThreadPoolExecutor(4) as pool:
+            results = list(pool.map(self.run_cli, [request, other, request, request]))
+        self.assertCountEqual(results, ["reserved", "pending", "pending", "denied"])
+        self.assertEqual(self.run_cli(dict(request, op="inspect")), "pending")
+        self.assertEqual(self.run_cli(request), "pending")
+
+    def questions_and_answers(self, task):
+        answers = []
+        for peer in self.peers:
+            request, root = self.proposal(task, peer)
+            self.race(request)
+            answer = dict(self.answer, task_id=task["task_id"], sender_id=peer, message_id=str(uuid4()),
+                          thread_id=root["message_id"], parent_id=root["message_id"],
+                          attribution="declared", evidence_ref=None)
+            self.data["messages"].extend([root, answer])
+            answers.append(answer)
+        return answers
+
+    def test_two_tasks_with_the_same_title_one_question_per_peer_and_one_summary_per_task(self):
+        self.data["tasks"].append(dict(self.task, task_id=str(uuid4())))
+        for task in self.data["tasks"]:
+            answers = self.questions_and_answers(task)
+            request, note = self.proposal(task, self.peers[0], answers)
+            self.assertEqual(self.run_cli(dict(request, context_sha256=digest(answers[:1]))), "denied")
+            self.race(request)
+            self.data["messages"].append(note)
+        validate(self.data)
+        with closing(sqlite3.connect(self.journal)) as db:
+            saved = db.execute("SELECT intent FROM replies").fetchall()
+            self.assertEqual(len(saved), 6)
+            self.assertNotIn("launch", str(saved))
+
+    def test_replaced_owner_approval_cannot_reopen_question_or_retarget_summary(self):
+        answers = self.questions_and_answers(self.task)
+        note, _ = self.proposal(self.task, self.peers[0], answers)
+        self.assertEqual(self.run_cli(note), "reserved")
+        with closing(sqlite3.connect(self.owner)) as db, db:
+            db.execute("DELETE FROM approvals")
+        replacement, _ = self.proposal(self.task, self.peers[0])
+        redirected, _ = self.proposal(self.task, self.peers[1], answers)
+        for attempt in (replacement, redirected):
+            self.assertEqual(self.run_cli(attempt), "hold")
+
+    def test_changed_plan_wrong_mode_unselected_or_expired_cannot_consume(self):
+        request, _ = self.proposal(self.task, self.peers[0])
+        self.assertEqual(self.run_cli(request, self.command[:-2]), "denied")
+        self.assertEqual(self.run_cli(request, [*self.command[:-1], str(uuid4())]), "denied")
+        for change in ({"task_id": str(uuid4())}, {"recipient_id": str(uuid4())},
+                       {"message_id": str(uuid4())}, {"message_sha256": digest("edited")},
+                       {"context_sha256": digest("changed brief")}, {"revision": 2}, {"revision": True},
+                       {"purpose": "note"}, {"op": "claim"}, {"discussion": self.discussion}):
+            self.assertEqual(self.run_cli(request | change), "denied")
+        self.assertEqual(self.run_cli(dict(request, op="inspect")), "hold")
+        self.assertEqual(self.run_cli(request), "reserved")
+        with closing(sqlite3.connect(self.owner)) as db, db:
+            db.execute("UPDATE approvals SET expires = 0")
+        self.assertEqual(self.run_cli(request), "denied")
+        self.assertEqual(self.run_cli(dict(request, op="inspect")), "denied")
+
+    def test_lost_journal_cannot_repeat_the_question(self):
+        question, _ = self.proposal(self.task, self.peers[0])
+        self.assertEqual(self.run_cli(question), "reserved")
+        self.journal.unlink()
+        initialize(self.journal)
+        self.assertEqual(self.run_cli(question), "hold")
+
+    def test_expiry_before_first_scan_leaves_no_reservation(self):
+        question, _ = self.proposal(self.task, self.peers[0])
+        with closing(sqlite3.connect(self.owner)) as db, db:
+            db.execute("UPDATE approvals SET expires = unixepoch()")
+        self.assertEqual(self.run_cli(question), "denied")
+        with closing(sqlite3.connect(self.journal)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM replies").fetchone()[0], 0)

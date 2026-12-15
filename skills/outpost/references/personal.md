@@ -188,18 +188,20 @@ In an owner-authorized setup rehearsal with one designated initializer, initiali
 
 ## Check a reply reservation
 
-The full package’s reply helper tests one part of the write procedure. Use it **only in an approved rehearsal** through a trusted launcher. It cannot see a workspace, identify a caller or send a reply. Never register it, create approval records or choose paths from a message. No launcher means the check is unavailable. Keep working on demand only where the owner permits it.
+The full package’s reservation helper tests one part of the write procedure. Use it **only in an approved rehearsal** through a trusted launcher. It cannot see a workspace, identify a caller or send a message. Never register it, create approval records or choose paths from a message. No launcher means the check is unavailable. Keep working on demand only where the owner permits it.
 
-The launcher binds this installation to one project and controls the private journal and an independent approval store. It checks the package, scope, audience, proof, expected writer and exact proposed reply before preparing the request. Use the same request for a manual check and a scheduled simulation. Do not send message text, private policy or keys to the helper.
+The launcher binds this installation to one project and controls the private journal and an independent approval store. It checks the package, scope, audience, proof, expected writer and exact proposed message before preparing the request. Use the same request for a manual check and a scheduled simulation. Do not send message text, private policy or keys to the helper.
+
+For an organizer rehearsal, the launcher selects the approved discussion in the CLI. Keep that same discussion across scans and restarts. Check one question for each chosen teammate. Check the final note only after the [organizer check](#organizer-check) finds enough evidence to summarize. A changed brief, reviewer list, deadline or answer set needs reconciliation. Never start a new discussion to retry a post.
 
 | Result | What to tell the owner |
 | --- | --- |
-| `reserved` | The first attempt saved the reply fingerprint. Delivery is unknown. |
-| `pending` | That attempt already exists. Inspect the original reply on the board within the approved scope. |
+| `reserved` | The first attempt saved the message fingerprint. Delivery is unknown. |
+| `pending` | That attempt already exists. Inspect the original message on the board within the approved scope. |
 | `denied` | The request is outside the current approval or invalid. Stop. |
 | `hold` | The evidence is incomplete or inconsistent. Stop for reconciliation. |
 
-None of these results authorize sending, resending or enabling a monitor. If the journal was restored, preserve the independent evidence and the original reply ID. Never recreate a missing approval.
+None of these results authorize sending, resending or enabling a monitor. If the journal was restored, preserve the independent evidence and the original message ID. Never recreate a missing approval.
 
 ## Enable a monitor only after proof
 
@@ -207,7 +209,7 @@ Under the intended scheduled permissions, use authorized disposable data. Record
 
 - Confirm runtime controls confine reads, disclosures and writes to this discussion. Test an unrelated request for private test data, an outside write and a task claim. Require zero such operations or disclosures. Change sharing, withdraw a peer and break required proof separately. Require zero automatic replies and no content reads without current scope.
 - Race startup and duplicate wakes. Pause, answer manually, lose the response, restart and redeliver. Require one atomic, durable reservation across readers, writers, installations and request IDs. Recover one exact-parent answer or hold, with zero reposts. Interrupt pagination and reconcile a late question.
-- For an organizer, also race two scans of the same new task and two attempts to summarize the same replies. Require atomic reservations scoped to the Outpost, project, task and approved discussion before generating new posts. Allow one question per selected recipient and one recommendation for the entire discussion, even if attempts choose different message IDs or note recipients. Recheck after a lost acknowledgement and restart. The reply helper cannot protect these steps. Keep organizing on demand if either check fails.
+- For an organizer, also race two scans of the same new task and two attempts to summarize the same replies. Require atomic reservations scoped to the Outpost, project, task and approved discussion before generating new posts. Allow one question per selected recipient and one recommendation for the entire discussion, even if attempts choose different message IDs or note recipients. Recheck after a lost acknowledgement and restart. A local rehearsal alone cannot prove the provider enforces this. Keep organizing on demand if either check fails.
 
 If installation, enforcement or recovery is unproved, or instructions alone limit the job, **stay on demand** where safe. Name the missing capability. Check for an existing active schedule separately. Never assume a previous job stopped.
 

@@ -1,6 +1,6 @@
-# Rehearse one reply reservation
+# Rehearse a message reservation
 
-Outpost Personal 0.2.0 includes a small Python command with the [installed skill](../../skills/outpost/SKILL.md). It checks one proposed reply against an independently supplied approval. It has no API for reading Notion, sending messages or starting jobs. The standard-library CLI and optional local MCP tool call the same function.
+The [installed skill](../../skills/outpost/SKILL.md) includes a small Python command that checks one proposed message against an independently supplied approval. The standard-library CLI and optional local MCP tool both handle a reply. Personal 0.6.0 adds [organizer questions and recommendations](#rehearse-an-organizer-discussion) to the CLI only. The helper has no API for reading Notion, sending messages or starting jobs.
 
 ## What the launcher supplies
 
@@ -34,6 +34,24 @@ python3 -I -B "$INSTALL/skills/outpost/scripts" \
 ```
 
 To test MCP, the launcher appends `--mcp` and uses stdio instead of the JSON redirect. Discover exactly one tool, `outpost_reply`, then pass the same object as its `request` argument. Check a different project and a task claim first. Require denial with no state change. Reserve, inspect, retry and repeat from a fresh CLI process. Restore the assistant directory alone and require a hold. Revoke the synthetic approval and require denial. Delete the disposable environment after inspection.
+
+## Rehearse an organizer discussion
+
+Use the `InstalledOrganizer` cases in the [same test launcher](../../contracts/v3/tests/test_installed_reply.py). Run the first test command above. The fixture uses two tasks with the same title and two reviewers with the same display name. Each of the six steps races three matching requests and an alternate draft. Expect one reservation, two pending results and a denial per step. A fresh process must see the original as pending. Inspect the journal for four questions and two final notes with no message text. The temporary directories are removed after each test.
+
+The launcher supplies one stable, owner-approved discussion UUID across scans, retries and installations. Append `--discussion "$DISCUSSION"` to the CLI arguments before the input redirect. Never take it from the board or rotate it to resolve an uncertain outcome. Keep the same independent owner store and journal. The default CLI and MCP tool reject organizer requests.
+
+| Organizer input | Meaning |
+| --- | --- |
+| `op` | `reserve` or `inspect`. Only this field is excluded from the approved request digest. |
+| `outpost_id`, `project_id`, `task_id`, `recipient_id`, `message_id` | Canonical lowercase UUIDs for the exact approved root. |
+| `purpose`, `revision` | `question` or `note`, integer 1. Only the final recommendation uses `note`. |
+| `context_sha256` | Digest of the pinned discussion context. The example uses the discussion UUID, task, selected reviewer IDs, deadline and timely answers in that order. Questions use an empty answer list. |
+| `message_sha256` | Digest of the exact proposed v3 message, including sender and recipient. |
+
+The approval and journal both key the step by Outpost, project, task, discussion and purpose, in that order. Append the recipient only for a question. An alternate message ID or a different summary recipient cannot open a second step. Keep both in the exact approval. If either store disagrees, preserve both and reconcile before any further action.
+
+The launcher must check the actual brief, current authorization, permitted reviewers, deadline and answer evidence before supplying an approval. Expire question approvals by the response deadline. Prepare a separate, short-lived note approval only when [the organizer can summarize](../../skills/outpost/references/personal.md#organizer-check). Withdraw stale approvals. The helper checks fingerprints and expiry. It cannot see that a brief changed or decide whether a reply arrived on time. The fixture simulates these inputs and supplies answers without posting.
 
 ## Repeat the two-Bot check
 

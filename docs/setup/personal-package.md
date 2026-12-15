@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.5.0 review ZIP includes [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and the 0.2.0 [reply reservation helper](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.0 review ZIP includes [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.4.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.5.0 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.5.0 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.6.0 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.
@@ -90,6 +90,8 @@ On December 14, both CLIs upgraded from 0.3.1 to 0.3.2 twice in isolated profile
 Later that day Codex CLI 0.177.4 and Claude Code 2.1.346 each listed 0.3.2, then 0.4.0 twice on fresh profiles. The final sources and caches matched all thirteen files. The [organizer rehearsal](../design/provider-validation.md#an-organizer-waiting-for-an-ordinary-task) used the role instructions and private project maps in native jobs. It did not install the ZIP into those assistants.
 
 The 0.5.0 check used Codex CLI 0.177.4 and Claude Code 2.1.347. Each upgraded from 0.4.0 to 0.5.0 twice in an isolated profile with one enabled plugin. Both sources and caches matched all thirteen files. The setup Markdown carried the same operating guide with a local catalog link. This check used no provider account, Notion connection or live schedule.
+
+On December 14, 2026 the same CLI versions listed 0.5.0, then 0.6.0 twice with one enabled plugin per isolated profile. Both sources and caches matched all thirteen files. The [organizer rehearsal](reply-helper.md#rehearse-an-organizer-discussion) used the two cached copies with one synthetic binding, journal and approval store. For each of two questions and a final note, four concurrent CLI processes returned one reservation and three pending results. Fresh processes on both copies saw pending on inspection and retry. Both denied the note after withdrawal. The operator ran the helper directly. This checks local coordination only.
 
 ## Test whether the assistant can return
 

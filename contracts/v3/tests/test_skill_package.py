@@ -146,9 +146,13 @@ class SkillPackage(unittest.TestCase):
             self.assertEqual(catalog["plugins"][0]["source"], {"source": "local", "path": "./"})
             # A URL source makes Codex try to clone the unpacked archive as a Git repository.
             catalog["plugins"][0]["source"] = {"source": "url", "url": "./"}
-            helper = json.loads((root / pack.CAPABILITIES).read_bytes())["reply_helper"]
+            caps = json.loads((root / pack.CAPABILITIES).read_bytes())
+            helper = caps["reply_helper"]
+            organizer = caps["organizer_helper"]
             for name, change in ((pack.CAPABILITIES, {"reply_helper": {**helper, "automatic": True}}),
                                  (pack.CAPABILITIES, {"reply_helper": {**helper, "automatic": 0}}),
+                                 (pack.CAPABILITIES, {"organizer_helper": {**organizer, "automatic": True}}),
+                                 (pack.CAPABILITIES, {"organizer_helper": helper}),
                                  (pack.MANIFESTS[1], {"hooks": {"extra": True}}),
                                  (pack.CATALOGS[1], catalog),
                                  (pack.MANIFESTS[0], {"version": pack.VERSION + "-unknown"}),

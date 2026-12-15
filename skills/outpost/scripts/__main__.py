@@ -1,4 +1,4 @@
-"""Personal reply reservation. No board access, delivery, scheduler or setup verbs."""
+"""Rehearse a Personal message reservation. No board access, delivery or scheduler."""
 
 import argparse
 from contextlib import closing
@@ -15,19 +15,39 @@ from reply_journal import recover, reserve
 
 
 STEP_IDS = ("outpost_id", "project_id", "recipient_id", "message_id")
-IDS = (*STEP_IDS, "reply_id")
-HASHES = ("question_sha256", "reply_sha256")
 HEX = re.compile("[0-9a-f]{64}")
 
 
-def valid(request):
-    return (type(request) is dict and request.keys() == {*IDS, *HASHES, "revision", "op"}
+def valid_id(value):
+    return type(value) is str and len(value) == 36 and str(UUID(value)) == value
+
+
+def valid(request, extra_id, hashes, *extra):
+    return (type(request) is dict and request.keys() == {*STEP_IDS, extra_id, *hashes, *extra, "revision", "op"}
             and request["op"] in ("reserve", "inspect")
             and type(request["revision"]) is int and 1 <= request["revision"] <= 2147483647
-            and all(type(request[k]) is str and len(request[k]) == 36
-                    and str(UUID(request[k])) == request[k] for k in IDS)
-            and request["message_id"] != request["reply_id"]
-            and all(type(request[k]) is str and HEX.fullmatch(request[k]) for k in HASHES))
+            and all(valid_id(request[k]) for k in (*STEP_IDS, extra_id))
+            and all(type(request[k]) is str and HEX.fullmatch(request[k]) for k in hashes))
+
+
+def reservation(request, discussion):
+    if discussion is None:
+        if (not valid(request, "reply_id", ("question_sha256", "reply_sha256"))
+                or request["message_id"] == request["reply_id"]):
+            return None
+        step = (*(request[k] for k in STEP_IDS), request["revision"], "answer")
+        intent = {"message_id": request["reply_id"], "sha256": request["reply_sha256"]}
+        return step, request["question_sha256"], intent
+
+    if (not valid_id(discussion) or not valid(request, "task_id", ("context_sha256", "message_sha256"), "purpose")
+            or request["revision"] != 1 or request["purpose"] not in ("question", "note")):
+        return None
+    # New IDs and different summary recipients must still contend for the same step.
+    step = (request["outpost_id"], request["project_id"], request["task_id"], discussion, request["purpose"])
+    if request["purpose"] == "question":
+        step += (request["recipient_id"],)
+    intent = {"message_id": request["message_id"], "sha256": request["message_sha256"]}
+    return step, request["context_sha256"], intent
 
 
 # The owner provisions an exact, expiring approval outside the journal's restore
@@ -43,14 +63,15 @@ def regular(path):
     return stat.S_ISREG(info.st_mode) and info.st_nlink == 1
 
 
-def check(request, owner, journal, binding):
-    """Only the launcher supplies the files and installation binding."""
+def check(request, owner, journal, binding, discussion=None):
+    """Only the launcher supplies the files, installation binding and approved discussion."""
     try:
-        if not valid(request):
+        proposal = reservation(request, discussion)
+        if proposal is None:
             return "denied"
         if not HEX.fullmatch(binding):
             return "hold"
-        step = (*(request[k] for k in STEP_IDS), request["revision"], "answer")
+        step, context, intent = proposal
         approved = {k: v for k, v in request.items() if k != "op"}
         key = (json.dumps(step), binding, digest(approved))
         if (owner.is_relative_to(journal.parent) or journal.is_relative_to(owner.parent)
@@ -74,14 +95,12 @@ def check(request, owner, journal, binding):
                 return "denied"
             if not regular(journal):
                 return "hold"
-            question = request["question_sha256"]
-            intent = {"message_id": request["reply_id"], "sha256": request["reply_sha256"]}
             won = False
             if request["op"] == "reserve" and pin == "ready":
-                won = reserve(journal, step, question, intent, binding, witness)
+                won = reserve(journal, step, context, intent, binding, witness)
                 if won is None:
                     return "hold"
-            if recover(journal, step, question, witness) != (intent, binding):
+            if recover(journal, step, context, witness) != (intent, binding):
                 return "hold"
             return "reserved" if won else "pending"
     except (OSError, ValueError, RuntimeError, sqlite3.Error):
@@ -100,7 +119,9 @@ def main():
     parser.add_argument("--owner", type=Path, required=True)
     parser.add_argument("--journal", type=Path, required=True)
     parser.add_argument("--binding", required=True)
-    parser.add_argument("--mcp", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--mcp", action="store_true")
+    mode.add_argument("--discussion", help="owner-approved discussion UUID for an organizer rehearsal")
     settings = parser.parse_args()
 
     def outpost_reply(request: dict) -> str:
@@ -117,8 +138,9 @@ def main():
 
     try:
         data = sys.stdin.buffer.read(2049)
-        status = "denied" if len(data) > 2048 else outpost_reply(
-            json.loads(data.decode("utf-8"), object_pairs_hook=unique))
+        status = "denied" if len(data) > 2048 else check(
+            json.loads(data.decode("utf-8"), object_pairs_hook=unique),
+            settings.owner, settings.journal, settings.binding, settings.discussion)
     except (ValueError, RecursionError):
         status = "denied"
     print(json.dumps({"status": status}))
