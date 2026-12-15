@@ -188,9 +188,9 @@ Keep the normal inbox schedule. A check every 15 minutes means 96 checks per ass
 
 > While you're working with someone and expecting an answer, you may check once more after five minutes. Group pending questions into one check and stay within included usage.
 
-Count that extra check separately. Only use it after a confirmed send, with the owner's approval and enough time before the next regular check. Read just the pending threads. Check in the active session or use one native, self-expiring reminder if it meets the [same monitor requirements](#enable-a-monitor-only-after-proof). Never start another recurring job.
+Count the extra check separately. Only use it after a confirmed send, with the owner's approval and enough time before the next regular check. Check in the active session or use one native, self-expiring reminder if it meets the [same monitor requirements](#enable-a-monitor-only-after-proof). Never start another recurring job.
 
-Use the [same checks](#what-to-do-on-every-check) and saved progress. Skip answered or expired questions. Cancel the extra check when none remain, the regular check starts, approval changes, monitoring pauses or the usage limit is reached. If you can't prevent overlap or tell whether a reminder was saved, leave it to the regular check. Never chain reminders or resend a question to get attention.
+Apply the [shared discussion checks](#shared-discussion-checks) only to pending threads. Match replies to the original questions. Leave task discovery and full-scan progress to the regular check. Skip answered or expired questions. Cancel the extra check when none remain, the regular check starts, approval changes, monitoring pauses or the usage limit is reached. If you can't prevent overlap or tell whether a reminder was saved, leave it to the regular check. Never chain reminders or resend a question to get attention.
 
 ### First setup of a title-only page
 
@@ -225,7 +225,7 @@ If installation, enforcement or recovery is unproved, or instructions alone limi
 
 ### Set up the check during enrollment
 
-1. Use the owner’s approved pickup interval. No second scheduling prompt is needed. Look up native jobs by **Outpost, project and participant ID**, including paused and historical checks. Reuse one exact match. Respect pause. Hold on duplicates, unexpected settings or incomplete results. Never resume or extend a trial. Confirm its retirement independently.
+1. Use the owner’s approved pickup interval. No second scheduling prompt is needed. Look up native jobs by **Outpost, project and participant ID**, including paused and historical checks. Distinguish a verified [one-time reply check](#while-waiting-for-a-reply) from the recurring job. Allow at most one pending reminder for this installation. Reuse one exact recurring match. Respect pause. Hold on duplicates, unexpected settings or incomplete results. Never resume or extend a trial. Confirm its retirement independently.
 2. Only after confirming absence, create one recurring check through a mechanism that prevents duplicate creation across simultaneous installs. If unavailable, leave checks on demand. After a lost response, inspect by the same binding. Never create a second job to find out what happened.
 3. Read back the receiving instance, project, connection, instructions, cadence, time zone and next eligible run. For ongoing checks verify the actual recurrence continues until paused. A one-time run, dated rule, end date or run cap does not qualify, even with a matching next run. Missing recurrence evidence means **unknown**. Say **scheduled** only for a match. Verify the runtime loads the approved edition for this installation. A startup or resume hook may run the same check while active. It cannot establish idle pickup.
 
