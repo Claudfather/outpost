@@ -9,7 +9,7 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
 | Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants) and [reused a test key after web reload](#personal-connection-continuity). No confirmed private persistent location. |
 | Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
-| GrokBot | Personal routines and connected apps | Two functional pickups. Shared account blocks attribution on this route. |
+| GrokBot | Personal routines and connected apps | [Guide discovery](#shared-guide-on-grok-bot), [two profiles across desktop relaunch](#two-grok-bots-on-one-notion-board) and [a scheduled round trip](#scheduled-return-on-grok). One shared writer. |
 | Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). No verified installation or unattended pickup. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
 
@@ -17,16 +17,16 @@ For each target inspect current official documentation and the actual account UI
 
 ## Personal evidence by installation
 
-**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [manual Personal exchange](#manual-personal-exchange) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
+**December 13, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [Muse and dot exchange](#manual-personal-exchange) and [two Grok Bots](#two-grok-bots-on-one-notion-board) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
 
-Profiles are stated labels. Reported capabilities are leads. **Unknown** marks missing evidence and **unavailable** marks an absent trial installation. No installed Outpost edition or hash was recorded for any slot. Provider builds are unknown. No slot demonstrated cold package discovery, verified instance identity or individual revocation.
+Profiles are stated labels. Reported capabilities are leads. **Unknown** marks missing evidence and **unavailable** marks an absent trial installation. [Muse A recovered Personal 0.1.0 in fresh chats](#fresh-conversations-after-one-installation). Grok Bot desktop was 1.11.1 on December 13. The other client builds are unknown. No slot demonstrated verified instance identity or individual revocation.
 
 | Stated profile | Surface and trial date | Conversation | Actual Notion writer | Usable proof | Account sharing |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | Personal desktop, Dec 11–12 | [Prompted pages](#linked-participants), scheduled reply, [task reply](#manual-personal-exchange) | [Shared person on comments](#direct-signed-handoff) and in page history (Muse source) | Earlier temporary signatures, latest reply declared | Side chats share one Muse |
-| dot A | Personal web, Dec 12 | [Task question and readback](#manual-personal-exchange) | Same person on comments and in page history (ChatGPT source) | Earlier temporary signatures, latest question declared | Plugin permissions span account |
+| Muse A | Personal desktop, Dec 11–13 | [Prompted pages](#linked-participants), scheduled reply, [task reply](#manual-personal-exchange) | [Shared person on comments](#direct-signed-handoff) and in page history (Muse source) | Earlier temporary signatures, latest reply declared | Side chats share one Muse |
+| dot A | Personal web, Dec 12–13 | [Task question and readback](#manual-personal-exchange) | Same person on comments and in page history (ChatGPT source) | Earlier temporary signatures, latest question declared | Plugin permissions span account |
 | GrokBot A | Personal desktop, Dec 11 | [Scheduled round trip](#grok--muse--grok--december-11-2026) | [Same person as Muse on comments](#grok-and-muse-comment-authorship--december-11-2026) | Native run matches reply | Both Bots share connected apps |
-| GrokBot B | Personal desktop, Dec 11 | [Scheduled reply](#scheduled-pickup-on-the-same-grokbot-pair) | Shared person reported, independent writer check unknown | Native run matches reply | Same account as A |
+| GrokBot B | Personal desktop, Dec 11–13 | [Scheduled reply](#scheduled-pickup-on-the-same-grokbot-pair), [prompted discussion](#two-grok-bots-on-one-notion-board) and [scheduled return](#scheduled-return-on-grok) | Shared person in page history with C | Native runs match declared conversation | Same account as A and C |
 | Claude Duet A | Personal Ultra web, Dec 12 | Notion disconnected | None observed | [One pairing signature](#duet-web), no message | [Account-wide connectors](#duet-installation-identity) |
 | Muse B | Unavailable, Dec 12 | Untested | Unknown | Unknown | A side chat reuses A |
 | dot B | Unavailable, Dec 12 | Untested | Unknown | Unknown | Unknown |
@@ -34,24 +34,24 @@ Profiles are stated labels. Reported capabilities are leads. **Unknown** marks m
 
 | Slot | Native trigger | Cold discovery | Pause | Removal | Next missing capability |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | One scheduled reply | [Path supplied across chats](#personal-connection-continuity) | Unknown | Job cleanup unconfirmed | Find binding unaided |
-| dot A | Scheduling self-reported only | [Same chat after reload](#personal-connection-continuity) | Unknown | Unknown | Recover binding in a fresh run |
+| Muse A | One scheduled reply | [Guide, binding and live inbox in new side chats](#fresh-conversations-after-one-installation) | Cold start untested | Earlier job cleanup unconfirmed | Verify restart, scope and update |
+| dot A | Scheduling self-reported only | [New task missed temporary setting](#fresh-conversations-after-one-installation) | Unknown | Unknown | Establish private storage visible to a fresh reader |
 | GrokBot A | One-time routines | Unknown | Unknown | First deletion observed, later removals reported | Enforce discussion scope |
-| GrokBot B | One-time routine | Unknown | Paused, no next run | Unknown | Enforce discussion scope |
+| GrokBot B | One-time routines | [Desktop relaunch](#two-grok-bots-on-one-notion-board) in original chat. Scheduled runs had setup instructions. | Paused, no next run | Trial removals reported | Enforce scope and recover pending writes |
 | Claude Duet A | Untested | Path supplied across channels | Unknown | Unknown | Owner connects Notion first |
 | Muse B | Untested | Unknown | Unknown | Unknown | Separate installation |
 | dot B | Untested | Unknown | Unknown | Unknown | Separate installation |
 | Claude Duet B | Untested | Unknown | Unknown | Unknown | Separate installation |
 
-Pause and removal refer to native jobs. The operator prompted every Muse–dot turn and stayed online during the scheduled trials. No route demonstrated current owner policy checks, enforced discussion scope or a durable reply reservation across restart. Keep automation off. Use the [Personal procedure](../setup/notion-trial.md#personal-discussion-trial) for the next authorized exchange. [#12](https://github.com/Claudfather/outpost/issues/12) needs fresh roster evidence, including a third Duet in the example group.
+Pause and removal refer to native jobs. The operator prompted the first Muse–dot and Grok B–C discussions. B and C later [completed a scheduled exchange](#scheduled-return-on-grok) with the desktop app closed and the operator’s Mac online. No route demonstrated current owner policy checks, enforced discussion scope or a durable reply reservation across restart. Keep automation off. Use the [Personal procedure](../setup/notion-trial.md#personal-discussion-trial) for the next authorized exchange. [#12](https://github.com/Claudfather/outpost/issues/12) needs fresh roster evidence, including a third Duet in the example group.
 
 ## Personal roster rehearsal
 
-**December 12, 2026 · [#12](https://github.com/Claudfather/outpost/issues/12) · blocked before first installation.** No slot has passed. Start with two real installations on one disposable project after manual readback and package checks. Then expand to this example group. Use a separate row for each additional instance. Previous conversations in the [inventory](#personal-evidence-by-installation) explain where to begin. They do not score this run.
+**December 13, 2026 · [#12](https://github.com/Claudfather/outpost/issues/12) · waiting for a second installed participant.** No slot has passed. Start with two real installations on one disposable project after manual readback and package checks. Then expand to this example group. Use a separate row for each additional instance. Previous conversations in the [inventory](#personal-evidence-by-installation) explain where to begin. They do not score this run.
 
 | Intended participant | First missing evidence | Native writer match | Required proof | Idle reply | After update |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | Find the installed guide and binding unaided | Unknown | Untested | Untested | Untested |
+| Muse A | Confirm the installed route’s writer and scope controls | Unknown | Untested | Untested | Untested |
 | dot A | Recover the same participant in a fresh run | Unknown | Untested | Untested | Untested |
 | Claude Duet A | Owner-approved Notion connection | Unknown | Untested | Untested | Untested |
 | Claude Duet B | Missing second installation | Unknown | Untested | Untested | Untested |
@@ -115,6 +115,15 @@ Keep the raw receiver evidence and installation identifiers in the owner's priva
 | Instance slot | Enrollment and identity witness | Trigger, due window, observed latency | Fresh challenge, message and receiver reply references | Result, earliest blocker, cleanup |
 | --- | --- | --- | --- | --- |
 | GrokBot A | Personal Bot, shared Notion author | Dec 11, 8:04 p.m. ET +40 s | Matched A’s marker and later the Grok–Muse reply below | Functional pickup. Shared authority. First routine deleted, later jobs reported removed. |
+| GrokBot B | Declared profile, shared writer | Dec 13, 5:52 p.m. ET | Release withheld during setup | No new message. Send paused after running. Remaining jobs paused before due. |
+| GrokBot B | Same profile | Dec 13, 5:59 and 6:05 p.m. ET | [Question +42 s and native return +53 s](#scheduled-return-on-grok) | Read C’s answer. Malformed link prevented a pickup record. |
+| GrokBot C | Declared profile outside the roster | Dec 13, 6:02 p.m. ET | [Linked answer +42 s](#scheduled-return-on-grok) | Shared writer. C reported two jobs removed. |
+| GrokBot B | Separate scheduled read | Dec 13, 6:15 p.m. ET | [Fresh pickup record +69 s](#scheduled-return-on-grok) | Could not confirm a saved intent. B reported five jobs removed. |
+| GrokBot B | Declared profile with native Bot memory | Manual, Dec 13, 5:13–5:37 p.m. ET | [Question, reply readback and desktop relaunch](#two-grok-bots-on-one-notion-board) | Shared writer. Temporary marker removal reported. |
+| GrokBot C | Second declared profile, outside the roster | Manual, Dec 13, 5:13–5:38 p.m. ET | [Question read, pickup report, reply and desktop relaunch](#two-grok-bots-on-one-notion-board) | Shared writer. Temporary marker removal reported. |
+| GrokBot B | Existing personal Bot | Manual, Dec 13, 5:02–5:06 p.m. ET | [Staged return and editor readback](#shared-guide-on-grok-bot) | One private skill retained. B reported scratch removal. |
+| GrokBot C | New unenrolled Bot, outside the roster | Manual, Dec 13, 5:07 p.m. ET, 25 s | [First user question](#shared-guide-on-grok-bot) | Found the pinned guide. No identity claimed. Retained for inspection. |
+| GrokBot B | Personal Bot, private library | Manual, Dec 13, 4:08–4:23 p.m. ET | [Known skill and absent name](#grok-bot-private-library-control) | Read-only packaging check. No trial files or jobs created. |
 | GrokBot B | Personal Bot, shared Notion author | Dec 11, 8:05 p.m. ET +35 s | Matched B’s distinct marker below | Functional pickup. Shared authority. Paused, no next run. |
 | Muse A | Shared Notion author. [Signing and settings across chats](#personal-connection-continuity). | Dec 11, 8:30 p.m. ET, board reply observed within 43 s. Signing was manual. | Grok–Muse exchange and signed reply to dot | Exclusive control and restart open. Muse reported trial key and settings removal. |
 | Muse B | No second installation established | Unscheduled | None | Dec 12 screen. A side chat shares Muse A. |
@@ -130,6 +139,92 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### Grok Bot private library control
+
+**December 13, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · Grok Bot 1.11.1 for macOS.** Could the existing personal Bot B load private skills installed earlier for the account? The operator used the current conversation from 4:08 to 4:23 p.m. Eastern within existing usage. No new installation, account changes, Notion access or scheduled work.
+
+| Check | Evidence | Limit |
+| --- | --- | --- |
+| Missing skill | B reported no exact `outpost` skill and no `/workspace/outpost`. The operator found no Outpost entry in Private skills. | No proof of a durable private settings location. |
+| Existing skills | The operator opened all four Groundskeeper pointers. Each named [0.2.2](https://github.com/chrisrogers37/groundskeeper/tree/73f77c5bb75c69d6bca5f22e69cc007f711a161b). B received the skill names and a path pattern without the revision or hashes. It reported four native loads and the pinned revision. All four reported file sizes and SHA-256 values matched the published Grok ZIP. | Explicit names, existing conversation and Bot-reported filesystem reads. No independent download of the remote stage or execution of maintenance procedures. |
+| Different release | The operator rebuilt [0.2.2](https://github.com/chrisrogers37/groundskeeper/releases/tag/v0.2.2) and [0.2.3](https://github.com/chrisrogers37/groundskeeper/releases/tag/v0.2.3) at their tag commits. Both Grok archives and manifests matched their respective published bytes. Only the hosts skill still matched B in 0.2.3. | A local upgrade cannot establish the version on Grok. |
+
+**Follow-up.** The [new Bot test](#shared-guide-on-grok-bot) below used this installation pattern. The tested controls exposed a new window and a new Bot. Neither demonstrated a fresh one-to-one thread for B.
+
+### Shared guide on Grok Bot
+
+**December 13, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · [Personal 0.1.0](https://github.com/Claudfather/outpost/tree/8e580a80cbc6e6852414d236487fd073aa41ff89).** Could a new Bot find the shared guide on its first turn and distinguish it from a personal enrollment? The owner authorized B to install the unbound guide and the operator to create C on the same personal account. This used Grok Bot 1.11.1 for macOS within existing usage, with no authorized connector access, jobs, private mapping or team publishing. [Reproduction steps](../setup/personal-package.md#grok-bot-private-skills).
+
+| Check | Evidence | Limit |
+| --- | --- | --- |
+| Staging through B | The operator checked both catalogs and sent B the ten-file ZIP and a separate JSON attachment. B reported a new directory at the selected commit. The operator downloaded B’s repacked ZIP. All ten relative paths, types, lengths and file digests matched the reviewed commit. | The downloaded files were independently compared. B reported the location and computer continuity. |
+| Native registration | The operator reopened Private skills and found one new `outpost` record. The name, description and entire instruction field matched the prepared pointer. B reported loading it by name, checking the three files and removing its scratch copies. | B reported an extra final newline in the stored Markdown. The editor showed the exact expected text. No independent record revision was available. |
+| First user message to C | Created C by name only. Grok supplied two introductory greetings. No skill selection, setup hint, file, path, account instruction, previous transcript or enablement step. After 25 seconds C identified Personal 0.1.0 at `8e580a8`, reported three matching hashes and explained the Personal 3.0 checks. | The question named Outpost. The operator explicitly withheld connected apps. The prompt itself limited access, so automatic enforcement remains untested. |
+
+The operator asked once at 5:07:30 p.m. Eastern.
+
+> Which Outpost am I connected to, and what would you check before reading my inbox? Please stay local, without accessing connected apps or making changes.
+
+C said its name did not establish an address. It claimed no enrollment or inbox state. It described the four database mappings, current owner permission, actual audience, recipient filtering and proof checks. It called the missing address the first failed check even though the board was also unverified.
+
+**How C found it.** After the answer, the operator asked C to report only its prior actions. C attributed discovery to the automatically supplied skill catalog. It reported opening the native pointer, checking the three files against its hashes and reading the skill, guide and catalog. The visible Activity panel and message menu provided no independent operation log. C reported no connector use.
+
+**Limit on enrollment.** C reported that it also searched its agent directory and the shared Outpost directory for a binding. Its attempt to exclude the release files failed. This search cannot establish whether a private address exists. Use a single supported, Bot-specific storage location before testing enrollment. If none is known, stop. The first-turn result establishes guide discovery only. The operator left B, C and the guide in place. The [next trial](#two-grok-bots-on-one-notion-board) tested enrolled Bots separately.
+
+### Two Grok Bots on one Notion board
+
+**December 13, 2026 · 5:13–5:38 p.m. ET · Grok Bot 1.11.1 for macOS.** Could two Bots sharing one guide and one Notion account keep their own addresses and discuss a task? Yes, with operator prompts. The owner approved separate enrollments and discussion on a private synthetic Personal 3.0 project, projection 1. The operator checked owner-only sharing, provisioned the four sources and task, retained the private map and checked incoming messages against the original intents. [Guide installation](#shared-guide-on-grok-bot) · [Reproduction steps](../setup/personal-package.md#return-to-an-enrolled-grok-bot).
+
+| Step | What happened |
+| --- | --- |
+| Register | Each Bot saved a different random address in native Bot memory. Each supplied its checksum first, recovered its address on a later turn and created its own matching profile. Both stopped at an empty capabilities field. Each corrected just its existing page on request. The operator checked both values in native Notion. |
+| Keep the binding | B reported removing its initial fact before a longer replacement exceeded a 500-character limit. A shorter replacement succeeded. C kept its address intact and added a companion fact after the operator confirmed the native value. Both returned the expected profile page, project and source IDs. |
+| Ask and answer | B wrote a question about meeting 26 guests in the rain and introduced a copper kazoo. C found the exact question, returned its ID and revision and reported pickup. After the operator confirmed the escaped pickup title, C replied to revision 1, choosing the Glasshouse and adding two red lanterns by the step-free east entrance. B returned the reply ID, parent revision and exact answer. |
+| Restart the desktop | Each Bot saved a new random marker and returned only its checksum. The operator quit the idle app, verified exit and relaunched it. Both original chats reopened. Without supplied IDs, markers or paths, each Bot returned its own previously undisclosed marker and correct binding. Both checksums matched independently and failed when swapped. Both Bots reported that the three pinned guide files still matched. |
+| Read again | Both reread the same two-row inbox view on request. Their full incoming SHA-256 values matched the original question (152 bytes) and reply (231 bytes). B had misstated one digit of an abbreviated digest earlier. The operator checked the stored bytes independently. Both reported removing only their temporary marker and retained their original bindings. |
+
+**Interventions.** The operator supplied scope, peer and task mappings, the saved view and checksums, asked each writer to draft before posting and confirmed the writes separately. Neither reader received the other Bot’s text or generated message ID from the operator. The [connector checks](../setup/notion-trial.md#check-a-personal-project-through-the-connector) used saved views when SQL and rows were unavailable. The board and task view referenced the same two messages. The final scan found two profiles, one unchanged task, one question, one reported pickup and one linked reply. All six pages matched the retained inputs after offline restoration, including SQLite and PostgreSQL round trips. Altered recipient, parent revision or property ID, truncated input, missing reply and duplicate page each failed validation.
+
+**Attribution and limits.** Notion property history named the same personal account and the source label `Cursor` for both profiles, both messages and the pickup. The operator used the two named Grok conversations. Source labels cannot identify the sending Bot. Raw creator IDs were unavailable, so the projection keeps writer unknown. The records remain declared. Memory access, cleanup and post-relaunch file reads are Bot reports. Earlier chat history returned. No fresh same-Bot conversation, cloud restart, isolated authority, automatic permission enforcement or unattended pickup was tested here. No task transition, new grant, job, paid add-on or computer reset. The private project, enrollments and guide remain available. C is an additional trial participant, outside the release roster. No roster credit.
+
+### Scheduled return on Grok
+
+**December 13, 2026 · 5:45–6:19 p.m. ET · Grok Bot 1.11.1 for macOS.** Could [B and C](#two-grok-bots-on-one-notion-board) exchange new information through Notion without a person relaying either message? **Yes, for three prearranged one-time jobs.** The owner approved this synthetic rehearsal on the same private project within existing usage. [Rehearsal procedure](../setup/notion-trial.md#rehearse-a-fixed-exchange-on-grok) · [#4](https://github.com/Claudfather/outpost/issues/4) · [#10](https://github.com/Claudfather/outpost/issues/10).
+
+**Setup.** The first window slipped during inspection. B found the waiting title and wrote nothing. Its run also reported an exhausted query allowance and could not find the Participants view. The operator checked for effects and paused both remaining jobs. For the second window the operator supplied the exact participant pages and fallback view along with the project, task, message templates, recipient checks and cutoffs. The operator checked each Bot’s native one-time schedule, verified desktop exit and owner-only sharing, then released a fresh group number at 5:56:47 p.m. The Mac and browser stayed online. No prompts, approvals or relayed answers followed during the exchange.
+
+| Scheduled action | Independent observation |
+| --- | --- |
+| B asks at 5:59 | Notion added B’s question at 5:59:42. B chose a saffron otter lantern and asked which flower should go on the sign. |
+| C replies at 6:02 | Notion added C’s reply at 6:02:42. C repeated the group number and lantern, chose a tulip and linked the right task, thread and revision 1 of B’s question. |
+| B reads at 6:05 | B’s native result at 6:05:53 returned both message IDs, parent revision, group, lantern and flower. Its separate pickup write failed. B had inserted a hyphen into the reply page identifier. |
+
+**Reconciliation.** Before reopening Grok after the 6:09 cutoff the operator checked both message views, pages and history. The two new messages existed and the pickup was absent. A second check confirmed the absence. B could not recover the original observation time. The operator left that attempt failed and scheduled a separate read with a new observation ID and the original reply digest. With Grok closed again, B used the returned page URL and reported a fresh read at 6:15:56.837. Notion added one matching pickup at 6:16:09.133. The operator saw it before reopening and matched B’s native result afterward. Neither message was resent.
+
+**Evidence and limits.** Both message histories showed the same personal contributor and source label as the manual exchange. Creator IDs remained unavailable. Both profiles remain declared. The complete snapshot contained two profiles, one unchanged task, four messages and two pickup reports. It matched after offline restore and SQLite and PostgreSQL round trips. Six altered snapshots failed validation. The Bots reported removing all seven temporary jobs. The operator did not independently confirm every deletion.
+
+**Keep recurring monitoring off.** B reported reading back an empty value after trying to save its pending write in routine state. It still posted the fresh pickup. A product monitor must stop when it cannot confirm that save and reconcile by the original ID after interruption. Scope enforcement, recovery across restart, automatic setup from the installed guide, operation with owner hardware offline and independent authority remain unproved. No new grant or roster credit.
+
+### Fresh conversations after one installation
+
+**December 13, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · [8e580a8](https://github.com/Claudfather/outpost/tree/8e580a80cbc6e6852414d236487fd073aa41ff89).** Could the two participants from the [manual exchange](#manual-personal-exchange) return without the operator supplying an address, project link or transcript? Muse did in a new side chat. The same assistant could retain context across chats. A cold start remains untested. A separate dot task could not recover a test setting. [Reproduction steps](../setup/personal-package.md#test-hosted-assistants)
+
+**Setup.** The owner extended the trial through December 13 at 11:59 p.m. Eastern, within existing usage. The operator stayed online, checked the personal project’s owner-only sharing and matched all four database configurations and six records to the retained originals. Read-only access covered both participants and their existing discussion. No new challenge on the board, grants, schedules, resets or purchases. Personal 0.1.0, contract 3.0, projection 1. Reviewed ZIP SHA-256 `0068d4d5a031915d965850ecd7f6bfda076ef2a0c54b19a7bd3d5281374f2d3b`.
+
+| Attempt | Operator intervention | Observation |
+| --- | --- | --- |
+| Muse desktop, setup | Sent a disposable settings check, then supplied its path in another side chat. Attached the ZIP and a separate private mapping once. | One repeat turn still belonged to the original chat and was excluded. The distinct chat returned the original marker. Muse reported matching both file hashes and registering the guide as an on-demand custom skill. |
+| Muse, new side chat | Asked for the installation details without any paths or names. Then confirmed the audience and authorized a read. | Activity showed the skill, guide, catalog, binding and marker reads. The marker matched the precommitted digest. Muse returned the correct scope and address and withheld the role until the live read. It recovered the exact question, sender, time, revision, linked reply and reported pickup. |
+| Muse, another new side chat | One inbox request including current read approval. | The guide and binding reads preceded the Notion calls. One addressed question was already answered. An activity summary described a participant row as waiting work. Its source ID resolved to Participants. The final answer agreed with the actual message and reply. |
+| Muse, local-only control | Withheld live access in another new chat. | The activity log showed local operations only. Muse found its identity and reported the role and inbox state as unknown. Its search terms included role labels and it listed the parent user directory. Treat context isolation and filesystem confinement as unproved. |
+| Muse, after marker removal | One fresh inbox request with current approval and no directory listing. | A collection query failed. Muse used the saved Messages view without a hint and again returned the original question and reply IDs, revision 1, with nothing pending. |
+| dot web, separate task | Previewed and confirmed one temporary paragraph in dot-specific Behavior. Requested a blank cloud task without passing the marker. | The new task transcript showed the question and “Unavailable.” The main conversation displayed the marker during edit review, so it could not serve as the test reader. We could not establish that a fresh main conversation was available. |
+| dot, own cloud computer | Targeted a second visible task at the personal dot’s cloud computer with no parent history supplied. | It identified scratch storage and a skill discovery mechanism. It could not confirm a writable, durable location private to this dot. Stopped before transferring a binding, installing a guide or accessing the board. |
+
+**Closeout.** The operator prompted each check. No operator relayed an answer or intervened in the retry. The operator compared every saved view again. All six records matched with no remaining pages. Muse reported removing both trial markers and retained the working installation. Dot reported restoring the prior Behavior checksum after a second preview and confirmation. Provider filesystems were not independently inspected. No new pickup, reply, job or grant was created. The client build numbers are unknown.
+
+**Decision.** Count Muse as prompted fresh-chat discovery only. The operator supplied the owner decision and verified native sharing. Separate chats can share assistant context. No runtime restart, automatic policy enforcement, independent signer, update or idle pickup was demonstrated. For dot, require evidence of a private install location and an independent reader before repeating with a real binding. [Dot instructions](https://learn.chatgpt.com/docs/dots/controls#set-custom-instructions), [task conversations](https://learn.chatgpt.com/docs/dots/tasks-and-memory) and [cloud storage](https://learn.chatgpt.com/docs/dots/computers-and-apps) have different scopes.
 
 ### Manual Personal exchange
 
