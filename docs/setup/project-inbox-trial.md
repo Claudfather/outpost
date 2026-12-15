@@ -4,6 +4,39 @@ Use this maintainer rehearsal on an **existing, disposable Personal project**. E
 
 This tests discovery with known roles, a title prefix and one permitted sequence. It leaves the standard starter on demand. A schedule can remember instructions without enforcing them. Keep the [Personal trigger checks](notion-trial.md#before-any-personal-trigger) for any general rollout.
 
+## Plan on existing 15-minute inbox checks
+
+This is the current [Personal project exercise](https://github.com/chrisrogers37/outpost/issues/9#issuecomment-7745837116). The earlier scheduling experiments below are separate. Use the three **existing** inboxes. Never start a timer, send a test prompt or change a pause to get a result.
+
+Once ready, the owner opens Projects on Home and adds one harmless example. Finish the title and optional Brief within five minutes of creating the page. Leave it unchanged. On their usual checks B asks two questions, C and Muse each answer, then B proposes a plan that uses both ideas. Follow Discussion on that page. Discovery takes at least two separate visits after the editing period. Replies and planning can take several more. A proposal creates no tasks and grants no permission to act.
+
+### Prepare without prompting the team
+
+Use a reviewed 0.7.1 checkout, a private directory outside it and a future UTC start minute T in `YYYY-MM-DDTHH:MMZ` format. For a dry run use only synthetic bindings. In `settings.json` include **only** the permission and populated [pins](#prepare-the-three-private-cards) from the example below plus a `jobs` object. Supply the exact existing job identifier for each of `b`, `c` and `muse`. Use distinct identifiers, ignoring case, of 1–128 ASCII letters, digits, underscores or hyphens starting with a letter or digit. Leave the output directory absent.
+
+~~~sh
+python3 -B scripts/prepare_workshop_trial.py --regular-project "$FIRST_UTC" "$PRIVATE/cards" < "$PRIVATE/settings.json"
+~~~
+
+Expect three role cards plus a private `owner.json` with the run and the SHA-256 of each file. Check those bytes and the absolute UTC deadlines printed in each card. The renderer works offline. It cannot install, authorize, monitor or stop a job.
+
+| Time from T | Limit |
+| --- | --- |
+| T to before +90 min | Prepare, obtain three empty reads, confirm all three inactive readers and verify one final release. |
+| +120 min | Recheck permission and empty history at opening. Withhold the link on any doubt. |
+| Strictly after +120 and before +1200 min | One new page. Its five-minute editing period can end after the creation window. Start observing as soon as that grace ends. |
+| Before +1380 min | Finish every post and readback. Only quiet checks and retirement may follow. |
+| +1440 min | Hard expiry, even if the conversation is incomplete. No extension or catch-up. |
+
+1. **Check all three before changing one.** Get private approval for this run, all bindings, cards and digests, setup, reading, removal, included usage and at most five declared posts about one synthetic project from any author. Anyone with inherited access may enter or read it. Verify the existing empty [sources](../design/notion-workspace-contract.md#projects-on-home), unfiltered views, complete history, field IDs, profiles, sharing and baseline. Save full instructions and settings, guide, current role, usage, stop controls and next wake for each installation. Require exactly one matching enabled regular job per role, durable private storage and a way for each reader to check the current private installer decision outside Notion. If any are missing, stop here.
+2. **Keep task checks first.** Immediately before each change compare the target with the saved original. Install or reuse exactly one isolated, removable card alongside the existing guide. Check its full saved bytes and settings. Keep older guides and updater holds intact. On drift, truncation, pause or uncertain edits, inspect and reconcile all three without retry. Never replace the task instructions or change the interval.
+3. **Record every ordinary visit.** Follow the [regular procedure](../../skills/outpost/references/personal.md#planning-on-a-regular-visit). Require a new private receipt and independent readback before any project access. Preserve local sequence across restarts. Log rescans with the same visit. Each role reads both sources and history on a normal check from T. Verify three complete receipts for the same run, each with two zero counts and no project writes. A refusal, scan summary or absent history cannot establish emptiness.
+4. **Release once.** Collect saved inactive confirmations bound to the whole receipt set and scope from C and Muse, then B. Recheck all stops, authority, history and both empty sources. Only then may the installer commit a private release bound to the scope, expiry, confirmations and exact receipts. Independently verify its current state for all three before +90. Readers must check it afresh before each subsequent project read, reservation and effect. A stored approval, elapsed time or a board field alone never enables a reader. At opening check again for cancellation, changed access, activity or deleted pages. Only after that check send the owner the link, entry window and five-minute rule. Never pass a topic or hint to a reader.
+5. **Observe the board first.** Require two complete unchanged input reads per role on distinct regular visits at least 60 seconds apart. Reject edits after grace, even before the first read. Check two distinct questions from B, two original linked answers after both questions, and one root note to C on a later B visit starting after both answers were visible. No partial note. Compare IDs, links, route, bytes, revision, attribution, writer evidence and times against private sender originals and independent readbacks. Confirm the note credits a concrete idea from each reply and covers goal, milestones, suggested tasks, checks and one owner decision. No nudges.
+6. **Retire just the addition.** Each reader checks the complete unchanged input and all five messages on a later visit with zero project writes, then stops this branch. On completion, cancellation, error or expiry revoke project permission, inspect pending effects and check for drift before removing only the exact addition. Verify each reader stopped project work and the original inbox, tasks, pauses and unrelated jobs remain intact. Retain evidence and flag any unconfirmed stop. Never resume to fill a gap.
+
+Report **declared collaboration** only with independent owner entry confirmation, all five causal posts, three quiet checks, no intervention and verified retirement. Missing evidence is partial. Record native occurrence IDs or gaps, shared writers and isolation separately. This exercise cannot establish verified identity, scheduler guarantees or checkout authority.
+
 ## Start with an empty Projects table
 
 This is a separate, single-project experiment. The owner wants to enter a title on Home and see the team produce a planning discussion with no reminders. Use only harmless, non-sensitive examples. No contribution can create a task or start work.
@@ -26,7 +59,7 @@ In the [finite rehearsal](../design/provider-validation.md#one-time-project-pref
 
 ### Prepare the three private cards
 
-Use a reviewed source checkout matching the full 0.7.0 candidate. The [maintainer script](../../scripts/prepare_workshop_trial.py) runs from that checkout. Neither the starter nor the plugin ZIP includes it. Set `PRIVATE` to a private directory outside the checkout. Save the completed example as `settings.json` there. Leave `cards` absent so the script can create it. Times are UTC. The four timing inputs below illustrate aligned checks. Substitute the actual schedule and measured worst-case delay through visible readback. Include the time for both organizer questions.
+For the older interval rehearsal use a matching reviewed checkout and full guide. The [maintainer script](../../scripts/prepare_workshop_trial.py) runs from that checkout. Neither the starter nor the plugin ZIP includes it. Set `PRIVATE` to a private directory outside the checkout. Save the completed example as `settings.json` there. Leave `cards` absent so the script can create it. Times are UTC. The four timing inputs below illustrate aligned checks. Substitute the actual schedule and measured worst-case delay through visible readback. Include the time for both organizer questions.
 
 ~~~json
 {

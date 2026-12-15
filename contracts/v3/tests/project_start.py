@@ -1,10 +1,11 @@
 """Offline model for one disposable directory exercise. No provider access."""
 
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from uuid import UUID
 
 from installed import digest, recover, reserve
-from monitor import intake
+from monitor import Draft, intake
 from personal import validate
 
 
@@ -138,3 +139,142 @@ def score(scope, owner, entry, native_runs, quiet, retired):
     if set(native_runs) != expected or set(quiet) != expected or retired is not True:
         return "partial"
     return "observed"
+
+
+@dataclass(frozen=True)
+class Visit:
+    """One saved, independently reread local record, even across restarts.
+
+    Binding fingerprints the approved job, installation, role, connection,
+    baseline and card. The decision is a fresh private read, never a board field.
+    Times use UTC epoch seconds. Missing evidence must stay missing.
+    """
+    actor: str
+    binding: str
+    sequence: int
+    start: int
+    end: int
+    decision: str | None = None
+    draft: Draft | None = None
+    seen: tuple = ()  # Message IDs visible at the read.
+    posts: tuple = ()  # (ID, private digest of native readback) pairs.
+    trigger: str = "regular"
+    interval: int = 900
+    complete: bool = True  # All original checks, scope, history and stop controls.
+
+    def matches(self, approved):
+        return (self.complete is True and self.trigger == "regular" and self.interval == 900
+                and self.binding and approved.get(self.actor) == self.binding
+                and all(type(t) is int for t in (self.sequence, self.start, self.end))
+                and self.start <= self.end)
+
+
+def prepare_regular(scope, approved, empty):
+    """Fingerprint three preflight receipts. This alone cannot release anything."""
+    actors = dict(scope.people)
+    if (approved.keys() != actors.keys() or len(set(approved.values())) != 3
+            or len(empty) != 3 or {v.actor for v in empty} != actors.keys()):
+        return None
+    begin = scope.release - 120 * 60
+    for v in empty:
+        if (not v.matches(approved) or v.sequence != 1 or v.start < begin
+                or v.draft is not None or v.seen or v.posts or v.decision is not None):
+            return None
+    return digest([asdict(scope), sorted((v.actor, asdict(v)) for v in empty)])
+
+
+def activate_regular(scope, approved, empty, confirmations, committed, *, clear):
+    """Check the installer's fresh empty history and inactive acknowledgments."""
+    prepared = prepare_regular(scope, approved, empty)
+    if not prepared or clear is not True or type(committed) is not int:
+        return None
+    lead, c, muse = dict(scope.people)
+    if confirmations != [(actor, prepared) for actor in (c, muse, lead)]:
+        return None
+    if not max(v.end for v in empty) < committed < scope.release - 30 * 60:
+        return None
+    return digest([prepared, confirmations, committed])
+
+
+def regular_visits(scope, approved, empty, decision, visits, entry, edited, messages, originals):
+    """Replay project evidence only. A hold here cannot cancel ordinary inbox work."""
+    page, created = entry
+    if (not decision or not scope.release < created < scope.finish
+            or not created <= edited <= created + 300):
+        return False
+    previous = {v.actor: v for v in empty}
+    first = {}
+    visible = {}
+    quiet = set()
+    for v in visits:
+        if not v.matches(approved) or v.decision != decision or v.actor in quiet:
+            return False
+        prior = previous[v.actor]
+        if (v.sequence != prior.sequence + 1 or v.start <= prior.end
+                or v.start < scope.release or v.end >= scope.expiry):
+            return False
+        previous[v.actor] = v
+        draft = v.draft
+        if draft is None:
+            if v.end >= created or v.seen or v.posts:
+                return False
+            continue
+        if (draft.page != page or not v.start <= draft.seen <= v.end
+                or draft.seen < created):
+            return False
+        if draft.seen < created + 300:
+            if v.posts or v.seen:
+                return False
+            continue
+        original = first.setdefault(v.actor, draft)
+        if (not draft.title.strip() or (draft.revision, draft.title, draft.brief) !=
+                (original.revision, original.title, original.brief)):
+            return False
+        if (set(v.seen) != {mid for mid, at in visible.items() if at < draft.seen}
+                or len(set(v.seen)) != len(v.seen)):
+            return False
+        if len(visible) == 5 and v.start > max(visible.values()):
+            quiet.add(v.actor)
+        if not v.posts:
+            continue
+        if (v.end >= scope.cutoff or intake(original, draft, selected=[page], complete=True,
+                exclusive=True, allowed=True, expires=scope.expiry) != "eligible"):
+            return False
+        for mid, readback in v.posts:
+            if mid in visible or mid not in messages or readback != originals[mid]:
+                return False
+            message = messages[mid]
+            sent = datetime.fromisoformat(message["submitted_at"]).timestamp()
+            if (message["sender_id"] != v.actor or not draft.seen <= sent <= v.end
+                    or not message["body"].strip()):
+                return False
+            purpose = message["purpose"]
+            needs = {"question": set(), "reply": {"question"}, "note": {"question", "reply"}}
+            required = {key for key, row in messages.items() if row["purpose"] in needs[purpose]}
+            if (not required.issubset(v.seen)
+                    or (purpose == "note" and v.start <= max(visible.values()))):
+                return False
+            visible[mid] = v.end
+    inputs = {(d.revision, d.title, d.brief) for d in first.values()}
+    return len(inputs) == 1 and quiet == approved.keys()
+
+
+def score_regular(scope, profiles, rows, originals, *, activation, released, visits,
+                  owner, entry, edited, opening_clear, intervention, used_both, retired):
+    """Board first. Human review of the proposal remains independent of the graph."""
+    if not entry or entry != owner or not originals:
+        return "partial"
+    try:
+        data = project_records(scope, entry[0], profiles, rows, originals=originals)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "partial"
+    messages = {m["message_id"]: m for m in data["messages"]}
+    if (len(messages) != 5 or set(originals) != messages.keys() or opening_clear is not True
+            or intervention is not False or used_both is not True or retired is not True):
+        return "partial"
+    decision = activate_regular(scope, **activation)
+    if (not decision or released != {actor: decision for actor, _ in scope.people}
+            or not regular_visits(scope, activation["approved"], activation["empty"],
+                                  decision, visits, entry, edited, messages, originals)):
+        return "partial"
+    return "declared collaboration"

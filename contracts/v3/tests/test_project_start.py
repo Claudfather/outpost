@@ -12,22 +12,24 @@ import unittest
 from uuid import UUID, uuid4
 
 from installed import initialize, recover
-from monitor import Draft
+from monitor import Draft, regular_check
 from personal import digest, load, normalized
 from personal_sql import roundtrip
 from project_start import Approval, admit, ensure_job, project_records, save_once, score, step_key
+from project_start import Visit, activate_regular, prepare_regular, score_regular
 from test_project_cards import settings
-from scripts.prepare_workshop_trial import NAMES, render_project
+from scripts.prepare_workshop_trial import NAMES, render_project, render_regular_project
 
 
 def fresh():
     return str(uuid4())
 
 
-class ProjectStart(unittest.TestCase):
+class ProjectFixture(unittest.TestCase):
     def setUp(self):
         setup = settings()
-        self.cards = render_project(setup, datetime(2026, 12, 15, 11, 30, tzinfo=timezone.utc))
+        self.setup = setup
+        self.clock = datetime(2026, 12, 15, tzinfo=timezone.utc)
         pins = setup["pins"]
         self.scope = Approval(pins["outpost"], pins["directory"], pins["messages"],
                               pins["run"], pins["grant"], pins["audience"],
@@ -72,6 +74,8 @@ class ProjectStart(unittest.TestCase):
                 return False
         return marker.exists() and marker.read_text() == pin
 
+
+class ProjectStart(ProjectFixture):
     def test_first_page_needs_release_complete_inventory_and_stable_input(self):
         self.assertIsNotNone(admit(**self.inputs))
         for change in (dict(released=None), dict(permission=None), dict(receipts={}),
@@ -103,7 +107,7 @@ class ProjectStart(unittest.TestCase):
 
     def test_three_separate_stores_reopen_then_roundtrip_taskless_project(self):
         records = {}
-        for reader, card in zip(self.people, self.cards.values()):
+        for reader, card in zip(self.people, render_project(self.setup, self.clock).values()):
             # Reconstruct the public routes from just this card, without a peer's private map.
             routes = [line.split(" | ") for line in card.splitlines() if line.count(" | ") == 2
                       and line.split(" | ")[0] in NAMES.values()]
@@ -243,3 +247,130 @@ class ProjectStart(unittest.TestCase):
         for change in (dict(native_runs=[self.b, self.c, self.c]), dict(quiet=[self.b, self.c]),
                        dict(retired=False)):
             self.assertEqual(score(**{**full, **change}), "partial")
+
+
+class RegularInbox(ProjectFixture):
+    def setUp(self):
+        # The clock starts at midnight UTC. There are no provider occurrence IDs.
+        super().setUp()
+        self.scope = replace(self.scope, release=7200, finish=72000, cutoff=82800, expiry=86400)
+        mapping = dict(pins=self.setup["pins"], permission=self.setup["permission"],
+                       jobs={k: "job-" + k for k in NAMES})
+        cards = render_regular_project(mapping, self.clock)
+        approved = {actor: digest([actor, card]) for actor, card in zip(self.people, cards.values())}
+        self.empty = [Visit(p, approved[p], 1, 900, 910) for p in self.people]
+        mark = prepare_regular(self.scope, approved, self.empty)
+        b, c, muse = self.people
+        self.confirmations = [(p, mark) for p in (c, muse, b)]
+        self.activation = dict(approved=approved, empty=self.empty, confirmations=self.confirmations,
+                               committed=1800, clear=True)
+        self.decision = activate_regular(self.scope, **self.activation)
+        self.assertIsNotNone(self.decision)
+
+    def conversation(self, created=7300, gap=900):
+        b, c, muse = self.people
+        rows = self.rows
+        originals = {}
+        visits = []
+        start = created + 300
+        ask = start + gap
+
+        def post(t, *route):
+            row = self.make_row(*route)
+            msg = row["message"]
+            msg["submitted_at"] = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+            rows.append(row)
+            originals[msg["message_id"]] = digest(row)
+            return msg["message_id"], digest(row)
+
+        def read(actor, seq, t, n=0, posts=()):
+            draft = replace(self.first, seen=t + 1)
+            visits.append(Visit(actor, self.activation["approved"][actor], seq, t, t + 10,
+                                self.decision, draft, tuple(originals)[:n], posts))
+
+        for p in self.people:
+            read(p, 2, start)
+        read(b, 3, ask, posts=(post(ask + 2, "question", b, c),
+                               post(ask + 4, "question", b, muse)))
+        read(c, 3, ask + 30, 2, (post(ask + 32, "reply", c, b, rows[0]),))
+        read(muse, 3, ask + 60, 3, (post(ask + 62, "reply", muse, b, rows[1]),))
+        read(b, 4, ask + 900, 4, (post(ask + 902, "note", b, c),))
+        for p in self.people:
+            read(p, 5 if p == b else 4, ask + 1800, 5)
+        entry = (self.first.page, created)
+        return dict(scope=self.scope, profiles=self.profiles, rows=rows, originals=originals,
+                    activation=self.activation, released=dict.fromkeys(self.people, self.decision),
+                    visits=visits, owner=entry, entry=entry, edited=created + 300,
+                    opening_clear=True, intervention=False, used_both=True, retired=True)
+
+    def test_three_empty_reads_and_confirmations_do_not_release_by_themselves(self):
+        empty = self.empty
+        cases = [dict(empty=empty[:2]), dict(empty=[empty[0], *empty[:2]]),
+                 dict(confirmations=self.confirmations[:2]), dict(clear=False), dict(clear=None),
+                 dict(committed=None), dict(committed=910), dict(committed=5400)]
+        for change in (dict(complete=False), dict(trigger="manual"), dict(interval=60),
+                       dict(binding="clipped"), dict(start=-1), dict(seen=("old",)),
+                       dict(draft=self.first), dict(posts=("unexpected",))):
+            cases.append(dict(empty=[replace(empty[0], **change), *empty[1:]]))
+        for case in cases:
+            with self.subTest(case=case):
+                self.assertIsNone(activate_regular(self.scope, **{**self.activation, **case}))
+        for key in ("generation", "run", "audience", "messages"):
+            scope = replace(self.scope, **{key: fresh()})
+            self.assertIsNone(activate_regular(scope, **self.activation))
+
+    def test_inbox_work_survives_a_refused_project_read(self):
+        task = replace(self.first, page=fresh(), title="Original task")
+        ordinary = dict(first=task, current=replace(task, seen=task.seen + 60),
+                        selected=[task.page], complete=True, exclusive=True, allowed=True,
+                        expires=self.scope.expiry)
+        result = regular_check(lambda: "caught up", [ordinary])
+        self.assertIsNone(activate_regular(self.scope, **dict(self.activation, clear=None)))
+        self.assertEqual(result, ("caught up", ["eligible"]))
+        self.assertEqual(self.rows, [])
+
+    def test_early_success_without_native_proof_or_waiting_for_window_end(self):
+        run = self.conversation(gap=60)
+        self.assertLess(run["visits"][-1].end, self.scope.finish)
+        self.assertEqual(score_regular(**deepcopy(run)), "declared collaboration")
+        self.assertEqual(score(self.scope, run["owner"], run["entry"], {}, self.people, True),
+                         "partial")
+        for change in (dict(owner=None), dict(owner=(fresh(), 7300)), dict(edited=7601),
+                       dict(released={}), dict(opening_clear=False), dict(intervention=True),
+                       dict(used_both=None), dict(retired=False), dict(originals={}),
+                       dict(rows=run["rows"][:-1]), dict(visits=run["visits"][:-1])):
+            with self.subTest(change=change):
+                self.assertEqual(score_regular(**{**run, **change}), "partial")
+
+    def test_last_minute_entry_still_needs_grace_and_quiet(self):
+        run = self.conversation(created=71999)
+        self.assertEqual(score_regular(**run), "declared collaboration")
+        for created in (7200, 72000):
+            entry = (self.first.page, created)
+            self.assertEqual(score_regular(**dict(run, entry=entry, owner=entry, edited=created)),
+                             "partial")
+
+    def test_rescans_drafts_and_too_close_reads_do_not_count(self):
+        run = self.conversation(gap=59)
+        self.assertEqual(score_regular(**run), "partial")
+        first = run["visits"][0]
+        run["visits"][0] = replace(first, start=7598, draft=replace(first.draft, seen=7599))
+        self.assertEqual(score_regular(**run), "partial")
+
+    def test_roles_require_originals_stable_input_and_both_prior_steps(self):
+        run = self.conversation()
+        visits = run["visits"]
+        for i, change in ((3, dict(sequence=2)), (3, dict(trigger="retry")), (3, dict(trigger="early")),
+                          (3, dict(complete=False)), (3, dict(binding="another job")),
+                          (3, dict(draft=replace(visits[3].draft, title="Different"))),
+                          (4, dict(seen=visits[4].seen[:1])), (4, dict(decision=None)),
+                          (4, dict(posts=visits[4].posts * 2)), (5, dict(posts=visits[4].posts)),
+                          (5, dict(posts=((visits[5].posts[0][0], "changed"),))),
+                          (6, dict(seen=visits[6].seen[:3])), (6, dict(start=visits[5].end)),
+                          (6, dict(end=self.scope.cutoff)), (7, dict(end=self.scope.expiry))):
+            with self.subTest(index=i, change=change):
+                altered = visits.copy()
+                altered[i] = replace(altered[i], **change)
+                self.assertEqual(score_regular(**dict(run, visits=altered)), "partial")
+        run["rows"][0]["message"]["writer"] = "changed"
+        self.assertEqual(score_regular(**run), "partial")
