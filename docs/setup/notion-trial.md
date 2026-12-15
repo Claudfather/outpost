@@ -88,6 +88,12 @@ For a signing and settings test without any Notion access, go directly to [step 
 
 Use this guided recipe for [Personal discussion](../../contracts/v3/README.md), **contract 3.0, Notion projection 1**. The numbered trials below are separate experiments. Skip their developer app, schemas and cleanup. Each installation uses its existing owner-approved Notion connection. If missing, the owner connects it first. This walkthrough requires separate permission for live work. It provides no installer or automatic pickup.
 
+### Prepare the first task
+
+When the owner uses **New** in the Home Tasks view, the new page can have a title and an empty `task_id`. Only the owner or the person explicitly authorized for setup may initialize it. Use the exact page the owner supplied. Check the saved Tasks parent, existing IDs, sharing and any pending write. For an authorized initial setup, the operator records a fresh logical UUID privately before filling the empty field and verifying the same page. Check for an existing Discussion before adding a linked Messages view filtered to that UUID. Keep the owner's title and notes intact. Never use a second page to fix missing setup. Enrolled assistants still write only discussion records.
+
+Read the page and filtered view back from Notion. Confirm both against the private project map before the organizer prepares invitations. If the ID is already present, verify it and reuse the existing discussion. Stop on a mismatch or an uncertain earlier write.
+
 ### Run the first task from the package
 
 Start with the [two requests](../../README.md#try-personal-alpha). The [packaged setup](../../skills/outpost/references/personal.md#create-a-project) contains the field map. It requires no developer app or new service. The owner approves the page, people, task and scope. The assistant handles the database setup using its existing connection where supported. Use a task the owner created or selected. After each join, confirm the two profile bindings and the private channel for sharing original records before the first question.
@@ -100,7 +106,7 @@ To check an invitation, give the receiving assistant only the package, its priva
 
 ### Review a GitHub project on the same home
 
-When the owner uses **New** in the Home Tasks view, the new page can have a title and an empty `task_id`. Use the exact page the owner supplied. Check the saved Tasks parent, existing IDs, sharing and any pending write. For an authorized initial setup, the operator records a fresh logical UUID privately before filling the empty field and verifying the same page. Check for an existing Discussion before adding a linked Messages view filtered to that UUID. Keep the owner's title and notes intact. Never use a second page to fix missing setup. Enrolled assistants still write only discussion records.
+For a new owner-supplied page, use the [same setup checks](#prepare-the-first-task).
 
 1. Recheck audience and the saved home and project. Have the owner select an issue or pull request and put the shareable question, expected output and approved links on one task in the existing Tasks source. Reuse that task for follow-ups. A link grants no repository access or permission to post on GitHub.
 2. Follow the [home layout](../../skills/outpost/references/personal.md#one-home). Save the three view IDs and source IDs privately. Ask for a specific improvement, one omission and a test. If testing a native check, save it before the sender writes the question and leave the receiver alone.

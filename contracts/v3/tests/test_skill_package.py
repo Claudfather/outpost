@@ -82,6 +82,11 @@ class SkillPackage(unittest.TestCase):
         starter = pack.build(starter=True).decode()
         self.assertIn(guide.replace("](capabilities.json)", "](#catalog)"), setup)
         self.assertNotRegex(setup, r"\]\((?!#)")
+        for edition in (guide, setup, starter):
+            self.assertIn("blank ID or no discussion, pause invitations", edition)
+            self.assertIn("Only the owner or a person explicitly authorized for setup", edition)
+            self.assertIn("For a prepared task, reuse its ID and discussion", edition)
+            self.assertIn("Never create, edit, claim or close a task", edition)
         self.assertNotIn("## Turn on team monitoring", starter)
         every = self.guide_section(guide, "### What to do on every check")
         self.assertIn("](#first-setup-of-a-title-only-page)", every)

@@ -127,28 +127,40 @@ def regular_check(check_inbox, drafts):
     return inbox, [intake(**draft) for draft in drafts]
 
 
-def handoff(expected, observed, *, installation, native_run):
-    """Score an eligible native run on the pinned edition, never its schedule.
+@dataclass(frozen=True)
+class RunEvidence:
+    """Native history for one wake, independent of the current board rows."""
 
-    Compare (page, binding, checked question roots) for this discussion alone.
-    The fixture supplies independent originals. None means missing evidence.
-    """
-    if observed is None or native_run is None:
+    run_id: str
+    installation: tuple[str, str]  # Instance and installed edition
+    page: str
+    task: str | None
+    questions: tuple | None  # None means unavailable. An empty tuple confirms no questions.
+
+
+def handoff(expected, observed, *, installation, run_id, native_run):
+    """Credit only the selected wake for its exact board effects."""
+    if observed is None or not isinstance(native_run, RunEvidence) or native_run.questions is None:
         return "unknown"
-    # Native history pins which installation and edition ran on this page.
-    active, run_page = native_run
-    if installation is None or active != installation or UUID(run_page) != UUID(expected[0]):
-        return "hold"
     page, task, questions = expected
     actual, binding, roots = observed
-    if UUID(actual) != UUID(page):
+    if not run_id or not native_run.run_id or not installation or not all(installation):
+        return "unknown"
+    if (native_run.run_id != run_id
+            or native_run.installation != installation
+            or UUID(actual) != UUID(page) or UUID(native_run.page) != UUID(page)):
         return "hold"
-    if binding is None and not roots:
+    if roots is None:
+        return "unknown"
+    if binding is None and not roots and native_run.task is None and not native_run.questions:
         return "missed"
-    if (binding != task or not task or not questions
+    if (not task or binding != task or native_run.task != task or not questions
+            or any(len(q) != 4 or type(q[1]) is not int or q[1] <= 0
+                   for rows in (questions, roots, native_run.questions) for q in rows)
             or len({q[0] for q in questions}) != len(questions)
             or len({q[2] for q in questions}) != len(questions)
-            or sorted(roots) != sorted(questions)):
+            or sorted(roots) != sorted(questions)
+            or sorted(native_run.questions) != sorted(questions)):
         return "hold"
     return "observed"
 

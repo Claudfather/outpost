@@ -5,13 +5,12 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier, Lock
-from unittest.mock import Mock
 from uuid import UUID, uuid4
 import json
 import unittest
 
 from installed import digest, initialize, recover, reserve
-from monitor import Draft, Installation, Job, Trigger, enroll, handoff, intake, page_step
+from monitor import Draft, Installation, Job, RunEvidence, Trigger, enroll, handoff, intake, page_step
 from personal import load
 
 
@@ -182,13 +181,33 @@ class Intake(unittest.TestCase):
         for intent in expected:
             page, task, roots = intent
 
-            def score(observed, run=(installed, page)):
-                return handoff(intent, observed, installation=installed, native_run=run)
+            receipt = RunEvidence("wake-1", installed, UUID(page).hex, task, tuple(roots))
+
+            def score(observed, run=receipt):
+                return handoff(intent, observed, installation=installed, run_id="wake-1", native_run=run)
 
             self.assertEqual(score(intent, None), "unknown")
-            self.assertEqual(score(intent, (("organizer", "old edition"), page)), "hold")
+            self.assertEqual(score(intent, (installed, page)), "unknown")
+            self.assertEqual(score(intent, replace(receipt, run_id="")), "unknown")
+            self.assertEqual(score(intent, replace(receipt, questions=tuple(roots[::-1]))), "observed")
+            forged = ((roots[0][0], True, *roots[0][2:]), roots[1])
+            self.assertEqual(score(intent, replace(receipt, questions=forged)), "hold")
             self.assertEqual(score(None), "unknown")
-            self.assertEqual(score((page, None, [])), "missed")
+            self.assertEqual(score(intent, replace(receipt, questions=None)), "unknown")
+            scan = replace(receipt, task=None, questions=())
+            self.assertEqual(score((page, None, []), scan), "missed")
+            self.assertEqual(score(intent, scan), "hold")
+            self.assertEqual(score((page, None, [])), "hold")
+            for change in (dict(installation=("organizer", "old edition")), dict(run_id="wake-2"),
+                           dict(page=str(uuid4())), dict(task=str(uuid4())), dict(questions=tuple(roots[:1]))):
+                self.assertEqual(score(intent, replace(receipt, **change)), "hold")
+            for index, value in enumerate((str(uuid4()), 2, str(uuid4()), digest("changed"))):
+                changed = list(roots[0])
+                changed[index] = value
+                alternate = (page, task, [tuple(changed), roots[1]])
+                # Matching board rows from a different wake cannot qualify this run.
+                self.assertEqual(handoff(alternate, alternate, installation=installed,
+                                         run_id="wake-1", native_run=receipt), "hold")
             self.assertEqual(score((page, task, [])), "hold")
             self.assertEqual(score((page, task, roots[:1])), "hold")
             self.assertEqual(score((page, task, [roots[0]] * 2)), "hold")
@@ -197,14 +216,32 @@ class Intake(unittest.TestCase):
             self.assertEqual(score(other), "hold")
             self.assertEqual(score((page, task, other[2])), "hold")
 
-    def test_delayed_id_write_lost_ack_and_journal_restore_cannot_reopen_setup(self):
+    def test_lost_ack_and_journal_restore_cannot_reopen_setup(self):
+        for delayed in (True, False):
+            with self.subTest(delayed=delayed):
+                self.check_recovery(delayed)
+
+    def check_recovery(self, delayed):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "trial.sqlite"
             initialize(path)
             empty = path.read_bytes()
             independent = Path(folder) / "owner.json"
             start = Barrier(2)
-            write_id = Mock(side_effect=TimeoutError)
+            page_file = Path(folder) / "page.json"
+            page_file.write_text(json.dumps({"page": self.page, "task": None}))
+            submissions = []
+
+            def apply_write():
+                step, task = submissions[0]
+                page_file.write_text(json.dumps({"page": step[-1], "task": task}))
+
+            def write_id(step, task):
+                submissions.append((step, task))
+                if not delayed:
+                    apply_write()
+                raise TimeoutError
+
             context = dict(approval="trial", expires=500, organizer="installation-a",
                            revision=1, brief=digest([self.first.title, self.first.brief]))
 
@@ -244,10 +281,22 @@ class Intake(unittest.TestCase):
             self.assertIsNone(recover(path, step, context, witness))
             path.write_bytes(stored)
             self.assertIs(reserve(path, step, context, other, "installation-a", witness), False)
-            # Now the delayed ID surfaces. No question is proven by the binding alone.
-            write_id.assert_called_once_with(step, winner["task"])
-            binding = write_id.call_args.args[1]
-            self.assertEqual(recover(path, step, context, witness)[0]["task"], binding)
-            expected = (self.page, binding, [("root", 1, "peer", "pin")])
-            self.assertEqual(handoff(expected, (self.page, binding, []), installation="installation-a",
-                                     native_run=("installation-a", self.page)), "hold")
+            # Recover in a fresh reader. The submission is never a board read.
+            questions = []
+
+            def resume():
+                saved, _ = recover(path, step, context, witness)
+                row = json.loads(page_file.read_text())
+                if row == {"page": self.page, "task": saved["task"]}:
+                    questions.append(saved["task"])
+
+            if delayed:
+                resume()
+                self.assertEqual(questions, [])
+                page_file.write_text(json.dumps({"page": self.page, "task": str(uuid4())}))
+                resume()
+                self.assertEqual(questions, [])
+                apply_write()
+            resume()
+            self.assertEqual(questions, [winner["task"]])
+            self.assertEqual(submissions, [(step, winner["task"])])

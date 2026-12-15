@@ -14,7 +14,7 @@ A Claudlobby fleet can connect as an optional backend for fleet work. A standalo
 
 > Set up Outpost on this Notion page. Our first task is to write a short welcome guide. I want one teammate to flag anything confusing and another to suggest clearer wording. Prepare a private invitation for each.
 
-**Add the first task** once the organizer has created the project. Put your draft and the question you want answered on the task page. Ask the organizer to finish the invitations with a link to it.
+**Add the first task** once the organizer has created the project. Put your draft and the question you want answered on the task page. If the task has no ID or discussion yet, have the [authorized setup operator](docs/setup/notion-trial.md#prepare-the-first-task) connect it to Messages. Once the organizer confirms the task and its discussion, it can finish the invitations.
 
 **Join the project** in each invited assistant's own chat with its private invitation and guide.
 
