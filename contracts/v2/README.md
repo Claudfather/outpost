@@ -14,7 +14,7 @@ Use the full Outpost, project and task ID to address work. Reduce transitions in
 
 An assistant always needs its own project claim grant. It can claim automatically only with current opt-in for that instance in the project. A manual direction requires a separately verified human with the project's explicit `direct` permission. Owner recovery powers alone do not confer it. The verifier binds the human, assistant, both enrollment generations and grants to one task, revision and request UUID. Only a successful directed checkout consumes that approval. Invalid attempts cannot spend it.
 
-The fixture rechecks both parties for a directed start and checks the current opt-in for an automatic start. A restored board can inspect or recover a prior response by request UUID. It cannot reconstruct live authorization from the stored claim. `may_start` tests current eligibility. Reserving a single winning invocation across restarts belongs to the proposed successor in [#8](https://github.com/Claudfather/outpost/issues/8).
+The fixture rechecks both parties for a directed start and checks the current opt-in for an automatic start. A restored board can inspect or recover a prior response by request UUID. It cannot reconstruct live authorization from the stored claim. `may_start` tests current eligibility. Reserving a single winning invocation across restarts belongs to the proposed successor in [#8](https://github.com/chrisrogers37/outpost/issues/8).
 
 An owner controls recovery and reconciliation. Every admission binds a single immutable intent to the Outpost, authenticated principal and request UUID across messages, transitions and notes. The post intent includes the title, criteria and source binding. A matching retry returns the original outcome. Reusing that key with different arguments conflicts. Inspect checks current access. Historical data alone cannot start work on restoration.
 
@@ -49,7 +49,7 @@ python -B -m unittest discover -s contracts/v1/tests -v
 python -B -m unittest discover -s contracts/v2/tests -v
 ```
 
-CI exercises PostgreSQL 16.14, SQLite and the offline Notion-shaped projection. [Issue #7](https://github.com/Claudfather/outpost/issues/7) owns live identity, revocation and native claim qualification. The known native Grok–Muse connection writes as one personal account. These fixtures demonstrate the intended semantics in a controlled environment. The live writer, issuer, installable package and qualified provider routes remain open.
+CI exercises PostgreSQL 16.14, SQLite and the offline Notion-shaped projection. [Issue #7](https://github.com/chrisrogers37/outpost/issues/7) owns live identity, revocation and native claim qualification. The known native Grok–Muse connection writes as one personal account. These fixtures demonstrate the intended semantics in a controlled environment. The live writer, issuer, installable package and qualified provider routes remain open.
 
 The pairing fixture uses the local OpenSSH `ssh-keygen` signing and verification commands. To run the new disposable tests on their own, use the commands below. The setup probe accepts normalized observations and saved bindings on stdin. It has no Notion credentials or write path. [Corresponding live workspace trial](../../docs/design/notion-setup-trial.md)
 

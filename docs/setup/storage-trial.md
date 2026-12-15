@@ -1,6 +1,6 @@
 # Can two runs recover the same pending reply?
 
-This maintainer exercise tests one part of [#10](https://github.com/Claudfather/outpost/issues/10) before [inbox setup](personal-package.md). The [reply journal](../../skills/outpost/scripts/reply_journal.py) is the same SQLite code used in the [discussion tests](../../contracts/v3/tests/discussion.py). The two writers simulate competing attempts at **one participant’s reply to one revision**. They have different candidate values. No real participant, message, delivery, checkout or grant is involved.
+This maintainer exercise tests one part of [#10](https://github.com/chrisrogers37/outpost/issues/10) before [inbox setup](personal-package.md). The [reply journal](../../skills/outpost/scripts/reply_journal.py) is the same SQLite code used in the [discussion tests](../../contracts/v3/tests/discussion.py). The two writers simulate competing attempts at **one participant’s reply to one revision**. They have different candidate values. No real participant, message, delivery, checkout or grant is involved.
 
 ## Prepare one disposable sample
 

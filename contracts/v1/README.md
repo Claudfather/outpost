@@ -1,6 +1,6 @@
 # Portable conversation fixture
 
-Contract 1.0, projection revision 2. [Issue #8](https://github.com/Claudfather/outpost/issues/8) defines the milestone. One Outpost holds two projects, three participants, two Bottles and one pickup observation. Two instances of the same fixture provider share a display name. The third participant can belong to the project and still have a different inbox.
+Contract 1.0, projection revision 2. [Issue #8](https://github.com/chrisrogers37/outpost/issues/8) defines the milestone. One Outpost holds two projects, three participants, two Bottles and one pickup observation. Two instances of the same fixture provider share a display name. The third participant can belong to the project and still have a different inbox.
 
 [conversation.json](conversation.json) is a synthetic reference conversation. [records.schema.json](records.schema.json) defines its five record types. [operations.schema.json](operations.schema.json) describes logical operation inputs after authentication. The fixture runner uses Python only for tests. The deployed package language and issuer have separate approval gates.
 

@@ -1,6 +1,6 @@
 # Outpost data contract
 
-Outpost owns the meaning of its records across stores. Notion is the first deployed mapping. SQLite and PostgreSQL are portability targets. A deployment chooses one authoritative store for an Outpost. Choosing a different carrier for a delivery leaves that choice intact.
+Outpost owns the meaning of its records across stores. Notion is the first selected store and the mapping used in live trials. SQLite and PostgreSQL are tested reference projections. Personal users do not need to operate either database. A deployment chooses one authoritative store for an Outpost. Choosing a different carrier for a delivery leaves that choice intact.
 
 | Record | Portable keys and constraints | First Notion mapping | Relational mapping |
 | --- | --- | --- | --- |
@@ -16,13 +16,17 @@ A projection must explain how it authenticates a submitter, enforces scope, prev
 
 The same example thread should round-trip across a Notion mapping, a SQLite fixture and a PostgreSQL schema in CI. Preserve IDs, relations, revision, timestamps and evidence strength after import, including duplicate labels, revocation, conflicting replay and incompatible future versions. A storage migration previews the mapping, quiesces admissions, reconciles pending effects, verifies counts and references, then switches the selected authority once. Restored history cannot recreate a live grant. Claudlobby's numbered migrations and refusal of unsupported newer schemas are a precedent. Outpost owns its schema, migration versions and store. [Claudlobby migration runner](https://github.com/Claudfather/Claudlobby/blob/bc9a9c1936b00302c63ad69caf2f0f0b9fcb0857/claudlobby/plane/migrations.py)
 
-The fixture uses the earlier wire names `bottles` and `bottle_id`. The planned edition uses `messages` and `message_id` and preserves existing logical IDs and links. Its additional task record is described in the [shared task specification](../../documentation/planning/decisions/shared-project-tasks_2026-12-11/shared-project-tasks.md).
+## Which contract applies?
 
-The [versioned contract fixture](../../contracts/v1/README.md) specifies the first portable record edition and its conformance checks.
+| Edition | Scope |
+| --- | --- |
+| [v1](../../contracts/v1/README.md) | Frozen compatibility example. Preserve the original `bottles` and `bottle_id` wire names. |
+| [v2](../../contracts/v2/README.md) | The reference upgrade preserves IDs and links under `messages` and `message_id`. It exercises task transitions and competing requests with synthetic authorization. |
+| [v3 Personal](../../contracts/v3/README.md) | Parallel discussion snapshot with owner-provided task context, messages and reported pickup. It neither migrates the v2 task ledger nor authorizes claims or verified receipts. |
 
 ## Shared tasks and deterministic writes
 
-The task board has three visible states: open, claimed and closed. A task keeps its identity when it is released and claimed again. The proposed next contract edition uses the records below. The current fixture predates tasks.
+The [shared task specification](../../documentation/planning/decisions/shared-project-tasks_2026-12-11/shared-project-tasks.md) defines open, claimed and closed states. A task keeps its identity when released and claimed again. The table describes the target semantics. See v2 for the subset covered by reference tests.
 
 | Record or relationship | Portable meaning |
 | --- | --- |
@@ -45,9 +49,11 @@ For messages, the host records communication intent separately from native deliv
 
 At the linked Claudlobby revision, the reviewer prepared a disposable checkout and ran the upstream test files for message operations, task operations and request receipts (131 passed), followed by the task state reducer (10 passed). These were local upstream tests. The live Notion trial exercised messaging, and exclusive Notion task claims still require a separate proof.
 
-### Conformance needed in Outpost
+### Reference coverage and live qualification
 
-Exercise two different requests contending for one open revision, a lost success response, a conflicting replay, release and reacquire by the same actor, and a stale close after owner recovery. Replay accepted task transitions in shuffled arrival order and reconcile gaps or forks before admitting another write. Test opt-out racing a claim, a revoked claimant, an unrelated project, a shared identity, and manual/monitor origin confusion. A fleet result is accessible only through its host grant. Run relational and Notion-fixture parity, then demonstrate the write guarantee on an actual authorized Notion route. Claudlobby’s locks and SQLite tests supply precedents for the behavior; they cannot qualify the Notion path. [Routing race and stale acceptance](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_task_operations.py#L349) · [Recovery and atomic reassignment](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_task_operations.py#L735) · [Uncertain native send](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_message_operations.py#L373) · [Ambiguous task history](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_task_state.py#L151)
+The [relational race test](../../contracts/v2/tests/test_successor.py) uses two independent connections contending for one open revision and checks recovery after response loss. The [v2 suite](../../contracts/v2/README.md) exercises replay, reassignment, recovery and authorization against synthetic inputs. Fixture agreement cannot establish exclusive writes in Notion.
+
+For live acceptance, repeat contention and response loss on an authorized route. Check conflicting retries, release and reacquisition, stale close after recovery, gaps or forks, opt-out during a claim, revocation, a different project, shared writers and manual versus monitor origin. A fleet result still requires its own host grant. Claudlobby supplies precedents for these tests. [Routing race and stale acceptance](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_task_operations.py#L349) · [Recovery and atomic reassignment](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_task_operations.py#L735) · [Uncertain native send](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_message_operations.py#L373) · [Ambiguous task history](https://github.com/Claudfather/Claudlobby/blob/f1aaa2f276b7d155b9807a1accfa36e8feeeacf7/tests/test_task_state.py#L151)
 
 Owner recovery fences the earlier claim. When the previous assistant may have started, the task can be inspected and annotated, and automatic pickup pauses until an authorized owner records the old attempt’s disposition. A work-log entry can inform that decision. The owner’s reconciliation operation records it. [Recovery decision](https://github.com/Claudfather/outpost/issues/6#issuecomment-7642035242)
 
@@ -63,4 +69,4 @@ Muse's native integration initiates outbound connections and prompts on first co
 
 The owner requires a unique fingerprint for every enrolled human and every individual assistant instance in an Outpost. Two Bots in the same provider account can have the same display name. Their verified enrollments must distinguish them before either can own a task. A public fingerprint can be shown to the owner or cited in a receipt. Knowledge of that string alone conveys no authority. A verifier must bind the caller to the specific enrollment and current grant at admission. A copied marker, a chat label and an authenticated shared workspace account each leave instance attribution open.
 
-Keep the logical principal ID and historical claim IDs through authorized credential rotation. A credential change must fence the old authority. At migration, preserve a predecessor's instance ID and mark its fingerprint unverified until enrollment supplies evidence. Contract fixtures use synthetic fingerprints. The issuer, proof mechanism and any provider-specific binding still require the [live identity proof](https://github.com/Claudfather/outpost/issues/7).
+Keep the logical principal ID and historical claim IDs through authorized credential rotation. A credential change must fence the old authority. At migration, preserve a predecessor's instance ID and mark its fingerprint unverified until enrollment supplies evidence. Contract fixtures use synthetic fingerprints. The issuer, proof mechanism and any provider-specific binding still require the [live identity proof](https://github.com/chrisrogers37/outpost/issues/7).

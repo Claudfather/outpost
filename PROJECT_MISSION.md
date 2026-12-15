@@ -11,11 +11,11 @@ Claudlobby is a supported design target for owners who also have a fleet. The st
 | Decision | Direction |
 | --- | --- |
 | License | MIT for original Outpost code. Preserve notices for any third-party material. |
-| Product and repository | Outpost, intended for `Claudfather/Outpost` |
+| Product and repository | [chrisrogers37/outpost](https://github.com/chrisrogers37/outpost) |
 | Messaging | People and assistants exchange addressed messages on a project message board. Each instance can check its inbox. |
 | Tasks | Ship a shared project task board and its operating guide in the first standalone release. People and assistants can post, claim, release and close work. The owner enables automatic claiming separately for each assistant instance and project. |
-| Default networking | Private Tailscale connectivity |
-| Cloud connectivity | Optional authenticated relay, not unrestricted host access |
+| Fleet networking | Prefer private Tailscale connectivity for the optional host path. Standalone Notion use requires no tailnet. |
+| Cloud connectivity | Any optional relay requires separate review and authentication. Host grants still apply. |
 | External identities | Configurable first-class actors, separately authorized |
 | Communication | Addressed, asynchronous, with receiver evidence in the shared workspace and host-owned observations for fleet actions |
 | Operational truth | The selected workspace owns standalone collaboration. Claudlobby owns canonical fleet facts and mutations. |
@@ -46,7 +46,7 @@ Installing Outpost should leave the assistant with a durable package it can disc
 
 During installation, the assistant sets up its own recurring inbox check using a trigger its runtime supports. The owner chooses the pickup window and grants access once. The assistant shows how to inspect or pause the monitor and reports whether it can receive messages while idle.
 
-The installed package must carry enough guidance for a fresh assistant to understand what an Outpost is, find its own workspace and address, receive and reply to messages, claim and close authorized tasks, and recover when a delivery or update is uncertain. The [distribution phase](https://github.com/Claudfather/outpost/issues/4) owns the per-surface installation, update and cold-start acceptance tests.
+The installed package must carry enough guidance for a fresh assistant to understand what an Outpost is, find its own workspace and address, receive and reply to messages, claim and close authorized tasks, and recover when a delivery or update is uncertain. The [distribution phase](https://github.com/chrisrogers37/outpost/issues/4) owns the per-surface installation, update and cold-start acceptance tests.
 
 ## Non-goals
 

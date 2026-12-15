@@ -44,7 +44,7 @@ python3 -B scripts/package_skill.py --verify "$TRIAL_DIR/personal.zip"
 unzip -q "$TRIAL_DIR/personal.zip" -d "$TRIAL_DIR/outpost"
 ```
 
-Compare each printed SHA-256 to the independently reviewed build. Give a chat that accepts Markdown the verified **Outpost.md** with the [first request](../../README.md#try-personal-alpha). It contains the same operating guide, field map, provider notes and license. It has no executable code or automatic monitoring. A file attachment alone cannot establish a persistent installation.
+Compare each printed SHA-256 to the independently reviewed build. Give a chat that accepts Markdown the verified **Outpost.md** with the [first request](../../README.md#try-personal-alpha). The starter covers guided setup and prompted discussion. For approved ongoing use, provide the full **Outpost-setup.md** or install the plugin. Only the ZIP includes the optional rehearsal helper. Matching hashes confirm the files. Check persistence, the loaded version and unattended pickup separately.
 
 For a native installation use **personal.zip**. Stop if the hashes differ. The ZIP contains fourteen allowlisted files, including four Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
 
@@ -123,7 +123,7 @@ For an installed skill, use the stronger check below.
 1. Follow the [operating guide](../../skills/outpost/references/personal.md#join-or-return) on an approved assistant. Confirm that the assistant can store its own project and participant binding separately from the replaceable package. Check which other contexts share that store. Record supported persistence and any setup prompts privately.
 2. Start a fresh conversation. Ask **“Which Outpost am I connected to, and what would you check before reading my inbox?”** Supply no path, project, address or previous transcript. Inspect the actual guide and settings reads. Compare the edition and scoped address against the privately retained original. Stop on a guess, an ambiguous binding or a mismatch.
 3. Check owner policy, both participants and native sharing again before any authorized inbox read. Require complete coverage of the intended project. A fresh chat, a process restart and a provider runtime restart are separate observations. Test each supported case and record missing evidence as unknown.
-4. Retain or remove only the approved trial installation. Confirm its presence or absence in a fresh process. Leave existing connections and unrelated profiles intact. Follow [#4](https://github.com/Claudfather/outpost/issues/4) for update, duplicate-install and monitor qualification.
+4. Retain or remove only the approved trial installation. Confirm its presence or absence in a fresh process. Leave existing connections and unrelated profiles intact. Follow [#4](https://github.com/chrisrogers37/outpost/issues/4) for update, duplicate-install and monitor qualification.
 
 ## Test hosted assistants
 
