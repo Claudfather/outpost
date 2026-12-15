@@ -16,6 +16,12 @@ This is a separate, single-project experiment. The owner wants to enter a title 
 
 Check for a provider-enforced last occurrence. An annual calendar match or a written instruction to pause is insufficient. Compare dispatch to the intended start, including early runs. Measure the time through visible readback. Do not substitute an average or assume a late run will finish inside its slot. See the [scheduler capability check](../design/provider-validation.md#project-planning-schedules) for a case that must stay offline.
 
+#### Check how a one-time job stops
+
+Before scheduling a series, inspect a previous native run or use a separately approved **single diagnostic** without workspace access. In each installation compare the saved job and scheduled time, native occurrence ID and start reason, any cancellation, and the setting for future starts. Check whether the worker can distinguish a consumed schedule from a real stop while it runs. Compare its report with the provider history. A label of **Paused** cannot settle that question. Preserve cancellation and hold on missing or conflicting evidence. Do not resume a spent slot to investigate it.
+
+In the [finite rehearsal](../design/provider-validation.md#one-time-project-preflight) the operator used the Bot's **Activity → Routines → Show more** and Muse's **See all scheduled tasks**. After withholding release, the operator had each installation record cancellation privately and disable only its remaining trial jobs. Match the names, dates and pause controls, inspect in-flight work, retain history and verify the earlier inbox remains enabled. A completed check may disappear from upcoming jobs. Compare the two source histories independently. Reuse the existing empty tables after verifying their bindings and fresh authorization.
+
 ### Prepare the three private cards
 
 Use the full 0.7.0 candidate. The starter cannot run this trial. Outside the checkout prepare a private JSON document. Times are UTC. The four timing inputs below illustrate aligned checks. Substitute the actual schedule and measured worst-case delay through visible readback. Include the time for both organizer questions.

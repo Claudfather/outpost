@@ -648,6 +648,20 @@ Each named assistant could contribute to the board. An observer using this route
 
 None established a spare usage allowance or a timing bound. These answers are leads from the selected installations. No new schedule was inspected or run. With aligned jobs, release at minute 30 and expiry at minute 120, the [private renderer](../setup/project-inbox-trial.md#prepare-the-three-private-cards) yields ten minutes for input given a two-minute delay budget. It refuses the same setup with a nine-minute budget. Existing task schedules remain separate. Do not use the example window or install an unrestricted interval.
 
+### One-time project preflight
+
+**December 15, 2026 · held before owner entry.** Under [#9's one-trial limit](https://github.com/chrisrogers37/outpost/issues/9#issuecomment-7741663509), the operator used the roles from [2bdeb20](https://github.com/chrisrogers37/outpost/tree/2bdeb20c199e298f094f220a9c3cd316265f9faa) with a private finite schedule. Two new inline tables on the private Home used existing participant profiles and the installations' existing connections. The operator checked sharing, pinned both unfiltered views and gave each installation its own instructions without a project. Each installed five dated checks using included usage. Desktop versions were not recorded. No manual starts.
+
+| Scheduled preflight | Observed result | Limit |
+| --- | --- | --- |
+| Grok organizer | Reported complete reads of both tables, zero rows in each, zero writes. The routine showed Paused during work. | Reported a job ID and start time but no native run ID. |
+| Second Grok Bot | Woke on schedule and refused before reading because the job showed Paused. | No counts or spent receipt. The reason for the pause was unknown. |
+| Muse side chat | Reported a native run ID, one attempt, two complete empty reads and zero writes. | After completion the job left the upcoming list. The run ID came from the assistant's receipt. |
+
+The [Grok routine controls](https://docs.grok.com/grok-bot/skills-routines-and-automations) describe pausing and history. We could not establish the cause of the pause from the displayed status. Neither Bot's interpretation establishes permission to proceed. Check the [run and stop evidence](../setup/project-inbox-trial.md#check-how-a-one-time-job-stops) before another series.
+
+The operator withheld release and cancelled the trial. All three installations reported no running or future trial work. All twelve later checks appeared paused in native controls. The three original 15-minute inboxes remained enabled. The two empty tables retained their original history and settings, and prior task, message, participant and observation rows matched the baseline. No project was requested. Discovery, discussion, synthesis and quiet checks remain untested.
+
 ## Reading an update source
 
 On December 15, 2026 the operator asked two existing personal Grok Bots and one fresh Muse side chat to read only [the pinned Codex manifest](https://github.com/Claudfather/outpost/blob/9f6b97c90661ce2592f8b977164ed2c32803a671/.codex-plugin/plugin.json) via existing GitHub access. The prompt excluded board access, settings changes, job runs and installation. All three reported 0.6.4. Muse also counted 922 bytes of returned text, matching the source. Neither Bot returned independent size or blob metadata. No assistant returned the complete archive. This was a prompted source check. Scheduled binary download, activation, per-instance readback and recovery remain unqualified. See the [separate installation trial](../setup/personal-package.md#rehearse-a-staged-update).

@@ -90,6 +90,17 @@ class ProjectStart(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertIsNone(admit(**{**self.inputs, **change}))
 
+    def test_scheduled_start_cannot_replace_an_empty_read(self):
+        # Both views can be empty even when a reader never accessed them.
+        receipts = dict(self.inputs["receipts"])
+        del receipts[self.c]
+        self.assertIsNone(admit(**{**self.inputs, "receipts": receipts}))
+        for outcome in ("paused", "refused", "started", "empty"):
+            with self.subTest(outcome=outcome):
+                receipts[self.c] = (self.scope, outcome)
+                binding = admit(**{**self.inputs, "receipts": receipts})
+                self.assertEqual(binding is not None, outcome == "empty")
+
     def test_three_separate_stores_reopen_then_roundtrip_taskless_project(self):
         records = {}
         for reader, card in zip(self.people, self.cards.values()):
