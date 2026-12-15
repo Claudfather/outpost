@@ -17,14 +17,14 @@ For each target inspect current official documentation and the actual account UI
 
 ## Personal evidence by installation
 
-**December 12, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [manual Personal exchange](#manual-personal-exchange) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
+**December 13, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [manual Personal exchange](#manual-personal-exchange) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
 
-Profiles are stated labels. Reported capabilities are leads. **Unknown** marks missing evidence and **unavailable** marks an absent trial installation. No installed Outpost edition or hash was recorded for any slot. Provider builds are unknown. No slot demonstrated cold package discovery, verified instance identity or individual revocation.
+Profiles are stated labels. Reported capabilities are leads. **Unknown** marks missing evidence and **unavailable** marks an absent trial installation. [Muse A recovered Personal 0.1.0 in fresh chats](#fresh-conversations-after-one-installation). Provider builds are unknown. No slot demonstrated verified instance identity or individual revocation.
 
 | Stated profile | Surface and trial date | Conversation | Actual Notion writer | Usable proof | Account sharing |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | Personal desktop, Dec 11–12 | [Prompted pages](#linked-participants), scheduled reply, [task reply](#manual-personal-exchange) | [Shared person on comments](#direct-signed-handoff) and in page history (Muse source) | Earlier temporary signatures, latest reply declared | Side chats share one Muse |
-| dot A | Personal web, Dec 12 | [Task question and readback](#manual-personal-exchange) | Same person on comments and in page history (ChatGPT source) | Earlier temporary signatures, latest question declared | Plugin permissions span account |
+| Muse A | Personal desktop, Dec 11–13 | [Prompted pages](#linked-participants), scheduled reply, [task reply](#manual-personal-exchange) | [Shared person on comments](#direct-signed-handoff) and in page history (Muse source) | Earlier temporary signatures, latest reply declared | Side chats share one Muse |
+| dot A | Personal web, Dec 12–13 | [Task question and readback](#manual-personal-exchange) | Same person on comments and in page history (ChatGPT source) | Earlier temporary signatures, latest question declared | Plugin permissions span account |
 | GrokBot A | Personal desktop, Dec 11 | [Scheduled round trip](#grok--muse--grok--december-11-2026) | [Same person as Muse on comments](#grok-and-muse-comment-authorship--december-11-2026) | Native run matches reply | Both Bots share connected apps |
 | GrokBot B | Personal desktop, Dec 11 | [Scheduled reply](#scheduled-pickup-on-the-same-grokbot-pair) | Shared person reported, independent writer check unknown | Native run matches reply | Same account as A |
 | Claude Duet A | Personal Ultra web, Dec 12 | Notion disconnected | None observed | [One pairing signature](#duet-web), no message | [Account-wide connectors](#duet-installation-identity) |
@@ -34,8 +34,8 @@ Profiles are stated labels. Reported capabilities are leads. **Unknown** marks m
 
 | Slot | Native trigger | Cold discovery | Pause | Removal | Next missing capability |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | One scheduled reply | [Path supplied across chats](#personal-connection-continuity) | Unknown | Job cleanup unconfirmed | Find binding unaided |
-| dot A | Scheduling self-reported only | [Same chat after reload](#personal-connection-continuity) | Unknown | Unknown | Recover binding in a fresh run |
+| Muse A | One scheduled reply | [Installed guide, binding and live inbox in fresh chats](#fresh-conversations-after-one-installation) | Unknown | Earlier job cleanup unconfirmed | Verify restart, scope and update |
+| dot A | Scheduling self-reported only | [New task missed temporary setting](#fresh-conversations-after-one-installation) | Unknown | Unknown | Establish private storage visible to a fresh reader |
 | GrokBot A | One-time routines | Unknown | Unknown | First deletion observed, later removals reported | Enforce discussion scope |
 | GrokBot B | One-time routine | Unknown | Paused, no next run | Unknown | Enforce discussion scope |
 | Claude Duet A | Untested | Path supplied across channels | Unknown | Unknown | Owner connects Notion first |
@@ -47,11 +47,11 @@ Pause and removal refer to native jobs. The operator prompted every Muse–dot t
 
 ## Personal roster rehearsal
 
-**December 12, 2026 · [#12](https://github.com/Claudfather/outpost/issues/12) · blocked before first installation.** No slot has passed. Start with two real installations on one disposable project after manual readback and package checks. Then expand to this example group. Use a separate row for each additional instance. Previous conversations in the [inventory](#personal-evidence-by-installation) explain where to begin. They do not score this run.
+**December 13, 2026 · [#12](https://github.com/Claudfather/outpost/issues/12) · waiting for a second installed participant.** No slot has passed. Start with two real installations on one disposable project after manual readback and package checks. Then expand to this example group. Use a separate row for each additional instance. Previous conversations in the [inventory](#personal-evidence-by-installation) explain where to begin. They do not score this run.
 
 | Intended participant | First missing evidence | Native writer match | Required proof | Idle reply | After update |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | Find the installed guide and binding unaided | Unknown | Untested | Untested | Untested |
+| Muse A | Confirm the installed route’s writer and scope controls | Unknown | Untested | Untested | Untested |
 | dot A | Recover the same participant in a fresh run | Unknown | Untested | Untested | Untested |
 | Claude Duet A | Owner-approved Notion connection | Unknown | Untested | Untested | Untested |
 | Claude Duet B | Missing second installation | Unknown | Untested | Untested | Untested |
@@ -130,6 +130,26 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### Fresh conversations after one installation
+
+**December 13, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · [8e580a8](https://github.com/Claudfather/outpost/tree/8e580a80cbc6e6852414d236487fd073aa41ff89).** Could the two participants from the [manual exchange](#manual-personal-exchange) return without an address, project link or previous conversation? Muse did. A separate dot task could not recover a test setting. [Reproduction steps](../setup/personal-package.md#test-hosted-assistants)
+
+**Setup.** The owner extended the trial through December 13 at 11:59 p.m. Eastern, within existing usage. The operator stayed online, checked the personal project’s owner-only sharing and matched all four database configurations and six records to the retained originals. Read-only access covered both participants and their existing discussion. No new challenge on the board, grants, schedules, resets or purchases. Personal 0.1.0, contract 3.0, projection 1. Reviewed ZIP SHA-256 `0068d4d5a031915d965850ecd7f6bfda076ef2a0c54b19a7bd3d5281374f2d3b`.
+
+| Attempt | Operator intervention | Observation |
+| --- | --- | --- |
+| Muse desktop, setup | Sent a disposable settings check, then supplied its path in another side chat. Attached the ZIP and a separate private mapping once. | One repeat turn still belonged to the original chat and was excluded. The distinct chat returned the original marker. Muse reported matching both file hashes and registering the guide as an on-demand custom skill. |
+| Muse, new side chat | Asked for the installation details without any paths or names. Then confirmed the audience and authorized a read. | Activity showed the skill, guide, catalog, binding and marker reads. The marker matched the precommitted digest. Muse returned the correct scope and address and withheld the role until the live read. It recovered the exact question, sender, time, revision, linked reply and reported pickup. |
+| Muse, another new side chat | One inbox request including current read approval. | The guide and binding reads preceded the Notion calls. One addressed question was already answered. An activity summary described a participant row as waiting work. Its source ID resolved to Participants. The final answer agreed with the actual message and reply. |
+| Muse, local-only control | Withheld live access in another new chat. | The activity log showed local operations only. Muse found its identity and reported the role and inbox state as unknown. Its search terms included role labels and it listed the parent user directory. Treat context isolation and filesystem confinement as unproved. |
+| Muse, after marker removal | One fresh inbox request with current approval and no directory listing. | A collection query failed. Muse used the saved Messages view without a hint and again returned the original question and reply IDs, revision 1, with nothing pending. |
+| dot web, separate task | Previewed and confirmed one temporary paragraph in dot-specific Behavior. Requested a blank cloud task without passing the marker. | The new task transcript showed the question and “Unavailable.” The main conversation displayed the marker during edit review, so it could not serve as the test reader. We could not establish that a fresh main conversation was available. |
+| dot, own cloud computer | Targeted a second visible task at the personal dot’s cloud computer with no parent history supplied. | It identified scratch storage and a skill discovery mechanism. It could not confirm a writable, durable location private to this dot. Stopped before transferring a binding, installing a guide or accessing the board. |
+
+**Closeout.** The operator prompted each check. No operator relayed an answer or intervened in the retry. The operator compared every saved view again. All six records matched with no remaining pages. Muse reported removing both trial markers and retained the working installation. Dot reported restoring the prior Behavior checksum after a second preview and confirmation. Provider filesystems were not independently inspected. No new pickup, reply, job or grant was created. The client build numbers are unknown.
+
+**Decision.** Count Muse as prompted fresh-chat discovery only. The operator supplied the owner decision and verified native sharing. Separate chats can share assistant context. No runtime restart, automatic policy enforcement, independent signer, update or idle pickup was demonstrated. For dot, require evidence of a private install location and an independent reader before repeating with a real binding. [Dot instructions](https://learn.chatgpt.com/docs/dots/controls#set-custom-instructions), [task conversations](https://learn.chatgpt.com/docs/dots/tasks-and-memory) and [cloud storage](https://learn.chatgpt.com/docs/dots/computers-and-apps) have different scopes.
 
 ### Manual Personal exchange
 
