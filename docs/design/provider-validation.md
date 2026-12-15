@@ -146,6 +146,45 @@ For installation trials, follow one published release through install, cold star
 
 For the [task input and review exercise](notion-workspace-contract.md#asking-for-input), have one instance claim a task and ask a second instance for advice. Use the installed inbox procedure to receive the request. Check that the response links to the contributor’s own task update and that the claimant keeps the task through the exchange. Where the work has a linked PR and the reviewer has authorized GitHub access, compare the cited review with the GitHub author, state and commit. Advance the head in a disposable qualification fixture and verify the prior review remains associated with its original revision. Exercise task-only feedback when the participant can inspect code but lacks permission to submit a review. A task contributor needs no GitHub account for ordinary input.
 
+## Project planning schedules
+
+**December 15, 2026 · setup inquiry only.** The operator used each of two enrolled Grok Bot conversations and a fresh Muse side chat. No project, role card or discussion content was supplied. The question concerned one additional 15-minute check with a two-hour stop, saved instructions, history, overlap, private state, pause, included capacity and timing. No new trigger was installed and no project was released.
+
+| Installation | Assistant report | Missing evidence |
+| --- | --- | --- |
+| Organizer | Reported an end time, a persistent file and a job-controlled lock. | Enforcement of the end and recovery after computer replacement. |
+| Second Grok Bot | Reported that an end label was descriptive, a calendar rule could narrow the hours and some starts were nine minutes late. | A final occurrence with no future recurrence. Files on the shared computer do not establish privacy between Bots. |
+| Muse | Reported interval scheduling, one-time jobs, saved history and persistent files. No recurring end or count control was visible to the assistant. It reported possible early dispatch. | A bounded recurring job and exclusion of overlapping runs. |
+
+None established a spare usage allowance or a timing bound. These answers are leads from the selected installations. No new schedule was inspected or run. With aligned jobs, release at minute 30 and expiry at minute 120, the [private renderer](../setup/project-inbox-trial.md#prepare-the-three-private-cards) yields ten minutes for input given a two-minute delay budget. It refuses the same setup with a nine-minute budget. Existing task schedules remain separate. Do not use the example window or install an unrestricted interval.
+
+### One-time project preflight
+
+**December 15, 2026 · held before owner entry.** Under [#9's one-trial limit](https://github.com/chrisrogers37/outpost/issues/9#issuecomment-7741663509), the operator used the roles from [2bdeb20](https://github.com/chrisrogers37/outpost/tree/2bdeb20c199e298f094f220a9c3cd316265f9faa) with a private finite schedule. Two new inline tables on the private Home used existing participant profiles and the installations' existing connections. The operator checked sharing, pinned both unfiltered views and gave each installation its own instructions without a project. Each installed five dated checks using included usage. Desktop versions were not recorded. No manual starts.
+
+| Scheduled preflight | Observed result | Limit |
+| --- | --- | --- |
+| Grok organizer | Reported complete reads of both tables, zero rows in each, zero writes. The routine showed Paused during work. | Reported a job ID and start time but no native run ID. |
+| Second Grok Bot | Woke on schedule and refused before reading because the job showed Paused. | No counts or spent receipt. The reason for the pause was unknown. |
+| Muse side chat | Reported a native run ID, one attempt, two complete empty reads and zero writes. | After completion the job left the upcoming list. The run ID came from the assistant's receipt. |
+
+The [Grok routine controls](https://docs.grok.com/grok-bot/skills-routines-and-automations) describe pausing and history. We could not establish the cause of the pause from the displayed status. Neither Bot's interpretation establishes permission to proceed. Check the [run and stop evidence](../setup/project-inbox-trial.md#check-how-a-one-time-job-stops) before another series.
+
+The operator withheld release and cancelled the trial. All three installations reported no running or future trial work. All twelve later checks appeared paused in native controls. The three original 15-minute inboxes remained enabled. The two empty tables retained their original history and settings, and prior task, message, participant and observation rows matched the baseline. No project was requested. Discovery, discussion, synthesis and quiet checks remain untested.
+
+### Grok scheduler check
+
+**December 15, 2026 · two scheduled reports, occurrence identity unresolved.** To isolate the pause seen during [project preflight](#one-time-project-preflight), the operator asked the two enrolled Grok Bots to create one dated check each for the same minute. Included usage only, 30-minute scope, no workspace access, no changes to existing jobs, no manual starts or retries. The desktop version was not recorded. Both routine entries initially showed the requested one-time schedule enabled.
+
+| Bot | Worker report | Evidence still missing |
+| --- | --- | --- |
+| Organizer | Started two seconds after the target. Saw Paused and a separate automation identifier. Saved and reread its private diagnostic. | No evidence that the automation identifier identifies this single occurrence. |
+| Contributor | Started three seconds after the target. Saw the schedule paused while the run was still in progress. Reported success and a matching private readback. | No native run ID in its job list or details. |
+
+The operator saw both reports, then opened each named routine from its setup confirmation. Both showed **Paused** and **Next run Paused**. Both original 15-minute inboxes remained enabled. Start offsets and private file checks come from the workers. Neither identified a stop reason or actor. The operator did not cancel either run, so this check cannot tell us how an actual cancellation would appear.
+
+A paused schedule and an in-progress worker can coexist. Keep the [occurrence and stop checks](../setup/project-inbox-trial.md#check-how-a-one-time-job-stops) separate. The one-time route still lacks independently matched occurrences for the project rehearsal. No project release, Notion activity or Muse participation was requested.
+
 ## First-pair trial record
 
 Keep the raw receiver evidence and installation identifiers in the owner's private trial location. Retain only sanitized references and outcomes in the repository. Use one line of evidence per instance and per failure scenario. Record the date, exact surface and tested window so a later reader can reproduce a supported route.
@@ -635,45 +674,6 @@ Two independent Muse instances, sibling denial, per-instance revocation, and ope
 At 11:28 and 11:29 p.m. Eastern, Grok Outpost A and the owner's existing Muse in a fresh side chat each posted one distinct synthetic page comment through its existing Notion connection. Both native transcripts returned a comment ID. Reading the disposable page's discussion independently recovered both IDs and their expected markers. Notion assigned the **same user identifier** to the two comments and marked both as written by the observing personal account.
 
 Each named assistant could contribute to the board. An observer using this route cannot use the comment author to award exclusive ownership to either assistant. We stopped before a checkout race. No tasks, schedules, credentials or permission changes were created. The test covered one pair on one workspace. A different connection with independently bound instance authority still needs a live trial under [#7](https://github.com/Claudfather/outpost/issues/7).
-
-## Project planning schedules
-
-**December 15, 2026 · setup inquiry only.** The operator used each of two enrolled Grok Bot conversations and a fresh Muse side chat. No project, role card or discussion content was supplied. The question concerned one additional 15-minute check with a two-hour stop, saved instructions, history, overlap, private state, pause, included capacity and timing. No new trigger was installed and no project was released.
-
-| Installation | Assistant report | Missing evidence |
-| --- | --- | --- |
-| Organizer | Reported an end time, a persistent file and a job-controlled lock. | Enforcement of the end and recovery after computer replacement. |
-| Second Grok Bot | Reported that an end label was descriptive, a calendar rule could narrow the hours and some starts were nine minutes late. | A final occurrence with no future recurrence. Files on the shared computer do not establish privacy between Bots. |
-| Muse | Reported interval scheduling, one-time jobs, saved history and persistent files. No recurring end or count control was visible to the assistant. It reported possible early dispatch. | A bounded recurring job and exclusion of overlapping runs. |
-
-None established a spare usage allowance or a timing bound. These answers are leads from the selected installations. No new schedule was inspected or run. With aligned jobs, release at minute 30 and expiry at minute 120, the [private renderer](../setup/project-inbox-trial.md#prepare-the-three-private-cards) yields ten minutes for input given a two-minute delay budget. It refuses the same setup with a nine-minute budget. Existing task schedules remain separate. Do not use the example window or install an unrestricted interval.
-
-### One-time project preflight
-
-**December 15, 2026 · held before owner entry.** Under [#9's one-trial limit](https://github.com/chrisrogers37/outpost/issues/9#issuecomment-7741663509), the operator used the roles from [2bdeb20](https://github.com/chrisrogers37/outpost/tree/2bdeb20c199e298f094f220a9c3cd316265f9faa) with a private finite schedule. Two new inline tables on the private Home used existing participant profiles and the installations' existing connections. The operator checked sharing, pinned both unfiltered views and gave each installation its own instructions without a project. Each installed five dated checks using included usage. Desktop versions were not recorded. No manual starts.
-
-| Scheduled preflight | Observed result | Limit |
-| --- | --- | --- |
-| Grok organizer | Reported complete reads of both tables, zero rows in each, zero writes. The routine showed Paused during work. | Reported a job ID and start time but no native run ID. |
-| Second Grok Bot | Woke on schedule and refused before reading because the job showed Paused. | No counts or spent receipt. The reason for the pause was unknown. |
-| Muse side chat | Reported a native run ID, one attempt, two complete empty reads and zero writes. | After completion the job left the upcoming list. The run ID came from the assistant's receipt. |
-
-The [Grok routine controls](https://docs.grok.com/grok-bot/skills-routines-and-automations) describe pausing and history. We could not establish the cause of the pause from the displayed status. Neither Bot's interpretation establishes permission to proceed. Check the [run and stop evidence](../setup/project-inbox-trial.md#check-how-a-one-time-job-stops) before another series.
-
-The operator withheld release and cancelled the trial. All three installations reported no running or future trial work. All twelve later checks appeared paused in native controls. The three original 15-minute inboxes remained enabled. The two empty tables retained their original history and settings, and prior task, message, participant and observation rows matched the baseline. No project was requested. Discovery, discussion, synthesis and quiet checks remain untested.
-
-### Grok scheduler check
-
-**December 15, 2026 · two scheduled reports, occurrence identity unresolved.** To isolate the pause seen during [project preflight](#one-time-project-preflight), the operator asked the two enrolled Grok Bots to create one dated check each for the same minute. Included usage only, 30-minute scope, no workspace access, no changes to existing jobs, no manual starts or retries. The desktop version was not recorded. Both routine entries initially showed the requested one-time schedule enabled.
-
-| Bot | Worker report | Evidence still missing |
-| --- | --- | --- |
-| Organizer | Started two seconds after the target. Saw Paused and a separate automation identifier. Saved and reread its private diagnostic. | No evidence that the automation identifier identifies this single occurrence. |
-| Contributor | Started three seconds after the target. Saw the schedule paused while the run was still in progress. Reported success and a matching private readback. | No native run ID in its job list or details. |
-
-The operator saw both reports, then opened each named routine from its setup confirmation. Both showed **Paused** and **Next run Paused**. Both original 15-minute inboxes remained enabled. Start offsets and private file checks come from the workers. Neither identified a stop reason or actor. The operator did not cancel either run, so this check cannot tell us how an actual cancellation would appear.
-
-A paused schedule and an in-progress worker can coexist. Keep the [occurrence and stop checks](../setup/project-inbox-trial.md#check-how-a-one-time-job-stops) separate. The one-time route still lacks independently matched occurrences for the project rehearsal. No project release, Notion activity or Muse participation was requested.
 
 ## Reading an update source
 
