@@ -7,6 +7,7 @@ from uuid import UUID
 from installed import digest, recover, reserve
 from monitor import Draft, intake
 from personal import validate
+from scripts.prepare_workshop_trial import REGULAR_TEAM
 
 
 def canonical(value):
@@ -34,11 +35,13 @@ class Approval:
         return ("project-start", canonical(self.outpost), canonical(self.directory), actor)
 
     def routes(self):
-        lead, first, second = (person for person, _ in self.people)
-        if len({canonical(v) for pair in self.people for v in pair}) != 6:
+        lead, *peers = (person for person, _ in self.people)
+        identities = {canonical(v) for pair in self.people for v in pair}
+        if not peers or len(identities) != 2 * len(self.people):
             raise ValueError("ambiguous roster")
-        return {("question", lead, first), ("question", lead, second),
-                ("reply", first, lead), ("reply", second, lead), ("note", lead, first)}
+        return ({("question", lead, peer) for peer in peers}
+                | {("reply", peer, lead) for peer in peers}
+                | {("note", lead, peers[0])})
 
 
 def ensure_job(scope, actor, lookup, create_once, *, capacity):
@@ -83,7 +86,7 @@ def project_records(scope, project_page, profiles, rows, *, originals=None, synt
     routes = scope.routes()
     if len(rows) > len(routes):
         raise ValueError("too many messages for the approved discussion")
-    if len(profiles) != 3 or {p["instance_id"] for p in profiles} != people.keys():
+    if len(profiles) != len(people) or {p["instance_id"] for p in profiles} != people.keys():
         raise ValueError("foreign profile")
     pages = {r["message"]["message_id"]: canonical(r["page"]) for r in rows}
     if len(pages) != len(rows) or len(set(pages.values())) != len(rows):
@@ -170,10 +173,12 @@ class Visit:
 
 
 def prepare_regular(scope, approved, empty):
-    """Fingerprint three preflight receipts. This alone cannot release anything."""
+    """Fingerprint the full set of preflight receipts. This alone cannot release anything."""
     actors = dict(scope.people)
-    if (not approved or not empty or approved.keys() != actors.keys() or len(set(approved.values())) != 3
-            or len(empty) != 3 or {v.actor for v in empty} != actors.keys()):
+    size = len(REGULAR_TEAM)
+    if (len(scope.people) != size or len(actors) != size or not approved or not empty
+            or approved.keys() != actors.keys() or len(set(approved.values())) != size
+            or len(empty) != size or {v.actor for v in empty} != actors.keys()):
         return None
     begin = scope.release - 120 * 60
     for v in empty:
@@ -188,8 +193,8 @@ def activate_regular(scope, approved, empty, confirmations, committed, *, clear)
     prepared = prepare_regular(scope, approved, empty)
     if not prepared or clear is not True or type(committed) is not int:
         return None
-    lead, c, muse = dict(scope.people)
-    if confirmations != [(actor, prepared) for actor in (c, muse, lead)]:
+    lead, *peers = dict(scope.people)
+    if confirmations != [(actor, prepared) for actor in (*peers, lead)]:
         return None
     if not max(v.end for v in empty) < committed < scope.release - 30 * 60:
         return None
@@ -262,7 +267,7 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
 
 
 def score_regular(scope, profiles, rows, originals, *, activation, released, visits,
-                  owner, entry, edited, opening_clear, intervention, used_both, retired):
+                  owner, entry, edited, opening_clear, intervention, credited_replies, retired):
     """Board first. Human review of the proposal remains independent of the graph."""
     if not entry or entry != owner or not originals or not visits or not activation:
         return "partial"
@@ -271,9 +276,10 @@ def score_regular(scope, profiles, rows, originals, *, activation, released, vis
     except (ValueError, KeyError, TypeError, AttributeError):
         return "partial"
     messages = {m["message_id"]: m for m in data["messages"]}
+    replies = {mid for mid, row in messages.items() if row["purpose"] == "reply"}
     if (len(messages) != len(scope.routes()) or originals.keys() != messages.keys()
             or opening_clear is not True
-            or intervention is not False or used_both is not True or retired is not True):
+            or intervention is not False or credited_replies != replies or retired is not True):
         return "partial"
     decision = activate_regular(scope, **activation)
     if (not decision or released != {actor: decision for actor, _ in scope.people}

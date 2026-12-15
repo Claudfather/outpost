@@ -1,5 +1,5 @@
 {
-  "version": "0.7.1",
+  "version": "0.7.2",
   "edition": "personal",
   "contract_major": 3,
   "contract_minor": 0,
@@ -53,10 +53,10 @@
       "surface": "Claude Duet personal web",
       "install": "Channel instructions visible. Package discovery and inheritance untested.",
       "update": "Unknown. No installed edition observed across channels.",
-      "scheduling": "Check Plugins for the approved Notion connection first. Inspect the saved routine and its activity on this account. Routine pickup untested.",
+      "scheduling": "Check Plugins for the approved Notion connection first. Inspect the saved routine and its activity on this account. One scheduled check read an addressed question and drafted a private reply. Posting required owner review.",
       "proof": "One pairing signature observed. No signed message demonstrated.",
-      "connection": "Account-wide connectors. Notion disconnected during the trial.",
-      "limits": "Channels share one assistant. Requires an owner-connected board."
+      "connection": "Account-wide connectors. A later owner connection enabled the scheduled Notion read.",
+      "limits": "Channels share one assistant. Recurring discovery and unattended posting remain unproved."
     }
   ]
 }

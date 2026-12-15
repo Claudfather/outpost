@@ -205,10 +205,14 @@ Participants source {pins['participants']}. Approved name | instance_id | profil
 
 
 PROJECT_CADENCE = timedelta(minutes=15)
+REGULAR_TEAM = {**NAMES, "dot": "dot", "duet": "Duet"}
 PROJECT_FIELDS = {"workspace", "home", "outpost", "directory", "projects_view",
                   "messages", "messageview", "participants", "audience", "grant", "run"}
-PROJECT_FIELDS.update(role + suffix for role in NAMES
-                      for suffix in ("", "_page", "_installation", "_connection"))
+
+
+def project_fields(team):
+    return PROJECT_FIELDS | {role + suffix for role in team
+                             for suffix in ("", "_page", "_installation", "_connection")}
 
 
 def project_window(mapping, start):
@@ -255,11 +259,11 @@ def project_window(mapping, start):
                 write_cutoff=write_cutoff, quiet=quiet, stop=stop, expiry=expiry)
 
 
-def project_pins(mapping, extra_fields):
+def project_pins(mapping, extra_fields, team=NAMES):
     fields = {"pins", "permission"} | extra_fields
     if (not isinstance(mapping, dict) or mapping.keys() != fields
             or mapping["permission"] != "one-synthetic-project-any-author"
-            or not isinstance(mapping["pins"], dict) or mapping["pins"].keys() != PROJECT_FIELDS):
+            or not isinstance(mapping["pins"], dict) or mapping["pins"].keys() != project_fields(team)):
         raise ValueError("expected the exact synthetic directory trial map")
     return parse_ids(mapping["pins"])
 
@@ -310,14 +314,16 @@ Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and
 
 
 def render_regular_project(mapping, start):
-    """A private addition to three existing inboxes. No job creation or release."""
-    pins = project_pins(mapping, {"jobs"})
+    """A private addition to the full test roster. No job creation or release."""
+    pins = project_pins(mapping, {"jobs", "post_limit"}, REGULAR_TEAM)
+    if type(mapping["post_limit"]) is not int or mapping["post_limit"] != 9:
+        raise ValueError("expected explicit scope for nine discussion posts")
     jobs = mapping["jobs"]
-    if (not isinstance(jobs, dict) or jobs.keys() != NAMES.keys()
+    if (not isinstance(jobs, dict) or jobs.keys() != REGULAR_TEAM.keys()
             or any(not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", job)
                    for job in jobs.values())
-            or len({job.casefold() for job in jobs.values()}) != len(NAMES)):
-        raise ValueError("expected three distinct existing job identifiers")
+            or len({job.casefold() for job in jobs.values()}) != len(REGULAR_TEAM)):
+        raise ValueError("expected five distinct existing job identifiers")
     if start.tzinfo != timezone.utc or start.second or start.microsecond:
         raise ValueError("expected a UTC start minute")
 
@@ -327,9 +333,9 @@ def render_regular_project(mapping, start):
     source = read_guide()
     common = section(source, "Planning on a regular visit")
     checks = section(source, "Project message checks")
-    roster = inbox_people("b", NAMES, pins)
+    roster = inbox_people("b", REGULAR_TEAM, pins)
     cards = {}
-    for key, name in NAMES.items():
+    for key, name in REGULAR_TEAM.items():
         role = "Regular organizer" if key == "b" else "Regular contributor"
         cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Personal {package_skill.VERSION} · {name} · regular project visit
 
@@ -426,7 +432,7 @@ def main():
     modes.add_argument("--project", action="store_true",
                        help="prepare three bounded cards for one new project")
     modes.add_argument("--regular-project", action="store_true",
-                       help="prepare a planning addition for existing inbox visits")
+                       help="prepare planning cards for B, C, Muse, dot and Duet")
     parser.add_argument("start", help="first run in UTC, YYYY-MM-DDTHH:MMZ")
     parser.add_argument("output", type=Path, help="new private directory outside the repository")
     args = parser.parse_args()

@@ -1,4 +1,4 @@
-"""Three independent readers, one empty directory, five declared contributions."""
+"""Five regular readers and the earlier bounded directory rehearsal."""
 
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
@@ -18,7 +18,7 @@ from personal_sql import roundtrip
 from project_start import Approval, admit, ensure_job, project_records, save_once, score, step_key
 from project_start import Visit, activate_regular, prepare_regular, score_regular
 from test_project_cards import regular_settings, settings
-from scripts.prepare_workshop_trial import NAMES, render_project, render_regular_project
+from scripts.prepare_workshop_trial import NAMES, REGULAR_TEAM, render_project, render_regular_project
 
 
 def fresh():
@@ -26,16 +26,20 @@ def fresh():
 
 
 class ProjectFixture(unittest.TestCase):
+    team = NAMES
+    build_settings = staticmethod(settings)
+
     def setUp(self):
-        setup = settings()
+        setup = self.build_settings()
         self.setup = setup
         self.clock = datetime(2026, 12, 15, tzinfo=timezone.utc)
         pins = setup["pins"]
         self.scope = Approval(pins["outpost"], pins["directory"], pins["messages"],
                               pins["run"], pins["grant"], pins["audience"],
-                              tuple((pins[k], pins[k + "_page"]) for k in NAMES),
+                              tuple((pins[k], pins[k + "_page"]) for k in self.team),
                               release=100, finish=700, cutoff=4000, expiry=5000)
-        self.b, self.c, self.muse = self.people = dict(self.scope.people)
+        self.people = dict(self.scope.people)
+        self.b, self.c, self.muse = (pins[k] for k in NAMES)
         self.first = Draft(fresh(), 1, "New park", "Plan a shaded path", 1000)
         self.current = replace(self.first, seen=1060)
         self.inputs = dict(scope=self.scope, released=self.scope, created=120,
@@ -250,23 +254,26 @@ class ProjectStart(ProjectFixture):
 
 
 class RegularInbox(ProjectFixture):
+    team = REGULAR_TEAM
+    build_settings = staticmethod(regular_settings)
+
     def setUp(self):
         # The clock starts at midnight UTC. There are no provider occurrence IDs.
         super().setUp()
         self.scope = replace(self.scope, release=7200, finish=72000, cutoff=82800, expiry=86400)
-        cards = render_regular_project(regular_settings(self.setup), self.clock)
-        approved = {actor: digest([actor, card]) for actor, card in zip(self.people, cards.values())}
+        cards = render_regular_project(self.setup, self.clock)
+        approved = {actor: digest([actor, card]) for actor, card in zip(self.people, cards.values(), strict=True)}
         self.empty = [Visit(p, approved[p], 1, 900, 910) for p in self.people]
         mark = prepare_regular(self.scope, approved, self.empty)
-        b, c, muse = self.people
-        self.confirmations = [(p, mark) for p in (c, muse, b)]
+        b, *peers = self.people
+        self.confirmations = [(p, mark) for p in (*peers, b)]
         self.activation = dict(approved=approved, empty=self.empty, confirmations=self.confirmations,
                                committed=1800, clear=True)
         self.decision = activate_regular(self.scope, **self.activation)
         self.assertIsNotNone(self.decision)
 
     def conversation(self, created=7300, gap=900):
-        b, c, muse = self.people
+        b, *peers = self.people
         rows = self.rows
         originals = {}
         visits = []
@@ -289,23 +296,27 @@ class RegularInbox(ProjectFixture):
 
         for p in self.people:
             read(p, 2, start)
-        read(b, 3, ask, posts=(post(ask + 2, "question", b, c),
-                               post(ask + 4, "question", b, muse)))
-        read(c, 3, ask + 30, 2, (post(ask + 32, "reply", c, b, rows[0]),))
-        read(muse, 3, ask + 60, 3, (post(ask + 62, "reply", muse, b, rows[1]),))
-        read(b, 4, ask + 900, 4, (post(ask + 902, "note", b, c),))
+        questions = tuple(post(ask + i + 2, "question", b, p) for i, p in enumerate(peers))
+        read(b, 3, ask, posts=questions)
+        credits = set()
+        for i, p in enumerate(peers):
+            t = ask + (i + 1) * 30
+            answer = post(t + 2, "reply", p, b, rows[i])
+            credits.add(answer[0])
+            read(p, 3, t, len(peers) + i, (answer,))
+        read(b, 4, ask + 900, 2 * len(peers), (post(ask + 902, "note", b, self.c),))
         for p in self.people:
-            read(p, 5 if p == b else 4, ask + 1800, 5)
+            read(p, 5 if p == b else 4, ask + 1800, len(rows))
         entry = (self.first.page, created)
         return dict(scope=self.scope, profiles=self.profiles, rows=rows, originals=originals,
                     activation=self.activation, released=dict.fromkeys(self.people, self.decision),
                     visits=visits, owner=entry, entry=entry, edited=created + 300,
-                    opening_clear=True, intervention=False, used_both=True, retired=True)
+                    opening_clear=True, intervention=False, credited_replies=credits, retired=True)
 
-    def test_three_empty_reads_and_confirmations_do_not_release_by_themselves(self):
+    def test_five_empty_reads_and_confirmations_do_not_release_by_themselves(self):
         empty = self.empty
-        cases = [dict(empty=empty[:2]), dict(empty=[empty[0], *empty[:2]]),
-                 dict(confirmations=self.confirmations[:2]), dict(clear=False), dict(clear=None),
+        cases = [dict(empty=empty[:-1]), dict(empty=[empty[0], *empty[:-1]]),
+                 dict(confirmations=self.confirmations[:-1]), dict(clear=False), dict(clear=None),
                  dict(committed=None), dict(committed=910), dict(committed=5400)]
         for change in (dict(complete=False), dict(trigger="manual"), dict(interval=60),
                        dict(binding="clipped"), dict(start=-1), dict(seen=("old",)),
@@ -317,6 +328,39 @@ class RegularInbox(ProjectFixture):
         for key in ("generation", "run", "audience", "messages"):
             scope = replace(self.scope, **{key: fresh()})
             self.assertIsNone(activate_regular(scope, **self.activation))
+
+    def test_smaller_approved_group_cannot_open_a_regular_trial(self):
+        scope = replace(self.scope, people=self.scope.people[:3])
+        approved = {p: self.activation["approved"][p] for p, _ in scope.people}
+        self.assertIsNone(prepare_regular(scope, approved, self.empty[:3]))
+
+    def test_require_each_participant_through_retirement(self):
+        run = self.conversation()
+        self.assertEqual((len(run["profiles"]), len(run["rows"])), (5, 9))
+        graph = self.project(run["rows"], originals=run["originals"])
+        for dsn in {None, os.getenv("OUTPOST_TEST_POSTGRES")}:
+            self.assertEqual(roundtrip(graph, dsn), normalized(graph))
+        for actor in self.people:
+            with self.subTest(actor=actor):
+                for key, records in (("empty", self.empty), ("confirmations", self.confirmations)):
+                    missing = [r for r in records if (r.actor if key == "empty" else r[0]) != actor]
+                    self.assertIsNone(activate_regular(self.scope, **{**self.activation, key: missing}))
+                released = run["released"].copy()
+                del released[actor]
+                self.assertEqual(score_regular(**dict(run, released=released)), "partial")
+                quiet = [v for v in run["visits"] if v.actor != actor or len(v.seen) != 9]
+                self.assertEqual(score_regular(**dict(run, visits=quiet)), "partial")
+
+    def test_draft_missing_or_uncredited_answer_cannot_complete_the_plan(self):
+        run = self.conversation()
+        self.assertEqual(len(run["credited_replies"]), 4)
+        for mid in run["credited_replies"]:
+            credits = run["credited_replies"] - {mid}
+            self.assertEqual(score_regular(**dict(run, credited_replies=credits)), "partial")
+            # A provider's private draft is absent from the board and the sender record.
+            rows = [r for r in run["rows"][:-1] if r["message"]["message_id"] != mid]
+            originals = {r["message"]["message_id"]: digest(r) for r in rows}
+            self.assertEqual(score_regular(**dict(run, rows=rows, originals=originals)), "partial")
 
     def test_inbox_work_survives_a_refused_project_read(self):
         task = replace(self.first, page=fresh(), title="Original task")
@@ -336,7 +380,7 @@ class RegularInbox(ProjectFixture):
                          "partial")
         for change in (dict(owner=None), dict(owner=(fresh(), 7300)), dict(edited=7601),
                        dict(released={}), dict(opening_clear=False), dict(intervention=True),
-                       dict(used_both=None), dict(retired=False), dict(originals={}),
+                       dict(credited_replies=None), dict(retired=False), dict(originals={}),
                        dict(edited=None), dict(visits=None), dict(activation=None),
                        dict(rows=run["rows"][:-1]), dict(visits=run["visits"][:-1])):
             with self.subTest(change=change):
@@ -360,15 +404,20 @@ class RegularInbox(ProjectFixture):
     def test_roles_require_originals_stable_input_and_both_prior_steps(self):
         run = self.conversation()
         visits = run["visits"]
-        for i, change in ((3, dict(sequence=2)), (3, dict(trigger="retry")), (3, dict(trigger="early")),
-                          (3, dict(complete=False)), (3, dict(binding="another job")),
-                          (3, dict(draft=replace(visits[3].draft, title="Different"))),
-                          (4, dict(seen=visits[4].seen[:1] * 2)), (4, dict(seen=visits[4].seen[:1])),
-                          (4, dict(decision=None)),
-                          (4, dict(posts=visits[4].posts * 2)), (5, dict(posts=visits[4].posts)),
-                          (5, dict(posts=((visits[5].posts[0][0], "changed"),))),
-                          (6, dict(seen=visits[6].seen[:3])), (6, dict(start=visits[5].end)),
-                          (6, dict(end=self.scope.cutoff)), (7, dict(end=self.scope.expiry))):
+        ask, first, second, _, last, note, quiet = range(5, 12)
+        for i, change in ((ask, dict(sequence=2)), (ask, dict(trigger="retry")),
+                          (ask, dict(trigger="early")), (ask, dict(complete=False)),
+                          (ask, dict(binding="another job")),
+                          (ask, dict(draft=replace(visits[ask].draft, title="Different"))),
+                          (first, dict(seen=visits[first].seen[:1] * 4)),
+                          (first, dict(seen=visits[first].seen[:-1])),
+                          (first, dict(decision=None)),
+                          (first, dict(posts=visits[first].posts * 2)),
+                          (second, dict(posts=visits[first].posts)),
+                          (second, dict(posts=((visits[second].posts[0][0], "changed"),))),
+                          (note, dict(seen=visits[note].seen[:-1])),
+                          (note, dict(start=visits[last].end)),
+                          (note, dict(end=self.scope.cutoff)), (quiet, dict(end=self.scope.expiry))):
             with self.subTest(index=i, change=change):
                 altered = visits.copy()
                 altered[i] = replace(altered[i], **change)
