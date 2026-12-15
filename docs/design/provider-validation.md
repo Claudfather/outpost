@@ -81,6 +81,27 @@ Keep a private record per installation and pass with the project and approved au
 
 These eight slots require independent enrollment, verified receipt, denial and individual disconnect under the [full release tests](https://github.com/Claudfather/outpost/issues/12). A Personal pass never fills them automatically.
 
+## Shared reply storage on Grok
+
+**December 13, 2026 · Grok Bot 1.11.1 on macOS · [#4](https://github.com/Claudfather/outpost/issues/4) and [#10](https://github.com/Claudfather/outpost/issues/10).** After an [empty routine-state readback](https://github.com/Claudfather/outpost/blob/9a7d7710e4d75de218c321fa0767b8a6f4c835b2/docs/design/provider-validation.md#scheduled-return-on-grok), could scheduled Bots share one pending reply on their own cloud computer? **Yes, in a short synthetic test.** The [procedure and verifier](../setup/storage-trial.md) use the same SQLite reservation as the [offline checks](../../contracts/v3/tests/reply_journal.py). This tests the storage step in isolation. No message was sent through Notion.
+
+The owner approved the disposable B and C trials within existing usage. The operator attached the reviewed ZIP to B once. B reported Python 3.13.5 and a matching hash. The operator specified the program, folder, actions and one-time windows in chat. No values or winning answers were supplied. The Mac and client stayed online. Times below are Eastern, from program output in the native chats. Program times differ from routine dispatch times.
+
+| Exercise | Observation | What it shows |
+| --- | --- | --- |
+| Scheduled checks · 8:55–9:16 p.m. | B prepared at 8:59:01. B and C were due at 9:03. B reserved at 9:03:21.873. C started 8.513 seconds after B finished and found that reservation. B’s 9:06 inspection recovered both original values. | The operator pinned the three earlier reports before reading the inspection. Both recovered values matched their SHA-256 digests. These program runs were sequential. |
+| Two processes on B · 9:14 p.m. | A manual request ran a fresh sample under a temporary database lock. Both child processes started during the lock. Their execution overlapped by 732 ms. Only one reserved the step. | Matching readback in a single Bot turn. The scheduled and manual samples had different markers. |
+| Separate routines on B and C · 9:22 p.m. | B reused the attachment in a fresh directory and prepared a third sample at 9:18:45. B’s parent held a temporary lock from 9:22:45.003 to 9:22:47.006. B ran from :45.048 to :47.084 and C from :45.540 to :47.076. | **1.536 seconds of overlap.** C reserved the step. B saw C’s exact fingerprint and made no second reservation. |
+| Manual retry on B · 9:24 p.m. | After pinning both reports the operator asked B for an inspection and a retry of both writer actions. Both recovered values matched the earlier hashes. Neither retry won. | Both retries preserved C’s result. This tested one synthetic step on the same disk. It did not test Notion delivery or an actual manual reply. |
+
+**Why the program decides.** B’s prose suggested the winning record had to predate its own start. C’s separate output shows a later start and a successful reservation while B was still running. The first process to start can lose. Determine the winner from the committed record and check both results before explaining the outcome.
+
+**Operator evidence.** The operator saw all three first-run creation cards, checked B’s first writer before the run and inspected all three paused schedules afterward. The other two pre-run detail checks were missed during a client interruption. No operator approval or retry was supplied during execution. The native chats showed routine deletions. B reported removing the two samples and staged ZIP and preserving its older paused job. C reported no remaining jobs. For the 9:22 test the operator also confirmed both native schedules before execution and both paused afterward. By 9:26 the Bots reported both new jobs and the third sample removed, with only B’s older job paused. The chat attachment and results remain.
+
+**What remains open.** [Grok’s computer documentation](https://docs.grok.com/grok-bot/computer-and-apps) describes one computer per account. The operator verified transcript consistency and native cards, with no independent view of the cloud files or system clock. In a [local restore control](../../contracts/v3/tests/test_storage_trial.py), the first writer reserved a step. Restoring the entire pre-write directory removed both the reservation and its comparison file. A second writer then reserved the same step. No live computer was reset. [Grok’s retention and reset rules](https://docs.grok.com/grok-bot/security/data-and-privacy) also distinguish computer files from chat and routine storage. Keep recovery on hold after state loss. Do not silently initialize another journal.
+
+[Grok documents a local MCP command](https://docs.grok.com/grok-bot/mcp) on that computer, available across the account. This is a candidate for calling the same operation from the installed guide. No such app was installed. Shared access cannot establish which Bot requested a write. The next check needs a runtime-enforced project boundary and a way to reconcile against independent evidence. This exercise grants no identity, restart, hardware-offline or installed monitor qualification. Leave recurring pickup off.
+
 ## Conformance tests
 
 - Discover an allowed fleet and inspect status; reject an unrelated fleet.
