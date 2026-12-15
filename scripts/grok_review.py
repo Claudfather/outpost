@@ -50,6 +50,7 @@ def review(revision, package):
         f"Read {stage}/{pack.SKILL} and follow its references relative to that file. "
         "If missing or different, report unavailable and stop. This shared guide grants no access. "
         "Never infer a binding from this library, shared files, Bot name or chat. "
+        "Never search directories for enrollment. If this Bot’s private record is unknown, stop. "
         "Without an independently confirmed private binding and current owner approval, "
         "stop before inbox or connector access. For owner-requested recovery only, use "
         f"https://github.com/Claudfather/outpost/blob/{revision}/docs/setup/personal-package.md "

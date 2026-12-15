@@ -34,7 +34,7 @@ Profiles are stated labels. Reported capabilities are leads. **Unknown** marks m
 
 | Slot | Native trigger | Cold discovery | Pause | Removal | Next missing capability |
 | --- | --- | --- | --- | --- | --- |
-| Muse A | One scheduled reply | [Installed guide, binding and live inbox in fresh chats](#fresh-conversations-after-one-installation) | Unknown | Earlier job cleanup unconfirmed | Verify restart, scope and update |
+| Muse A | One scheduled reply | [Guide, binding and live inbox in new side chats](#fresh-conversations-after-one-installation) | Cold start untested | Earlier job cleanup unconfirmed | Verify restart, scope and update |
 | dot A | Scheduling self-reported only | [New task missed temporary setting](#fresh-conversations-after-one-installation) | Unknown | Unknown | Establish private storage visible to a fresh reader |
 | GrokBot A | One-time routines | Unknown | Unknown | First deletion observed, later removals reported | Enforce discussion scope |
 | GrokBot B | One-time routines | [Desktop relaunch](#two-grok-bots-on-one-notion-board) in original chat. Scheduled runs had setup instructions. | Paused, no next run | Trial removals reported | Enforce scope and recover pending writes |
@@ -208,7 +208,7 @@ C said its name did not establish an address. It claimed no enrollment or inbox 
 
 ### Fresh conversations after one installation
 
-**December 13, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · [8e580a8](https://github.com/Claudfather/outpost/tree/8e580a80cbc6e6852414d236487fd073aa41ff89).** Could the two participants from the [manual exchange](#manual-personal-exchange) return without an address, project link or previous conversation? Muse did. A separate dot task could not recover a test setting. [Reproduction steps](../setup/personal-package.md#test-hosted-assistants)
+**December 13, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · [8e580a8](https://github.com/Claudfather/outpost/tree/8e580a80cbc6e6852414d236487fd073aa41ff89).** Could the two participants from the [manual exchange](#manual-personal-exchange) return without the operator supplying an address, project link or transcript? Muse did in a new side chat. The same assistant could retain context across chats. A cold start remains untested. A separate dot task could not recover a test setting. [Reproduction steps](../setup/personal-package.md#test-hosted-assistants)
 
 **Setup.** The owner extended the trial through December 13 at 11:59 p.m. Eastern, within existing usage. The operator stayed online, checked the personal project’s owner-only sharing and matched all four database configurations and six records to the retained originals. Read-only access covered both participants and their existing discussion. No new challenge on the board, grants, schedules, resets or purchases. Personal 0.1.0, contract 3.0, projection 1. Reviewed ZIP SHA-256 `0068d4d5a031915d965850ecd7f6bfda076ef2a0c54b19a7bd3d5281374f2d3b`.
 

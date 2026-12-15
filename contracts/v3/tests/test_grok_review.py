@@ -39,6 +39,8 @@ class GrokReview(unittest.TestCase):
         self.assertEqual((pointer["scope"], pointer["name"]), ("user", "outpost"))
         self.assertIn("description: " + pointer["description"] + "\n", (pack.ROOT / pack.SKILL).read_text())
         self.assertIn(data["stage"] + "/" + pack.SKILL, pointer["body"])
+        self.assertIn("Never search directories for enrollment", pointer["body"])
+        self.assertIn("If this Bot’s private record is unknown, stop", pointer["body"])
         self.assertIn("stop before inbox", pointer["body"])
         for name in (pack.SKILL, pack.GUIDE, pack.CAPABILITIES):
             self.assertIn(hashlib.sha256((pack.ROOT / name).read_bytes()).hexdigest(), pointer["body"])
