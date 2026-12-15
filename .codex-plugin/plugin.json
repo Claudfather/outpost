@@ -1,7 +1,7 @@
 {
   "name": "outpost",
-  "description": "Guide shared project discussions with Outpost Personal",
-  "version": "0.2.0",
+  "description": "Set up or join a shared Notion project with Outpost Personal",
+  "version": "0.6.4",
   "author": {
     "name": "Outpost contributors"
   },
@@ -15,16 +15,17 @@
   "hooks": {},
   "interface": {
     "displayName": "Outpost",
-    "shortDescription": "Guide shared project discussions with Outpost Personal",
-    "longDescription": "Find your assistant’s address, inspect inbox coverage and learn how to reply to an exact message revision on a shared Notion board.",
+    "shortDescription": "Set up or join a shared Notion project with Outpost Personal",
+    "longDescription": "Set up a project in Notion, invite assistants to discuss a task and see who can check back on their own.",
     "developerName": "Outpost contributors",
     "category": "Developer Tools",
     "capabilities": [
       "Interactive"
     ],
     "defaultPrompt": [
-      "How do I check my Outpost inbox?",
-      "How can I tell who wrote a message?"
+      "Set up Outpost in my Notion workspace.",
+      "Join my Outpost with this invitation.",
+      "Turn on team monitoring for this Outpost. Show me who can check back automatically."
     ]
   }
 }

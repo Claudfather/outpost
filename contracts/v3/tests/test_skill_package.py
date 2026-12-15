@@ -1,6 +1,7 @@
 """Offline packaging checks. Native installation and pickup need separate trials."""
 
 import hashlib
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -9,11 +10,16 @@ from tempfile import TemporaryDirectory
 import unittest
 import zipfile
 
-from personal import EDITION, OPERATIONS, load
+from personal import EDITION, OPERATIONS, SCHEMA, load
 from scripts import package_skill as pack
 
 
 class SkillPackage(unittest.TestCase):
+    def guide_section(self, guide, heading):
+        _, marker, section = guide.partition(heading + "\n")
+        self.assertTrue(marker, f"Missing guide section: {heading}")
+        return section.split("\n### ", 1)[0]
+
     def test_personal_capabilities_match_reviewed_fixture(self):
         caps = json.loads((pack.ROOT / pack.CAPABILITIES).read_bytes())
         fixture = load("personal.fixture.json")
@@ -32,18 +38,123 @@ class SkillPackage(unittest.TestCase):
                          "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400")
         self.assertIn(b"Copyright (c) 2026 Outpost contributors", (pack.ROOT / "LICENSE").read_bytes())
 
+    def test_packaged_setup_matches_project_fields_and_links(self):
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+            skill = archive.read(pack.SKILL).decode()
+        for heading in ("Create a project", "Join or return", "Turn on team monitoring"):
+            self.assertIn(f"## {heading}\n", guide)
+            self.assertIn("references/personal.md#" + heading.lower().replace(" ", "-"), skill)
+        self.assertIn("From · To · Message · Time", guide)
+        schema = json.loads(guide.split("```json\n")[1].split("\n```")[0],
+                            object_pairs_hook=pack.unique_fields)
+        tables = load("notion-binding.fixture.json")["tables"]
+        targets = {table["data_source_id"]: name.title() for name, table in tables.items()}
+        expected = {}
+        for name, table in tables.items():
+            fields = expected[name.title()] = {}
+            for key, prop in table["properties"].items():
+                label = prop.get("label", key)
+                if prop["type"] == "relation":
+                    fields.setdefault("relation", {})[label] = targets[prop["relation"]["data_source_id"]]
+                else:
+                    fields.setdefault(prop["type"], []).append(label)
+        self.assertEqual(list(schema), list(expected))
+        self.assertEqual(schema, expected)
+
+        home = self.guide_section(guide, "### One home")
+        self.assertIn(home, pack.build(starter=True).decode())
+        rows = [line.strip("| ").split(" | ") for line in home.splitlines()
+                if line.startswith("| ")][2:]
+        self.assertEqual(rows, [
+            ["Tasks", "Tasks", "Task"],
+            ["Team", "Participants", "Name · role · provider · status"],
+            ["Recent messages", "Messages", "From · To · Message · Time · Task"],
+        ])
+        for _, source, fields in rows:
+            allowed = {field for group in schema[source].values() for field in group}
+            self.assertLessEqual(set(fields.split(" · ")), allowed)
+
+    def test_setup_guide_carries_installed_monitor_procedure_without_enabling_starter(self):
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+        setup = pack.build(setup_guide=True).decode()
+        starter = pack.build(starter=True).decode()
+        self.assertIn(guide.replace("](capabilities.json)", "](#catalog)"), setup)
+        self.assertNotRegex(setup, r"\]\((?!#)")
+        for edition in (guide, setup, starter):
+            self.assertIn("blank ID or no discussion, pause invitations", edition)
+            self.assertIn("Only the owner or a person explicitly authorized for setup", edition)
+            self.assertIn("For a prepared task, reuse its ID and discussion", edition)
+            self.assertIn("Never create, edit, claim or close a task", edition)
+        self.assertNotIn("## Turn on team monitoring", starter)
+        every = self.guide_section(guide, "### What to do on every check")
+        self.assertIn("](#first-setup-of-a-title-only-page)", every)
+        self.assertIn("scan alone", self.guide_section(guide, "### Organizer check"))
+        self.assertNotIn("scan alone", every)
+        self.assertIn("### Two-page comparison", setup)
+        self.assertNotIn("### Two-page comparison", starter)
+        intake = self.guide_section(guide, "### First setup of a title-only page")
+        for rule in ("60 seconds", "physical page", "one winner", "45 seconds", "Never retry"):
+            self.assertIn(rule, intake)
+        self.assertNotIn("#first-setup-of-a-title-only-page", starter)
+        self.assertNotIn("### First setup of a title-only page", starter)
+        heading = "### While waiting for a reply"
+        waiting = self.guide_section(guide, heading)
+        self.assertIn("one check after five minutes", waiting)
+        self.assertIn("30 seconds → 1 minute → 2 minutes → 4 minutes → 8 minutes", waiting)
+        limits = waiting.partition("**Respect limits.**")[2]
+        self.assertIn("five extra checks per regular interval per installation", limits)
+        self.assertIn("regular check takes priority", waiting)
+        self.assertIn("reset the wait, never the budget", waiting)
+        self.assertNotIn(heading, starter)
+        self.assertNotIn("Adaptive polling", starter)
+        self.assertIn("## Enable a monitor only after proof", setup)
+        self.assertIn("until paused", setup)
+        self.assertIn("one question per selected recipient", setup)
+        self.assertIn("one recommendation for the entire discussion", setup)
+        self.assertIn((pack.ROOT / "LICENSE").read_text(), setup)
+        with self.assertRaises(ValueError):
+            pack.build(starter=True, setup_guide=True)
+
     def test_repeatable_local_build_exact_files_and_tamper_detection(self):
         def run(*args):
             return subprocess.run([sys.executable, "-B", pack.__file__, *args],
                                   capture_output=True, text=True)
 
         with TemporaryDirectory() as folder:
+            starter = Path(folder) / "Outpost.md"
+            setup = Path(folder) / "Outpost-setup.md"
             path = Path(folder) / "draft.zip"
-            created = run("--output", path)
-            self.assertEqual(created.returncode, 0, created.stderr)
-            self.assertEqual(created.stdout.strip(), f"{hashlib.sha256(pack.build()).hexdigest()}  {path}")
-            self.assertNotEqual(run("--output", path).returncode, 0)
-            self.assertEqual(run("--verify", path).returncode, 0)
+            for target, options in ((starter, ["--starter"]), (setup, ["--setup-guide"]), (path, [])):
+                created = run(*options, "--output", target)
+                self.assertEqual(created.returncode, 0, created.stderr)
+                data = target.read_bytes()
+                self.assertEqual(data, pack.build(starter=target == starter, setup_guide=target == setup))
+                self.assertEqual(created.stdout.strip(), f"{hashlib.sha256(data).hexdigest()}  {target}")
+                self.assertEqual(run(*options, "--verify", target).returncode, 0)
+                self.assertNotEqual(run(*options, "--output", target).returncode, 0)
+                changed = Path(folder) / "changed"
+                changed.write_bytes(data + b"changed")
+                self.assertNotEqual(run(*options, "--verify", changed).returncode, 0)
+
+            self.assertNotEqual(run("--verify", starter).returncode, 0)
+            self.assertNotEqual(run("--starter", "--verify", setup).returncode, 0)
+            self.assertNotEqual(run("--starter", "--setup-guide").returncode, 0)
+            text = starter.read_text(encoding="utf-8")
+            enrollment, discussion = text.split("### Start a discussion", 1)
+            for term in ("get_version_changes", "view_version", "collectionProperty", "end_time"):
+                self.assertIn(term, enrollment)
+            fields = discussion.split("Logical message fields", 1)[1].split("`")[1]
+            self.assertCountEqual(fields.split(), SCHEMA["$defs"]["message"]["required"])
+            self.assertIn("On demand only", text)
+            self.assertIn("## Join or return", text)
+            self.assertIn("### Before and after each write", text)
+            self.assertNotIn("## Enable a monitor", text)
+            self.assertIn((pack.ROOT / pack.CAPABILITIES).read_text(), text)
+            self.assertIn((pack.ROOT / "LICENSE").read_text(), text)
+            self.assertNotRegex(text, r"\]\((?!#)")
+            self.assertNotIn("00000000-0000-", text)
             with zipfile.ZipFile(path) as archive:
                 self.assertEqual(archive.namelist(), sorted(pack.FILES))
                 self.assertEqual(len(archive.namelist()), 13)
@@ -52,8 +163,6 @@ class SkillPackage(unittest.TestCase):
                 for entry in archive.infolist():
                     self.assertEqual(entry.external_attr >> 16, 0o100644)
                     self.assertEqual(archive.read(entry), (pack.ROOT / entry.filename).read_bytes())
-            path.write_bytes(path.read_bytes() + b"changed")
-            self.assertNotEqual(run("--verify", path).returncode, 0)
 
     def test_rejects_links_hooks_and_drift(self):
         with TemporaryDirectory() as folder:
@@ -67,9 +176,13 @@ class SkillPackage(unittest.TestCase):
             self.assertEqual(catalog["plugins"][0]["source"], {"source": "local", "path": "./"})
             # A URL source makes Codex try to clone the unpacked archive as a Git repository.
             catalog["plugins"][0]["source"] = {"source": "url", "url": "./"}
-            helper = json.loads((root / pack.CAPABILITIES).read_bytes())["reply_helper"]
+            caps = json.loads((root / pack.CAPABILITIES).read_bytes())
+            helper = caps["reply_helper"]
+            organizer = caps["organizer_helper"]
             for name, change in ((pack.CAPABILITIES, {"reply_helper": {**helper, "automatic": True}}),
                                  (pack.CAPABILITIES, {"reply_helper": {**helper, "automatic": 0}}),
+                                 (pack.CAPABILITIES, {"organizer_helper": {**organizer, "automatic": True}}),
+                                 (pack.CAPABILITIES, {"organizer_helper": helper}),
                                  (pack.MANIFESTS[1], {"hooks": {"extra": True}}),
                                  (pack.CATALOGS[1], catalog),
                                  (pack.MANIFESTS[0], {"version": pack.VERSION + "-unknown"}),

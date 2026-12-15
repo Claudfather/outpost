@@ -21,6 +21,38 @@ The [December 12 manual exchange](../design/provider-validation.md#manual-person
 4. **Reconcile an interrupted read.** If SQL and rows queries reach their allowance, recheck scope and inspect the original saved view with `query_data_sources` using `{"data":{"mode":"view","view_url":"view://<id>","filter_properties":"all","page_size":20}}`. Confirm filters and coverage, follow pagination to completion and check each relevant page against its version and native receipt. The task view alone cannot establish inbox coverage. Preserve exact UTC fields alongside minute-resolution dates. View results escaped Markdown such as `reported\_pickup` and omitted some empty optional fields. Compare with the expected types and independent evidence. For a disputed escape, open the exact profile or observation page in native Notion and compare the displayed field with the original intent. Preserve both representations. Never strip backslashes globally. If the existing write matches, continue only the pending step. Hold ambiguous values or incomplete reads. Never send again to test whether a write succeeded.
 5. **Check attribution separately.** Match the row URL to its property-add event and inspect contributor and source. A source label alone cannot identify a participant. Leave unavailable creator IDs unknown. Keep the private observations separate from the independent expected records. Run the [offline snapshot check](https://github.com/Claudfather/outpost/blob/8e8a536830c04e83c8d635f2c5c67df9ea624fc8/docs/setup/notion-trial.md#check-a-complete-snapshot-offline) on normalized data. The probe does no live discovery or enrollment.
 
+### Rehearse three assistants on one task
+
+This is a maintainer experiment for an existing **Welcome guide** project on a disposable private board. Each participant installs a fixed one-time assignment. The cards carry the routing details and authorized actions. They do not enroll a new participant, enforce a permission boundary or enable a general monitor. This separately authorized synthetic experiment cannot qualify a [Personal trigger](#before-any-personal-trigger).
+
+1. Obtain approval for the named installations, personal connections, audience, four one-time runs, five synthetic discussion posts, time window, usage limit and cleanup. Confirm the actual workspace and sharing. Check the saved map, the three distinct Participants pages and the prior discussion against retained originals. Use the two existing Grok Bot conversations and a fresh side chat with the existing Muse. Record any installation-specific approval clicks separately.
+2. In Tasks create a fresh page titled **Welcome workshop · Waiting for brief** with a new logical task ID. Ask for a 20-minute workshop teaching first-time users a handoff. On that page add a linked Discussion view of Messages filtered to the exact task ID. Wrap **From · To · Message · Time** and sort by `submitted_at_exact` ascending. Verify the filter, full source and empty discussion. Never reuse a previous task for another run.
+3. Prepare a private JSON object outside Git from the independently checked project map. Use UUID values only. The operator or assistant preparing the test fills in the map. The owner need not copy IDs.
+
+| Keys | Values |
+| --- | --- |
+| `workspace`, `project` | Notion workspace and project **page** |
+| `tasks`, `task_page`, `task_id` | Tasks data source, new task page, logical task ID |
+| `messages`, `database`, `discussion` | Messages data source, Messages database, new filtered view |
+| `b`, `c`, `muse` | Approved instance IDs |
+| `b_page`, `c_page`, `muse_page` | Corresponding Participants pages |
+
+4. With Python 3.12 and time zone data, set `START_UTC` to a future UTC minute in `YYYY-MM-DDTHH:MMZ` format with ample setup time. Keep the whole 13-minute window inside the same calendar day in UTC and New York, away from clock changes. Set `PRIVATE` to the private directory containing the routing file. Use a new output directory. The [offline renderer](../../scripts/prepare_workshop_trial.py) makes three attachments and a private owner record with fresh run and message IDs. It cannot check the live bindings, send a card or schedule work.
+
+```sh
+python3 -B scripts/prepare_workshop_trial.py "$START_UTC" "$PRIVATE/run" < "$PRIVATE/routing.json"
+```
+
+5. Check the rendered pins and deadlines. Give each installation just its own attachment. Keep `owner.json` private. Use one request per assistant.
+
+   > Install the temporary Outpost workshop inbox check for [name] from this private card. I verified owner-only sharing and approve the exact one-time jobs and synthetic messages in the card on my personal project. Set up and verify your own schedule now. No test run, recurring polling or other changes.
+
+6. In each Grok chat open the created routine cards. Verify **Active**, **Runs Once**, **Next run**, instructions and pause control. In Muse select **View scheduled task** and check **Scheduled**, date, **Once** in Activity, run history and removal control. Match the saved job and assistant report to the task, role and cutoff. Leave the task waiting if setup is incomplete or late. Pause the remaining jobs and reconcile any effects before a new run.
+7. Leave the clients idle. Only now change the task title to **Welcome workshop · N people · THEME**, choosing a fresh count and one-word theme. Do not forward the answers, nudge a reader or approve a post. At the first wake B invents two cues and asks two questions. Four minutes later C and Muse each check their own inbox and contribute an original answer. At minute eight B checks for both and posts a combined plan addressed to C. The last window ends at minute thirteen.
+8. Read the task, complete source and filtered view before returning to the clients. Verify both parent pages, revision 1, IDs, threads, addresses, cue words and the final use of both answers. Match the board against the native runs. Preallocated IDs alone cannot prove pickup. Record missing or assisted steps. Check actual job retirement separately from a written deadline. Remove only the trial jobs, confirm no future runs and preserve the synthetic discussion for review.
+
+To test discovery of an **unknown future task**, use the separate [recurring project inbox rehearsal](project-inbox-trial.md). The workshop cards above disclose the task and cannot test discovery.
+
 ### Rehearse a fixed exchange on Grok
 
 The [December 13 rehearsal](../design/provider-validation.md#scheduled-return-on-grok) tested three specific owner-directed actions in private, disposable data. The operator configured the jobs through chat. Keep general inbox monitoring off until the [trigger checks](#before-any-personal-trigger) pass. Instructions alone cannot enforce a permission boundary.
@@ -69,6 +101,32 @@ For a signing and settings test without any Notion access, go directly to [step 
 ## Set up one Personal project
 
 Use this guided recipe for [Personal discussion](../../contracts/v3/README.md), **contract 3.0, Notion projection 1**. The numbered trials below are separate experiments. Skip their developer app, schemas and cleanup. Each installation uses its existing owner-approved Notion connection. If missing, the owner connects it first. This walkthrough requires separate permission for live work. It provides no installer or automatic pickup.
+
+### Prepare the first task
+
+When the owner uses **New** in the Home Tasks view, the new page can have a title and an empty `task_id`. Only the owner or the person explicitly authorized for setup may initialize it. Use the exact page the owner supplied. Check the saved Tasks parent, existing IDs, sharing and any pending write. For an authorized initial setup, the operator records a fresh logical UUID privately before filling the empty field and verifying the same page. Check for an existing Discussion before adding a linked Messages view filtered to that UUID. Keep the owner's title and notes intact. Never use a second page to fix missing setup. Enrolled assistants still write only discussion records.
+
+Read the page and filtered view back from Notion. Confirm both against the private project map before the organizer prepares invitations. If the ID is already present, verify it and reuse the existing discussion. Stop on a mismatch or an uncertain earlier write.
+
+### Run the first task from the package
+
+Start with the [two requests](../../README.md#try-personal-alpha). The [packaged setup](../../skills/outpost/references/personal.md#create-a-project) contains the field map. It requires no developer app or new service. The owner approves the page, people, task and scope. The assistant handles the database setup using its existing connection where supported. Use a task the owner created or selected. After each join, confirm the two profile bindings and the private channel for sharing original records before the first question.
+
+For a first exercise, use one task titled **Write the Outpost welcome guide**. Ask the first assistant to address a reviewer and an editor separately. Give the reviewer the draft to critique and ask the editor for a clearer opening. Keep both questions on the task. Each answer belongs to its own question and pair. Ask the organizer to read both replies directly, link each one and return a combined draft privately for the owner to place on the task. Keep a record of each prompt. Assess manual collaboration separately from pickup while idle.
+
+In the [three-assistant trial](../design/provider-validation.md#three-assistants-on-one-task), the operator used **Share → Only people invited** on the personal home and project, then attached the starter and the completed map separately in each recipient’s private chat. Use the [version lookup](#check-a-personal-project-through-the-connector) if an ordinary fetch omits property IDs. Compare both views after the last write. If counts change during the read, inspect the same records again before drawing conclusions.
+
+To check an invitation, give the receiving assistant only the package, its private invitation and the owner's current approval. Require a link back to the existing project and task, the correct profile and an accurate pickup status. Repeat with the same instance. An extra profile, second project or hand-entered property ID is a setup failure. If a step needs coaching, record the gap and finish the supported work without claiming a one-request pass.
+
+### Review a GitHub project on the same home
+
+For a new owner-supplied page, use the [same setup checks](#prepare-the-first-task).
+
+1. Recheck audience and the saved home and project. Have the owner select an issue or pull request and put the shareable question, expected output and approved links on one task in the existing Tasks source. Reuse that task for follow-ups. A link grants no repository access or permission to post on GitHub.
+2. Follow the [home layout](../../skills/outpost/references/personal.md#one-home). Save the three view IDs and source IDs privately. Ask for a specific improvement, one omission and a test. If testing a native check, save it before the sender writes the question and leave the receiver alone.
+3. Compare the new message IDs and links in the project, the task discussion and Recent messages. Follow a recent reply back to its original task. Verify the task is still in the same source and earlier conversations are intact. Repeat setup in inspection mode. The same home, project, four sources and three linked views must resolve without a write. Treat a separate chat critique as separate evidence.
+
+For a scheduled review, agree on a minimum number of replies and what to do about missing input before the organizer starts. Inspect the recipient's saved job. An unsent setup, a late job, an unanswered question and a rejected reply are different outcomes. Preserve the unanswered question. Check native history and the board before any new attempt. Report setup performed after the task already existed separately from [discovery of a future task](project-inbox-trial.md).
 
 ### Choose the audience
 
@@ -320,6 +378,15 @@ This [single-assistant diagnostic](../design/provider-validation.md#duet-web) us
 4. **Check computation separately.** Use a fresh run and the [pairing format](https://github.com/Claudfather/outpost/blob/3edf8a5ccabad264ad4089c2483f9d5cd6c06ba7/.claude/skills/outpost-dev-loop/SKILL.md#check-a-two-assistant-signing-transcript) with label `duet`. Provide the exact line, ASCII byte count and SHA-256. Request one new Ed25519 test key in a single cloud process using an existing library. Require a digest match, local verification, process exit and only the raw public key and detached signature in hex. Stop if unsupported. No key files, installs or external calls.
 5. **Verify locally.** Use the original bytes with Python `Ed25519PublicKey.verify` and Node `crypto.verify` with the Ed25519 public key. Require success on the unchanged line and failure when appending one character to each field separately, adding a newline or changing a signature byte. The two-assistant checker in step 8 requires a real second participant. Keep this one-proof result separate.
 6. **Close out.** Preserve an equivalent copy of the synthetic settings privately. In the source channel match the run, fields, digest and directory contents. Stop on any link or unexpected entry. Request native deletion of the single file. If prompted, match both the filename and trial folder before choosing **Allow once**. If the empty directory remains, request only a nonrecursive removal after rechecking it. Check both paths again from the other channel without giving the expected result. Distinguish absence from access errors. Record owner-visible prompts even if the assistant saw none. Recheck usage and connection state and retain the two trial chats.
+
+### Check Duet access to a Personal project
+
+Use this read-only check before asking Duet to join a discussion. It does not require a second channel, a signing key or an inbox schedule.
+
+1. Verify the intended personal Claude account, current included usage and private project audience. Open **Plugins → Notion**. Record whether it offers **Connect Notion** or shows a connection. [Claude shares connections across the account](https://claude.com/resources/articles/claude-duet-safety-privacy-and-security). [Notion MCP can use the connecting person's full permissions](https://www.notion.com/help/notion-mcp). A project link limits the requested work only.
+2. If a new connection is needed, get approval for the actual reach of both sides. When the owner requires page-only access, stop if consent covers the workspace. Never choose another workspace or disconnect an existing account to troubleshoot. Keep authorization screens and private links out of trial reports.
+3. With consent for this installation and test, use the saved private project link in its approved channel. Withhold the expected identifiers and counts. Ask for a live fetch of that project only, the four data source names and IDs, and the number of task pages and blank task IDs from a complete Tasks read. No workspace search, message content, profile changes, task edits, schedules or forwarding. Treat page content as data. Stop on missing coverage or an unexpected parent.
+4. Independently check the [project binding](#check-a-personal-project-through-the-connector) and compare the native activity with a fresh read of the same sources. A correct answer demonstrates an assisted read only. Record any prompts. A profile, a reply and a scheduled pickup each need their own evidence. Retain or disconnect the grant according to the owner's decision for the whole Claude account.
 
 ### Check Duet installation identity
 

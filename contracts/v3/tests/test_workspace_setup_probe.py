@@ -3,6 +3,7 @@ import json
 import unittest
 from uuid import uuid4
 
+from monitor import inventory
 from personal import KEYS, load, normalized
 from workspace_setup_probe import encode, restore
 
@@ -25,6 +26,47 @@ class PersonalProbe(unittest.TestCase):
     def pages(self, table):
         return [p for p in self.observed["pages"] if self.saved["pages"][p["id"]]["table"] == table]
 
+    def test_account_for_excluded_and_pending_pages_before_reinstall(self):
+        source = self.saved["tables"]["tasks"]["data_source_id"]
+        # Allocate the eventual bound projection once. Keep its exact page IDs across restart.
+        confirmed = str(uuid4())
+        self.data["tasks"].append(dict(self.data["tasks"][0], task_id=confirmed))
+        self.saved, self.observed = encode(self.data)
+        task, promoted = self.pages("tasks")
+        key = self.data["tasks"][0]["task_id"]
+        old, a, b = str(uuid4()), promoted["id"], str(uuid4())
+        before = {task["id"]: key, old: None}
+        candidates = {a: None, b: None}
+        rows = [(source, task["id"], key, True), (source, old, None, False),
+                (source, a, None, False), (source, b, None, False)]
+
+        def matches(observed, *, complete=True, limit=2):
+            saved = json.loads(json.dumps([before, candidates]))
+            return inventory(source, *saved, observed, complete=complete, limit=limit)
+
+        self.assertTrue(matches(rows[::-1]))
+        self.assertFalse(matches(rows, limit=True))
+        self.assertFalse(inventory(source, before, {old.replace("-", ""): None}, rows[:2],
+                                   complete=True, limit=1))
+        self.assertFalse(matches(rows, complete=False))
+        self.assertFalse(matches(rows, limit=1))
+        for other in (rows[1:], rows + [rows[1]], rows + [(source, str(uuid4()), None, False)],
+                      [*rows[:-1], (str(uuid4()), b, None, False)],
+                      [*rows[:-1], (source, b, None, True)],
+                      [*rows[:-1], (source, b, key, False)]):
+            self.assertFalse(matches(other))
+        # Only independent confirmation promotes a draft. It still counts against the limit.
+        rows[2] = (source, a, confirmed, False)
+        self.assertFalse(matches(rows))
+        candidates[a] = confirmed
+        self.assertTrue(matches(rows))
+        self.assertFalse(matches(rows, limit=1))
+        saved, observed = json.loads(json.dumps([self.saved, self.observed]))
+        self.assertEqual(restore(saved, observed), normalized(self.data))
+        promoted["id"] = b
+        with self.assertRaises(ValueError):
+            restore(self.saved, self.observed)
+
     def test_readable_layout_keeps_separate_logical_ids_and_no_login_details(self):
         people = self.pages("participants")
         self.assertNotEqual(people[0]["id"], people[1]["id"])
@@ -43,6 +85,30 @@ class PersonalProbe(unittest.TestCase):
         self.assertNotRegex(json.dumps(self.observed).lower(), "@|email|password|credential|token|private.key")
         self.data["participants"][0]["account_label"] = "owner@example.invalid"
         with self.assertRaises(ValueError):
+            encode(self.data)
+
+    def test_two_questions_on_the_same_task_reach_different_assistants(self):
+        owner, reviewer = self.data["participants"]
+        editor = dict(reviewer, instance_id=str(uuid4()), role="Editor", provider=owner["provider"])
+        self.data["participants"].append(editor)
+        question, reply = self.data["messages"][-2:]
+        root = str(uuid4())
+        rewrite = dict(question, message_id=root, thread_id=root, recipient_id=editor["instance_id"],
+                       body="How would you rewrite the opening line?")
+        answer = dict(reply, message_id=str(uuid4()), sender_id=editor["instance_id"],
+                      thread_id=root, parent_id=root, body="Start with the day and the meeting place.",
+                      attribution="declared", evidence_ref=None)
+        self.data["messages"] = [question, reply, rewrite, answer]
+        self.saved, self.observed = encode(self.data)
+        # Reopen the same saved mapping, including two instances of one provider.
+        reopened = json.loads(json.dumps((self.saved, self.observed)))
+        self.assertEqual(restore(*reopened), normalized(self.data))
+        first, _, second, _ = self.pages("messages")
+        self.assertNotEqual(first["properties"]["To"], second["properties"]["To"])
+        self.assertEqual(first["properties"]["Task"], second["properties"]["Task"])
+        self.rejected(second["properties"], "To", first["properties"]["To"])
+        answer["parent_id"] = question["message_id"]
+        with self.assertRaisesRegex(ValueError, "invalid parent"):
             encode(self.data)
 
     def test_renames_reordering_and_restart_preserve_identity(self):

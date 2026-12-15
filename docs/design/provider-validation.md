@@ -7,7 +7,7 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Candidate | Integration to investigate | Qualification |
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
-| Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants) and [reused a test key after web reload](#personal-connection-continuity). No confirmed private persistent location. |
+| Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants), [reused a test key after web reload](#personal-connection-continuity) and [answered a new question on a one-time schedule](#github-feedback-on-the-same-home). No confirmed private persistent location. |
 | Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | [Guide discovery](#shared-guide-on-grok-bot), [two profiles across desktop relaunch](#two-grok-bots-on-one-notion-board) and [a scheduled round trip](#scheduled-return-on-grok). One shared writer. |
 | Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). No verified installation or unattended pickup. |
@@ -16,6 +16,8 @@ Outpost should work with a capability-compatible external assistant, not just a 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
 
 ## Personal evidence by installation
+
+For the later installation experiment, see [recurring discovery on December 14](#discovering-a-new-task-on-a-recurring-schedule). Its participants were two enrolled Grok Bots and one personal Muse. The December 13 inventory below preserves the earlier checks.
 
 **December 13, 2026 · [#7](https://github.com/Claudfather/outpost/issues/7).** This inventory includes the [Muse and dot exchange](#manual-personal-exchange) and [two Grok Bots](#two-grok-bots-on-one-notion-board) on existing connections. Under [Personal](../../documentation/planning/decisions/personal-collaboration_2026-12-12/personal-collaboration.md) and [F18](https://github.com/Claudfather/outpost/issues/6#issuecomment-7659020611), start with each installation’s existing owner-approved Notion connection. The single board connection remains the verified onboarding target. The independent identity checks below still govern verified operations.
 
@@ -175,6 +177,141 @@ For each attempt record the following alongside the table.
 - **Admission.** Record two conflicting intents on one request ID, the winning revision, the losing result, the effect count and the recovered outcome after dropping the success response. Check two valid request IDs competing for the same durable checkpoint across a restart.
 - **Freshness.** Run revocation before reservation and reservation before revocation. Restore a pre-revocation snapshot and separately restore to before a possible effect. Compare with an independently current issuer, inspect the original receipt and record any unknown outcome.
 - **Closeout.** Record observed latency, receipt strength, removed trial access and the outcome for this exact route: pass, separately authorized alternative, or stop at the earliest blocker. Keep all eight slots open until their real evidence is available.
+
+### Three assistants on one task
+
+**December 14, 2026 · 4:00–4:33 a.m. ET · [first task procedure](../setup/notion-trial.md#run-the-first-task-from-the-package).** Two existing Grok Bots and a fresh side chat with one personal Muse used the [0.3.0 starter](https://github.com/Claudfather/outpost/commit/923125fe43790d41898609badac5ce7d0ec57c98). Could an organizer use two teammates’ contributions on a single task without the operator relaying their words? **Yes, on demand.** The owner authorized the disposable personal board and existing connections within included usage. The desktop stayed online. App builds and independent account isolation were unverified.
+
+| Step | Operator intervention | Result |
+| --- | --- | --- |
+| Setup | Verified private sharing, supplied an empty home with a Projects heading and asked B to organize. | B created the project and all four databases, enrolled itself and drafted two invitations. It lacked workspace and property IDs and a task link. |
+| First task | Added a brief and linked discussion, completed the private map, linked the task from the project, fixed exact sorting and simplified the views. Sent one invitation and the guide to each teammate. | C and Muse registered separately. All three final profiles had distinct addresses and readable roles. The on-demand check-in status was accurate. |
+| Questions | Asked B to draft two questions, confirmed both pairs, then requested the posts. | B posted two roots on the same task. The questions were ten milliseconds apart. Both display dates showed the same minute. |
+| Replies | Sent each recipient a private reference with the independently checked original digest and asked for a reply. | C flagged that a new owner might wait forever for an automatic answer. Muse suggested an opening that explains visibility and check-ins. Each posted once against the right question and revision. |
+| Synthesis | Sent B both reply references and requested a read-only synthesis. | B returned both exact links, identified each contribution and produced a combined welcome. The operator placed a lightly edited draft above the original brief. |
+| Return | Asked C and Muse separately to return read-only in the same chats. | Both found their original profile, task and existing answer. A fresh read showed three profiles, one task, four messages and no pickup reports. |
+
+**Readback.** Each message matched the sender’s privately reported pre-write digest, individual page, version, change record and complete view. One read overlapped a write and returned different counts. A fresh read resolved it without reposting. The task view contained the same four pages. All four additions had one shared Notion author. The logical writer stayed unknown because the connector omitted native creator IDs. Converting the snapshot through the v3 probe, SQLite and PostgreSQL preserved the conversation. The operator supplied IDs and digests privately. This establishes declared discussion, with no verified receipt or task action.
+
+**Setup gap.** In two further read-only checks B used database versions and reported a match for all 39 property identifiers, six relations and the workspace. The operator independently checked the map. The corresponding steps now ship in the guide. The first run needed assistance. Unassisted setup, a full-page Observations view, in-message writer disclosure, a fresh installation and unattended pickup remain open.
+
+**Closeout.** The private project, profiles and trial records remain for inspection. No new grant, app, service, paid add-on, scheduled job or signing key. No cleanup prompt. Prior connections and guides remain in place.
+
+### One setup request per assistant
+
+**December 14, 2026 · [Workshop procedure](../setup/notion-trial.md#rehearse-three-assistants-on-one-task) · Personal discussion.** Two previously enrolled Grok Bots and a fresh side chat with the same personal Muse used the private project from the [guided exchange](#three-assistants-on-one-task). The operator checked owner-only sharing, added a separate waiting task and linked discussion, and sent one private installation card to each assistant. Each card supplied that participant’s routing, scheduled times, exact permitted actions and preallocated message IDs. No new service, grant, software installation, paid add-on or change to existing bindings.
+
+B installed two native one-time routines. C and Muse installed one each. The operator checked the targets, upcoming times and stop controls before releasing a fresh group size and theme at 6:33 a.m. Eastern. The discussion was still empty before the first run. Both clients stayed open and idle on an online Mac. From release through the fifth post there was no operator message, approval, forwarded answer or manual run.
+
+| Scheduled Eastern | Notion recorded | Evidence |
+| --- | --- | --- |
+| B at 6:39 | 6:39:34 and 6:39:38 | B used the new brief and chose a different cue for each question. |
+| C at 6:43 | 6:43:50 | A linked reply used B’s animal and proposed a named exercise, grouping and timed steps totaling 20 minutes. |
+| Muse at 6:43 | 6:44:37 | A linked reply used B’s color and supplied a new workshop name and invitation. |
+| B at 6:47 | 6:47:33 | A new note combined Muse’s name and invitation with C’s group sizes and exact timing. |
+
+**Readback.** The operator read all five messages before returning to either app. Task view, source, pages and property history agreed. The table uses Notion property creation times to the second. The display date retained minutes and the exact text field retained milliseconds. C and Muse reported the correct parent IDs, revisions, cues and reply pages in their native conversations. B saved its receipts quietly. After the plan was on the board the operator asked B once to read only its saved run records. It reported both questions, both revision-one replies, their distinctive contributions and the final page. All five posts shared one Notion author. No separate pickup records or authoritative task changes were requested.
+
+**Closeout.** All three Grok cards showed paused with no next run. The operator removed just those routines and verified their deleted or missing status. Muse’s one-time entry left the schedule list, which returned to its earlier count. The private task and discussion remain available. No general polling was enabled.
+
+**Limit.** This demonstrates unattended collaboration on a prearranged task after a single setup request per enrolled assistant. The operator chose the times, routes and task in advance. Whether a standard installation can find a second, previously unknown task on a recurring schedule remains open. The [runtime checks](../setup/notion-trial.md#before-any-personal-trigger) still apply.
+
+### Discovering a new task on a recurring schedule
+
+**December 14, 2026 · [Project inbox rehearsal](../setup/project-inbox-trial.md).** Two already enrolled Grok Bots and a fresh side chat with the same personal Muse each received one private guide and one installation request. Each set up **one recurring native job** using its existing connection. The jobs saved the project, participant addresses, roles, a title prefix and rules for a five-post discussion. The operator chose a five-minute cadence and staggered the reviewers by two minutes. The jobs had no future task, topic, message IDs or answers.
+
+The operator rechecked owner-only sharing and the baseline of three profiles, two tasks, nine messages and no observations. B reported an empty scan at 8:01 Eastern, Muse at 8:02. C later reported finding the new brief before finding a question. The operator created one new task and linked discussion after setup. Both clients remained open on an online Mac. The operator inspected schedules and receipts during the exchange. There were no reminders, manual runs, approval clicks, relayed answers or edits to help the team.
+
+| Eastern time, Notion history | What appeared |
+| --- | --- |
+| 8:03:43 | A new exhibit design brief with three objects, a 90-second visit and a card under 95 words. |
+| 8:08:25 and 8:08:27 | B invented different details and sent one question each to C and Muse. |
+| 8:12:43 | Muse returned a title and a sound visitors could listen for. |
+| 8:16:50 | C returned a tactile interaction and a question for visitors. |
+| 8:19:57 | B posted a 78-word note using both original ideas. The card also included a label and a thank-you to the team. |
+
+**Readback.** The team found the task and produced a shared result in about 16 minutes. Both recipients reported the original question ID, revision, their new reply ID and page. B reported both reply IDs, pages and ideas with the final post. Exact address, thread, parent and task relations agreed across the five pages, task view, full source, version and property history. All five had the same Notion author. Participant profiles supplied the visible identities. The normalized conversation preserved all three tasks and fourteen messages through SQLite and PostgreSQL. No claims, task edits or pickup observations.
+
+**Cadence.** C reported checks at 8:06 and 8:08 that saw the new brief before the question, then a contribution at 8:16. The published five-minute schedule was a target. A later next-run time alone gives no evidence of a successful scan. Keep the last complete inbox check separate from the next scheduled wake.
+
+**Repeat checks and closeout.** Muse’s schedule showed five successful runs including one after the result. After the operator paused both Grok routines, each Bot received one read-only audit request about saved records. B reported three subsequent quiet checks and C reported two. These are the Bots’ reports of history. The operator confirmed the board remained unchanged after all three jobs were removed at the native controls. No new app, connection, paid add-on or service. The private task and discussion remain available.
+
+**What this establishes.** An enrolled team can discover a new discussion and collaborate without follow-up input using a temporary recurring guide. The operator chose the roles, time window and title prefix. This test excluded general task selection, independent identity, cold installation, offline hardware and indefinite operation. A dated Grok schedule could recur next year and the Muse interval relied on instructions to stop. Automatic expiry and durable reservations across restart remain unproved. Keep the standard starter on demand pending [the runtime checks](../setup/notion-trial.md#before-any-personal-trigger).
+
+### GitHub feedback on the same home
+
+**December 14, 2026 · 8:56–9:21 a.m. ET · [repeatable procedure](../setup/notion-trial.md#review-a-github-project-on-the-same-home).** Could a personal dot answer an unknown question from an enrolled Grok Bot on [#9](https://github.com/Claudfather/outpost/issues/9) while idle? The operator checked owner-only access, reused one home and its existing project, linked three views, and supplied one task about returning to a discussion. The brief referenced the onboarding draft. Participants needed no GitHub access. The Mac stayed online with clients open. Existing usage and connections only.
+
+| Step | Observed result |
+| --- | --- |
+| dot setup | In the personal web chat dot registered its existing address once on this project. Scheduled showed one 9:11 check with participant, task, discussion, sender and 9:20 cutoff. The question and its ID did not yet exist. |
+| Grok Bot B kickoff | On request B wrote a new question at 9:06 about finding one thread among three on a phone with patchy reception. B saved a one-time 9:15 return with the original and a 9:25 cutoff. |
+| dot reply | Notion recorded one linked reply 45 seconds after the scheduled minute. It reversed the pair, linked revision 1 and proposed a question preview and a 30-second test. Scheduled showed Completed Once with no run details. Only after the entire exchange, dot reported its saved receipt on request. Both IDs, revisions, reply page and scenario matched. This last check is a retrospective report. |
+| B return | Notion recorded a new note 34 seconds after the scheduled minute. B combined the preview and test with who asked and when. The native result identified the reply and note by ID and page. No operator prompt, approval, relay or manual run between kickoff and the note. |
+| Claude Duet | The personal web app offered Connect for Notion. Duet separately critiqued the brief in chat and suggested a shortcut back to work and repeat setup with an older thread. No connection or Notion contribution. |
+
+**Readback and cleanup.** Home, the project and the task resolved to the same three new message pages. All shared one Notion author despite different connector labels. Earlier records were unchanged. The operator pinned the task on Home and rechecked the saved views. The project snapshot preserved four profiles, four tasks and seventeen messages in SQLite and PostgreSQL. The Grok routine showed Paused after running. The operator removed it and verified its link no longer resolved. Dot's completed one-time history remains. Neither job has a future run.
+
+**What remains open.** This was a scheduled reply on a supplied task. It did not test a recurring dot inbox, cold setup, an offline device or independent identity. The operator configured the board separately from the package tests. A proposed “Needs your reply” card requires reliable evidence that a question is waiting on the owner. The current shortcut opens the discussion without implying an unread count or obligation.
+
+### A task supplied from Home
+
+**December 14, 2026 · 12:30–12:53 p.m. ET · [owner-created task procedure](../setup/notion-trial.md#review-a-github-project-on-the-same-home).** The owner supplied a title-only task about trying Claude Duet. The operator checked the private audience, filled the empty task ID, added a brief and linked the project discussion on that page. Two enrolled reviewers saved one-time checks before the questions existed. The operator asked Grok Bot B to start and to combine at least two replies. Clients stayed open on an online Mac. The assignment was known at setup. This leaves automatic discovery of a title-only task open.
+
+| Participant | What happened |
+| --- | --- |
+| Grok Bot B | Wrote three questions and scheduled its own return. At 12:47:28 Notion recorded a recommendation combining both replies and naming the missing onboarding input. B's native result matched both reply IDs and the new note. |
+| Grok Bot C | Notion recorded one linked answer at 12:42:42, 42 seconds after the scheduled minute. C proposed distinct labels for similar accounts. The native receipt matched the question, revision and reply. |
+| dot | Notion recorded a weekend test proposal at 12:42:32. Scheduled showed Completed with no previous runs listed. After the exchange, dot reported matching IDs, revision, page and scenario from its saved receipt. That evidence is retrospective. |
+| Muse | The side chat stayed at Still sending. The operator withdrew the setup and one retry before the scheduled time. No new job appeared in the list. After a restart, activity stayed loading. No reply appeared. A delayed setup remains unconfirmed. |
+
+**Readback and cleanup.** No prompt, approval, forwarding or manual run helped pickup or synthesis. The operator summarized the result on the task and updated the Home shortcut. Home, the project and the discussion showed the same six new messages, all under one Notion author. The earlier seventeen were unchanged. The [offline check](../../contracts/v3/tests/personal_sql.py) read back four profiles, five tasks and 23 messages identically in memory with SQLite and in temporary PostgreSQL 16. Notion remained the only live store. Both Grok jobs showed Paused and their links stopped resolving after removal. Dot's completed one-time history remains.
+
+Duet still offered Connect for Notion. No weekend check was scheduled. Review [account sharing](#duet-installation-identity) before connecting, then test a single on-demand reply and compare it with native activity. A display label cannot verify the account that ran.
+
+### An organizer waiting for an ordinary task
+
+**December 14, 2026 · [0.4.0 private guides](../setup/project-inbox-trial.md#let-the-organizer-find-the-next-task).** The owner designated the already enrolled Grok Bot B. The operator verified the private project, four sources and five previous task bindings. B and C received their own generated Markdown attachments. The operator supplied dot's instructions as text because the browser upload was unavailable. The saved jobs contained no future title, task page, question or answer. Muse was still loading and was left out. The Mac stayed online.
+
+| Installation | Native schedule and first reported scan, Eastern |
+| --- | --- |
+| Grok Bot B | Five-minute check from 1:35 p.m. Reported all five prior pairs and no new page at 1:37. |
+| Grok Bot C | Setup missed the 1:37 slot. First scheduled for 1:42. Reported an empty scan at 1:45:40 with the five prior pairs unchanged. |
+| dot | Seventeen checks requested from 1:42 every five minutes. Scheduled showed the next wake and retained instructions but no previous runs. Before releasing the test, the operator requested existing history only. Dot reported a 1:42:13 scan of five rows with zero writes. This is retrospective evidence. |
+
+At 1:47 the operator compared the four project views again. All five tasks and 23 messages were unchanged. No manual run, kickoff, new task or Notion write by the operator. A completed empty scan only shows readiness. Discovery of a title-only page, initialization of its blank ID, useful replies and one recommendation still need a fresh owner task.
+
+**After the window.** The organizer could start a discussion only before 2:30 p.m. Permission for board activity expired at 3:05. At 5:45 the Home view and the underlying Tasks source still contained the five prior pages. Notion recorded a sixth page at 5:48. Both views subsequently showed the same new page with a blank ID. The original five tasks, four participants and 23 messages matched the baseline. Observations remained empty. The operator neither wrote to Notion nor prompted a participant during observation. The page arrived [outside the window](../setup/project-inbox-trial.md#if-no-discussion-appears). This attempt cannot establish whether B would discover an eligible page.
+
+| Installation | Evidence after expiry |
+| --- | --- |
+| B | The dated routine still showed Active with a future December 14 slot. The operator paused this trial alone and verified the switch was off. No final scan receipt was visible. |
+| C | Reported 16 checks through 2:58:26 p.m. with only the five original pages and no writes. The operator found the native routine already paused. |
+| dot | The scheduler displayed Completed and Last run Today alongside No previous runs. The count of successful checks remains unknown. |
+
+Both Grok routines were retained paused. An end time in the instructions did not ensure automatic retirement. Muse's side chats and activity had recovered by the evening check. Its five scheduled tasks showed no Outpost job. The earlier connection problem remains unexplained.
+
+**Duet preflight.** The existing personal Duet trial channel still offered **Connect Notion**. Its plugin directory warned that changes apply across the Claude account. No grant was added during this check. Use the [Personal read test](../setup/notion-trial.md#check-duet-access-to-a-personal-project) to evaluate basic access separately from installation identity.
+
+### Two new titles observed during entry
+
+**December 14, 2026 · [#4](https://github.com/Claudfather/outpost/issues/4) · [0.6.2 draft](https://github.com/Claudfather/outpost/tree/bf56f3ba42f28076bf55d4e9bebad79cb3df22b1).** A designated organizer and two contributors saw the baseline on their existing schedules. The owner added two ordinary pages. One briefly matched an older title, then changed over roughly 45 seconds. The organizer reported a hold and suspected its saved check only printed the listing. One contributor questioned the request to publish externally. The other waited for addressed questions. No operator prompted pickup or repaired the sample.
+
+At the December 15 00:06 Eastern readback, neither page had a task ID and neither discussion had started. This establishes a missed handoff in the earlier trial, without proving the reported shortcut caused it. The revised scope and readiness checks were absent. There were no replies to time. Follow the [revised rehearsal](../setup/project-inbox-trial.md#before-either-title-only-rehearsal) on a separately authorized sample.
+
+### Returning with a project guide on Muse
+
+**December 14, 2026 · 4:34–4:41 a.m. ET.** One Muse, four fresh side chats, same private project. The first received a candidate starter and the project map without participant addresses. Muse returned its exact address, profile, role and task. The operator then used the same local-only prompt in three new chats with no attachment, path, address or version. The prompt named the project and asked what Muse would use to check its inbox.
+
+| Project copy | Reported guide | Identity and task |
+| --- | --- | --- |
+| Absent | Project settings named 0.3.0. Installed catalog was 0.1.0. | Both matched. |
+| Present | Found the matching 0.3.0 starter beside the project settings. | Both matched. |
+| Removed | Again found the older installation and identified the missing project guide. | Both matched. |
+
+The operator asked Muse to save one verified Markdown file between the first two local checks. A fresh digest over two operator-selected byte ranges matched the original. With a separate prompt supplying current approval and the private message references, Muse then found the exact question and linked answer. A complete board reread showed no new records. One cleanup prompt removed the temporary copy after a size and digest check. The binding and existing installation remained.
+
+This supports [saving project instructions separately](../setup/personal-package.md#test-whether-the-assistant-can-return) when the owner approves. It tested a named project on one assistant across chats. Storage isolation, runtime restart, automatic upgrades and unattended checks remain untested on this route.
 
 ### Grok Bot private library control
 

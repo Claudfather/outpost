@@ -7,8 +7,8 @@
   "plugins": [
     {
       "name": "outpost",
-      "description": "Guide shared project discussions with Outpost Personal",
-      "version": "0.2.0",
+      "description": "Set up or join a shared Notion project with Outpost Personal",
+      "version": "0.6.4",
       "source": "./",
       "author": {
         "name": "Outpost contributors"
