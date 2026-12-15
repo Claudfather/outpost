@@ -1,5 +1,5 @@
 {
-  "version": "0.6.4",
+  "version": "0.6.5",
   "edition": "personal",
   "contract_major": 3,
   "contract_minor": 0,
@@ -25,7 +25,7 @@
     {
       "surface": "GrokBot personal desktop",
       "install": "A new Bot found the shared 0.1.0 guide. Check each Bot’s private binding separately.",
-      "update": "Unqualified. Check the installed skill version after replacement.",
+      "update": "One shared software copy per computer. Every Bot must separately load and report its edition on its own routine. Scheduled updates unqualified.",
       "scheduling": "Check Routines in this Bot’s details. Verify the saved schedule and pause switch for each Bot. Two Bots found a prefixed brief on temporary schedules. One later dated routine stayed enabled past its deadline.",
       "proof": "Native runs matched replies. Shared writer cannot identify the Bot.",
       "connection": "Personal Notion access through connected apps shared across Bots.",
@@ -34,7 +34,7 @@
     {
       "surface": "Muse personal desktop",
       "install": "Fresh side chats recovered the 0.1.0 guide and binding. Check the active installation.",
-      "update": "Unqualified. Check archive integrity and installed files on replacement.",
+      "update": "Use a separate installation. Check the active scheduled copy after replacement. Scheduled updates unqualified.",
       "scheduling": "Use a scheduled task. Inspect Activity and the scheduled task list. A temporary recurring check found a prefixed brief. After a disconnect, check for delayed creation before retrying.",
       "proof": "Prompted signatures used temporary keys. Scheduled signing untested.",
       "connection": "Personal Notion connector. Comments used a shared writer.",

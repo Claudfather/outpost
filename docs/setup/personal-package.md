@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.4 review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.5 review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ unzip -q "$TRIAL_DIR/personal.zip" -d "$TRIAL_DIR/outpost"
 
 Compare each printed SHA-256 to the independently reviewed build. Give a chat that accepts Markdown the verified **Outpost.md** with the [first request](../../README.md#try-personal-alpha). It contains the same operating guide, field map, provider notes and license. It has no executable code or automatic monitoring. A file attachment alone cannot establish a persistent installation.
 
-For a native installation use **personal.zip**. Stop if the hashes differ. The ZIP contains thirteen allowlisted files, including three Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
+For a native installation use **personal.zip**. Stop if the hashes differ. The ZIP contains fourteen allowlisted files, including four Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
 
 ## Install on one approved test profile
 
@@ -70,9 +70,28 @@ claude plugin list --json
 
 Close the CLI. Start a fresh process outside the project and repeat the list command. Require one enabled Outpost entry. Compare the installed guide, catalog and notices against the trusted archive. The December 13, 2026 disposable test used Codex CLI 0.177.4 and Claude Code 2.1.346. Both listed 0.1.0 and retained the ten original files. A fresh Codex app server also listed the enabled `outpost:outpost` skill. These checks used empty local profiles without a model session, workspace connection or account changes.
 
+## Rehearse a staged update
+
+Use a verified native updater where available. This narrower trial tests **one** owner-approved guide patch on an existing regular wake. It needs Python 3 on a persistent POSIX filesystem with a shared directory lock and atomic rename. It neither fetches arbitrary URLs nor changes a plugin cache. A standalone Markdown attachment cannot run it.
+
+1. Build and verify the two ZIPs from separate reviewed revisions with the commands above. Use the first as the bootstrap. Accept a higher patch in the same major and minor only. Review the entire guide diff and the unchanged privileges. The only other permitted changes are package version numbers. Save both expected SHA-256 values independently of where the files will arrive.
+2. On a disposable profile make a new, owner-controlled software directory `STORE`. Copy the reviewed package there as `bootstrap.zip`. Save the verified bootstrap’s `skills/outpost/scripts/update.py` separately as `LAUNCHER`. Pin its location, integrity, store and digests in trusted setup. Never execute a launcher from the candidate. Keep settings, identities and inbox state elsewhere.
+3. Set `BASE` and `PATCH` to the respective trusted hashes. Confirm the initial read reports `ready` and the old version. For Grok, point each approved Bot at the same software store and immutable launcher. Confirm each Bot has its own binding, inbox, role and schedule. Use a different store on Muse.
+4. Only after setup, stage the exact reviewed patch as `incoming.zip` in that store via the approved delivery mechanism. Never grant a new account connection just to retrieve software. Keep the delivery step separate from activation. A human copy proves only staged delivery. On a live trial leave the check to the existing job, without prompts. The middle command below simulates that wake offline.
+
+```sh
+python3 -I -B "$LAUNCHER" "$STORE" "$BASE" "$PATCH" --guide
+python3 -I -B "$LAUNCHER" "$STORE" "$BASE" "$PATCH" --check --guide
+python3 -I -B "$LAUNCHER" "$STORE" "$BASE" "$PATCH" --guide
+```
+
+One process should report `activated`. Subsequent readers must report `current` and return the new guide from the same verified archive. An absent, corrupt or incompatible candidate or interrupted attempt keeps the bootstrap and holds a new attempt for 24 hours. Do not delete the attempt marker to accelerate a live check. An invalid active copy or clock error blocks use. Recover with the owner from the original verified files in a fresh store. Never reset anyone’s enrollment or journal.
+
+Compare the actual native schedule before and after. Confirm each run opened the new guide, retained the same private state and had no operator prompts. Compare the matching [Participants self-report](../../skills/outpost/references/personal.md#check-a-staged-update) independently, with task pages untouched. Do not count the first Bot’s promotion as the second Bot’s load. Keep latest-release discovery, a staged activation, native plugin installation and a new permission request separate in the result.
+
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.6.3 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all thirteen paths. Use the verified 0.6.4 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.6.4 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all fourteen candidate paths. Use the verified 0.6.5 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.
@@ -131,7 +150,7 @@ The cloud task checked Behavior and storage. Plugin discovery needs a separate t
 
 Start with [Groundskeeper’s private skill procedure](https://github.com/chrisrogers37/groundskeeper/blob/cb3785aa689dfe6c37500e8a83b1acc59b5173d8/docs/install.md#grok-bot-private-skill-installation) and the [live control](../design/provider-validation.md#grok-bot-private-library-control). The shared library can distribute **one unbound guide**. Each Bot still needs a separate enrollment. [Grok shares the library](https://docs.grok.com/grok-bot/skills-routines-and-automations) and [the computer](https://docs.grok.com/grok-bot/bots) across personal Bots. Keep addresses, board mappings, owner decisions and credentials out of both.
 
-**Prepare locally.** Use the ten-file review ZIP from above and the full commit the owner selected as `REVIEWED_COMMIT`. From the repository root, run the offline helper. It compares the build to that commit, records lengths and SHA-256 values and prepares the native description and pointer. It makes no provider calls. The JSON is a trial attachment outside the package.
+**Prepare locally.** Use the current review ZIP from above and the full commit the owner selected as `REVIEWED_COMMIT`. From the repository root, run the offline helper. It compares the build to that commit, records lengths and SHA-256 values and prepares the native description and pointer. It makes no provider calls. The JSON is a trial attachment outside the package.
 
 ```sh
 python3 -B -m scripts.grok_review --rev "$REVIEWED_COMMIT" \

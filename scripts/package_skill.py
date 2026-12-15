@@ -9,14 +9,14 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.6.4"
+VERSION = "0.6.5"
 SKILL = "skills/outpost/SKILL.md"
 GUIDE = "skills/outpost/references/personal.md"
 CAPABILITIES = "skills/outpost/references/capabilities.json"
 MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json")
 CATALOGS = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
 HELPER = ("skills/outpost/scripts/__main__.py", "skills/outpost/scripts/record_digest.py",
-          "skills/outpost/scripts/reply_journal.py")
+          "skills/outpost/scripts/reply_journal.py", "skills/outpost/scripts/update.py")
 FILES = (*MANIFESTS, *CATALOGS, SKILL, GUIDE, CAPABILITIES, *HELPER, "LICENSE", "UPSTREAM.md")
 
 

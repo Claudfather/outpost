@@ -157,8 +157,8 @@ class SkillPackage(unittest.TestCase):
             self.assertNotIn("00000000-0000-", text)
             with zipfile.ZipFile(path) as archive:
                 self.assertEqual(archive.namelist(), sorted(pack.FILES))
-                self.assertEqual(len(archive.namelist()), 13)
-                for file in ("__main__.py", "reply_journal.py", "record_digest.py"):
+                self.assertEqual(len(archive.namelist()), 14)
+                for file in ("__main__.py", "reply_journal.py", "record_digest.py", "update.py"):
                     self.assertIn("skills/outpost/scripts/" + file, archive.namelist())
                 for entry in archive.infolist():
                     self.assertEqual(entry.external_attr >> 16, 0o100644)

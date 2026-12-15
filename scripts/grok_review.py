@@ -54,7 +54,7 @@ def review(revision, package):
         "Without an independently confirmed private binding and current owner approval, "
         "stop before inbox or connector access. For owner-requested recovery only, use "
         f"https://github.com/Claudfather/outpost/blob/{revision}/docs/setup/personal-package.md "
-        "or ask the owner for the reviewed package. No automatic installs or updates.\n" + hashes
+        "or ask the owner for the reviewed package. This static pointer cannot update itself. Use a separate owner-approved launcher for the staged trial.\n" + hashes
     )
     return {"package": "Outpost Personal review", "version": pack.VERSION, "source_commit": revision,
             "artifacts": {package.name: stamp(expected)}, "members": members, "stage": stage,
