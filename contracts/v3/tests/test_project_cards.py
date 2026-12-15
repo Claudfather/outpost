@@ -78,6 +78,7 @@ class ProjectCards(unittest.TestCase):
 
     def test_missing_margin_receipt_or_wake_fails_closed(self):
         for change in ({"expiry_minute": 105}, {"bound_seconds": 0}, {"bound_seconds": 900},
+                       {"bound_seconds": 9 * 60}, {"early_seconds": 300},
                        {"bound_seconds": True}, {"release_minute": 1}, {"release_minute": -1},
                        {"offset_seconds": {"b": 0, "c": 0}}, {"expiry_minute": 10**10}):
             with self.subTest(change=change), self.assertRaises(ValueError):

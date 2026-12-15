@@ -636,6 +636,18 @@ At 11:28 and 11:29 p.m. Eastern, Grok Outpost A and the owner's existing Muse in
 
 Each named assistant could contribute to the board. An observer using this route cannot use the comment author to award exclusive ownership to either assistant. We stopped before a checkout race. No tasks, schedules, credentials or permission changes were created. The test covered one pair on one workspace. A different connection with independently bound instance authority still needs a live trial under [#7](https://github.com/Claudfather/outpost/issues/7).
 
+## Project planning schedules
+
+**December 15, 2026 · setup inquiry only.** The operator used each of two enrolled Grok Bot conversations and a fresh Muse side chat. No project, role card or discussion content was supplied. The question concerned one additional 15-minute check with a two-hour stop, saved instructions, history, overlap, private state, pause, included capacity and timing. No new trigger was installed and no project was released.
+
+| Installation | Assistant report | Missing evidence |
+| --- | --- | --- |
+| Organizer | Reported an end time, a persistent file and a job-controlled lock. | Enforcement of the end and recovery after computer replacement. |
+| Second Grok Bot | Reported that an end label was descriptive, a calendar rule could narrow the hours and some starts were nine minutes late. | A final occurrence with no future recurrence. Files on the shared computer do not establish privacy between Bots. |
+| Muse | Reported interval scheduling, one-time jobs, saved history and persistent files. No recurring end or count control was visible to the assistant. It reported possible early dispatch. | A bounded recurring job and exclusion of overlapping runs. |
+
+None established a spare usage allowance or a timing bound. These answers are leads from the selected installations. No new schedule was inspected or run. With aligned jobs, release at minute 30 and expiry at minute 120, the [private renderer](../setup/project-inbox-trial.md#prepare-the-three-private-cards) yields ten minutes for input given a two-minute delay budget. It refuses the same setup with a nine-minute budget. Existing task schedules remain separate. Do not use the example window or install an unrestricted interval.
+
 ## Reading an update source
 
 On December 15, 2026 the operator asked two existing personal Grok Bots and one fresh Muse side chat to read only [the pinned Codex manifest](https://github.com/Claudfather/outpost/blob/9f6b97c90661ce2592f8b977164ed2c32803a671/.codex-plugin/plugin.json) via existing GitHub access. The prompt excluded board access, settings changes, job runs and installation. All three reported 0.6.4. Muse also counted 922 bytes of returned text, matching the source. Neither Bot returned independent size or blob metadata. No assistant returned the complete archive. This was a prompted source check. Scheduled binary download, activation, per-instance readback and recovery remain unqualified. See the [separate installation trial](../setup/personal-package.md#rehearse-a-staged-update).
