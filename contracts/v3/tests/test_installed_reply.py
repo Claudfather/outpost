@@ -323,6 +323,22 @@ class InstalledOrganizer(InstalledHelper):
         initialize(self.journal)
         self.assertEqual(self.run_cli(question), "hold")
 
+    def test_retry_between_owner_pin_and_journal_commit_waits_for_original(self):
+        request, _ = self.proposal(self.task, self.peers[0])
+        self.assertEqual(self.run_cli(request), "reserved")
+        with ThreadPoolExecutor(1) as pool, closing(sqlite3.connect(self.journal)) as db:
+            # Restage the exact row with its owner pin visible but the INSERT still uncommitted.
+            row = db.execute("SELECT step, intent FROM replies").fetchone()
+            with db:
+                db.execute("DELETE FROM replies")
+            with db:
+                db.execute("INSERT INTO replies VALUES (?, ?)", row)
+                self.assertEqual(self.inspect(request), "hold")
+                retry = pool.submit(self.run_cli, request)
+                with self.assertRaises(TimeoutError):
+                    retry.result(timeout=0.5)
+            self.assertEqual(retry.result(timeout=10), "pending")
+
     def test_expiry_before_first_scan_leaves_no_reservation(self):
         self.deadline = int(time.time())
         question, _ = self.proposal(self.task, self.peers[0])

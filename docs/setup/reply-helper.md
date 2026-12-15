@@ -14,6 +14,8 @@ The owner supplies the two absolute paths and the binding at process launch. Onl
 
 Before committing the journal, a conditional owner update consumes the current approval and saves the intended fingerprint. The helper then reopens the journal and checks the committed result against independent evidence. Only the first confirmed reservation returns `reserved`. Repeating or inspecting the same saved step returns `pending`. Both leave delivery unknown. Invalid requests and missing or expired approval return `denied`. Lost state, an unconfirmed commit or conflicting readback returns `hold`. Inspect never consumes an approval.
 
+A retry can see a consumed approval while the original process is still committing. A reserve attempt waits for the journal writer within SQLite’s lock timeout, then checks the committed record without recreating it. If the writer rolls back or the wait times out, the retry returns `hold`. A read-only inspection can return `hold` while the write is in progress.
+
 ## Run locally
 
 Use a disposable environment with Python 3.12, SQLite 3.38 or newer and the existing test dependencies. From the repository root run the checks below. The second pair uses the optional [official MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) and a local subprocess. No account or persistent service is needed.

@@ -99,8 +99,8 @@ def check(request, owner, journal, binding, discussion=None):
             if not regular(journal):
                 return "hold"
             won = False
-            if request["op"] == "reserve" and pin == "ready":
-                won = reserve(journal, step, context, intent, binding, witness)
+            if request["op"] == "reserve":
+                won = reserve(journal, step, context, intent, binding, witness, ready=pin == "ready")
                 if won is None:
                     return "hold"
             if recover(journal, step, context, witness) != (intent, binding):
