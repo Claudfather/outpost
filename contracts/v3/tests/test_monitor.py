@@ -63,6 +63,27 @@ class Monitor(unittest.TestCase):
         self.assertEqual(self.setup(approved=lambda: next(decisions)), "hold")
         self.assertFalse(self.created)
 
+    def test_interval_type_must_match_at_each_evidence_check(self):
+        # True and 1.0 compare equal to 1 in dataclass equality.
+        target = replace(self.target, interval=1)
+        valid = replace(self.install, target=target)
+        for interval in (True, 1.0):
+            invalid = replace(valid, target=replace(target, interval=interval))
+            with self.subTest(interval=interval, phase="qualification"):
+                self.assertEqual(self.setup(installed=valid, approved=lambda: valid,
+                                            qualified=invalid), "on_demand")
+                self.assertFalse(self.created)
+            for phase in range(3):
+                with self.subTest(interval=interval, approval=phase):
+                    decisions = iter([valid] * phase + [invalid] + [valid] * (2 - phase))
+                    views = iter([(), (Job(target, False, self.now + 1),)])
+                    calls = []
+                    state = self.setup(installed=valid, qualified=valid, approved=lambda: next(decisions),
+                                       lookup=lambda _: next(views), create_once=calls.append)
+                    self.assertEqual(state, "hold")
+                    # Only a change after creation allows the initial request.
+                    self.assertEqual(calls, [target] if phase == 2 else [])
+
     def test_incomplete_target_or_ambiguous_schedule_stays_blocked(self):
         for target in (replace(self.target, participant=""), replace(self.target, interval=True),
                        replace(self.target, interval=0)):
