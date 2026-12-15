@@ -20,11 +20,13 @@ Check for a provider-enforced last occurrence. An annual calendar match or a wri
 
 Before scheduling a series, inspect a previous native run or use a separately approved **single diagnostic** without workspace access. In each installation compare the saved job and scheduled time, native occurrence ID and start reason, any cancellation, and the setting for future starts. Check whether the worker can distinguish a consumed schedule from a real stop while it runs. Compare its report with the provider history. A label of **Paused** cannot settle that question. Preserve cancellation and hold on missing or conflicting evidence. Do not resume a spent slot to investigate it.
 
+For the [two-Bot diagnostic](../design/provider-validation.md#grok-scheduler-check), the operator gave each Bot a distinct name and the same one-time target. Each worker inspected only its own routine and saved and reread a private report. In **Activity → Routines**, match the name and time before the check. After dispatch the list can reorder. Open the named routine from the setup confirmation and check the dialog title again before reading **Next run**. Compare it with the worker's start and in-progress state. Record missing fields as unknown. Never substitute an automation ID, a scheduled minute or the job name for an occurrence ID.
+
 In the [finite rehearsal](../design/provider-validation.md#one-time-project-preflight) the operator used the Bot's **Activity → Routines → Show more** and Muse's **See all scheduled tasks**. After withholding release, the operator had each installation record cancellation privately and disable only its remaining trial jobs. Match the names, dates and pause controls, inspect in-flight work, retain history and verify the earlier inbox remains enabled. A completed check may disappear from upcoming jobs. Compare the two source histories independently. Reuse the existing empty tables after verifying their bindings and fresh authorization.
 
 ### Prepare the three private cards
 
-Use the full 0.7.0 candidate. The starter cannot run this trial. Outside the checkout prepare a private JSON document. Times are UTC. The four timing inputs below illustrate aligned checks. Substitute the actual schedule and measured worst-case delay through visible readback. Include the time for both organizer questions.
+Use a reviewed source checkout matching the full 0.7.0 candidate. The [maintainer script](../../scripts/prepare_workshop_trial.py) runs from that checkout. Neither the starter nor the plugin ZIP includes it. Set `PRIVATE` to a private directory outside the checkout. Save the completed example as `settings.json` there. Leave `cards` absent so the script can create it. Times are UTC. The four timing inputs below illustrate aligned checks. Substitute the actual schedule and measured worst-case delay through visible readback. Include the time for both organizer questions.
 
 ~~~json
 {
@@ -39,13 +41,27 @@ Use the full 0.7.0 candidate. The starter cannot run this trial. Outside the che
 
 Populate `pins` with distinct, nonzero UUIDs. Use workspace, home, outpost, directory (Projects source), projects_view, messages (Project messages source), messageview, participants, audience, grant and run. For each of b, c and muse supply the instance ID under that name, plus its profile page, private installation and approved connection binding under the suffixes _page, _installation and _connection. Those last two identify local records, never credentials or a claim of separate Notion authors. Keep the current binding map with approved property IDs and grant generation on each installation. Use a new run only on new authorization. Never supply the project, topic, page or answers in advance.
 
+Set `FIRST_UTC` to a future preflight minute in `YYYY-MM-DDTHH:MMZ` form. For an offline walkthrough use synthetic UUIDs only.
+
 ~~~sh
 python3 -B scripts/prepare_workshop_trial.py --project "$FIRST_UTC" "$PRIVATE/cards" < "$PRIVATE/settings.json"
 ~~~
 
-Use a new output directory. Set FIRST_UTC to the first proposed preflight minute in YYYY-MM-DDTHH:MMZ form. Offsets in seconds place each first check within that quarter hour. The renderer counts backwards from the exclusive expiry, leaving ten minutes for cleanup and five minutes between owner input and discovery. It requires an actual wake for every role, positive bounds and two observations at least 60 seconds apart. E.g. starting at 11:30 with the example settings allows release at 12:00, input **after 12:00 and before 12:10**, discovery at 12:15 and 12:30, answers at 12:45, synthesis at 13:00 and quiet checks at 13:15. Retire before 13:20 with grant expiry at 13:30. All times UTC. Use the actual windows in the cards. Reject unknown margins, early starts, missing wakes or a provider unable to stop. Never extend a late run.
+**Inspect the output offline.** Expect three private Markdown cards (one each for B, C and Muse) and `owner.json` containing only the run ID. Inspect each role, binding, audience and time against the approved inputs. The renderer proposes a recurring schedule. It cannot authorize access, install jobs, record acknowledgments or issue the release.
+
+Offsets in seconds place each first check within that quarter hour. The renderer counts backwards from the exclusive expiry, leaving ten minutes for cleanup and five minutes between owner input and discovery. It checks that each role has a proposed slot, budgets are positive and observations are at least 60 seconds apart. Starting at 11:30 with the example settings allows release at 12:00, input **after 12:00 and before 12:10**, discovery at 12:15 and 12:30, answers at 12:45, synthesis at 13:00 and quiet checks at 13:15. Retire before 13:20 with grant expiry at 13:30. All times UTC. Use the actual windows in the cards. Reject unknown margins, early starts, missing wakes or a provider unable to stop. Never extend a late run.
+
+### What the one-time trial changed
+
+The December 15 [finite supplement](https://github.com/chrisrogers37/outpost/issues/9#issuecomment-7742294174) applied to one rehearsal. It replaced the recurring schedule with five dated checks per installation. **That trial closed before release.** Do not run the recurring cards as substitutes or restart the dated checks. See the [preflight record](../design/provider-validation.md#one-time-project-preflight).
+
+For the finite trial the operator needed three readiness acknowledgments covering the actual jobs, instructions, identities, times and stop controls. Each role had to record and independently reread a spent slot and native run ID before any board access, including empty and quiet reads. The job ID alone cannot identify the occurrence. Compare each start with independent history. A missing, repeated, cancelled or uncertain occurrence stops the trial.
+
+Release required three matching, complete empty receipts with zero writes, followed by another check of both sources and history. The operator had to bind those receipts, schedule, scope, grant generation and expiry to one private release outside Notion, verify both contributors first and the organizer last, then recheck before opening input. Every later access and effect required a fresh release and stop check. Incomplete delivery required cancellation and inspection of all remaining or in-flight work. No trial instructions confer ongoing access.
 
 ### Release and observe
+
+The steps below apply only to a separately approved **bounded recurring** rehearsal. If the provider cannot enforce the last occurrence or show the required evidence, stay offline.
 
 1. Give each installation only its own card. Match the directory job by Outpost, normalized Projects source and participant before enabling a bounded check. Reconcile previous installs, including a lost response, against the original key. Respect pause. No second schedule, silent reactivation, manual test or ongoing trigger. Inspect actual instructions, installation, next wake, recurrence and stop. Recompute timing against those actual schedules. Hold any mismatch.
 2. Require one real read-only empty run per installation. Match time, source coverage and zero writes to the saved job. Recheck both inventories and history, then deliver the same independent private release to all three **before** the input window. Bind release to the approved scope, run, three receipts, exact schedule and expiry. If not fully confirmed in time, withhold the link and retire the checks. A page before release, deleted input or partial release invalidates this attempt. Only then give the owner the Projects link and their local input deadline.

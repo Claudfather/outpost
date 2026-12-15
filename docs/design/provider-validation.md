@@ -662,6 +662,19 @@ The [Grok routine controls](https://docs.grok.com/grok-bot/skills-routines-and-a
 
 The operator withheld release and cancelled the trial. All three installations reported no running or future trial work. All twelve later checks appeared paused in native controls. The three original 15-minute inboxes remained enabled. The two empty tables retained their original history and settings, and prior task, message, participant and observation rows matched the baseline. No project was requested. Discovery, discussion, synthesis and quiet checks remain untested.
 
+### Grok scheduler check
+
+**December 15, 2026 · two scheduled reports, occurrence identity unresolved.** To isolate the pause seen during [project preflight](#one-time-project-preflight), the operator asked the two enrolled Grok Bots to create one dated check each for the same minute. Included usage only, 30-minute scope, no workspace access, no changes to existing jobs, no manual starts or retries. The desktop version was not recorded. Both routine entries initially showed the requested one-time schedule enabled.
+
+| Bot | Worker report | Evidence still missing |
+| --- | --- | --- |
+| Organizer | Started two seconds after the target. Saw Paused and a separate automation identifier. Saved and reread its private diagnostic. | No evidence that the automation identifier identifies this single occurrence. |
+| Contributor | Started three seconds after the target. Saw the schedule paused while the run was still in progress. Reported success and a matching private readback. | No native run ID in its job list or details. |
+
+The operator saw both reports, then opened each named routine from its setup confirmation. Both showed **Paused** and **Next run Paused**. Both original 15-minute inboxes remained enabled. Start offsets and private file checks come from the workers. Neither identified a stop reason or actor. The operator did not cancel either run, so this check cannot tell us how an actual cancellation would appear.
+
+A paused schedule and an in-progress worker can coexist. Keep the [occurrence and stop checks](../setup/project-inbox-trial.md#check-how-a-one-time-job-stops) separate. The one-time route still lacks independently matched occurrences for the project rehearsal. No project release, Notion activity or Muse participation was requested.
+
 ## Reading an update source
 
 On December 15, 2026 the operator asked two existing personal Grok Bots and one fresh Muse side chat to read only [the pinned Codex manifest](https://github.com/Claudfather/outpost/blob/9f6b97c90661ce2592f8b977164ed2c32803a671/.codex-plugin/plugin.json) via existing GitHub access. The prompt excluded board access, settings changes, job runs and installation. All three reported 0.6.4. Muse also counted 922 bytes of returned text, matching the source. Neither Bot returned independent size or blob metadata. No assistant returned the complete archive. This was a prompted source check. Scheduled binary download, activation, per-instance readback and recovery remain unqualified. See the [separate installation trial](../setup/personal-package.md#rehearse-a-staged-update).
