@@ -80,19 +80,20 @@ def project_records(scope, project_page, profiles, rows, *, originals=None, synt
     pid = canonical(project_page)
     people = {actor: canonical(page) for actor, page in scope.people}
     routes = scope.routes()
+    if len(rows) > len(routes):
+        raise ValueError("too many messages for the approved discussion")
     if len(profiles) != 3 or {p["instance_id"] for p in profiles} != people.keys():
         raise ValueError("foreign profile")
     pages = {r["message"]["message_id"]: canonical(r["page"]) for r in rows}
     if len(pages) != len(rows) or len(set(pages.values())) != len(rows):
         raise ValueError("duplicate native or logical message")
-    slots = set()
     messages = []
     for row in rows:
         m = row["message"]
         route = m["purpose"], m["sender_id"], m["recipient_id"]
-        if route not in routes or route in slots:
+        if route not in routes:
             raise ValueError("unexpected direction or spent role")
-        slots.add(route)
+        routes.remove(route)
         parent = m["parent_id"]
         if (row["project_id"] != pid or [canonical(p) for p in row["Project"]] != [pid]
                 or row["From"] != [people[m["sender_id"]]]
@@ -115,9 +116,14 @@ def project_records(scope, project_page, profiles, rows, *, originals=None, synt
     return data
 
 
+def step_key(binding, step):
+    scope = binding["scope"]
+    return (scope["run"], canonical(scope["directory"]), *step)
+
+
 def save_once(path, witness, binding, step, intent, actor):
     """A missing pin or a restored journal cannot renew a spent step."""
-    key = (binding["scope"]["run"], canonical(binding["scope"]["directory"]), *step)
+    key = step_key(binding, step)
     if reserve(path, key, binding, intent, actor, witness) is not True:
         return False
     return recover(path, key, binding, witness) == (intent, actor)

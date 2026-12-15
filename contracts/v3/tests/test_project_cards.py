@@ -37,7 +37,7 @@ class ProjectCards(unittest.TestCase):
         self.assertIn("### Project planning trial", guide)
         for role, name in trial.NAMES.items():
             card = cards[f"Outpost-{name.split()[-1]}.md"]
-            self.assertIn(trial.section("Project planning trial"), card)
+            self.assertIn(trial.section(guide, "Project planning trial"), card)
             self.assertIn("2026-12-15T12:00:00Z", card)
             self.assertIn("2026-12-15T13:30:00Z", card)
             for peer in trial.NAMES:

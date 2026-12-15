@@ -15,7 +15,7 @@ from installed import initialize, recover
 from monitor import Draft
 from personal import digest, load, normalized
 from personal_sql import roundtrip
-from project_start import Approval, admit, ensure_job, project_records, save_once, score
+from project_start import Approval, admit, ensure_job, project_records, save_once, score, step_key
 from test_project_cards import settings
 from scripts.prepare_workshop_trial import NAMES, render_project
 
@@ -111,7 +111,7 @@ class ProjectStart(unittest.TestCase):
             path, binding = records[actor]
             if admit(**{**self.inputs, **changes}) != binding:
                 return False
-            key = (self.scope.run, self.scope.directory, "bind", actor)
+            key = step_key(binding, ("bind", actor))
             if recover(path, key, binding, self.witness) != (self.first.page, actor):
                 return False
             if not save_once(path, self.witness, binding, step, row, actor):
@@ -148,7 +148,7 @@ class ProjectStart(unittest.TestCase):
             self.assertEqual(roundtrip(graph, dsn), normalized(graph))
 
         path, binding = records[self.b]
-        key = self.scope.run, self.scope.directory, "bind", self.b
+        key = step_key(binding, ("bind", self.b))
         self.assertIsNone(recover(path, key, dict(binding, revision=2), self.witness))
         (self.root / ("witness-" + digest(key))).unlink()
         self.assertFalse(publish(final, ("final",)))
@@ -160,9 +160,9 @@ class ProjectStart(unittest.TestCase):
         self.project([q, r], originals=originals)
         self.assertRaises(ValueError, self.project, [q, r])
         self.assertRaises(ValueError, self.project, [q, r], synthetic="false")
-        for row in (q, r):
+        for index in range(2):
             changed = deepcopy([q, r])
-            changed[int(row is r)]["message"]["body"] = "Revised"
+            changed[index]["message"]["body"] = "Revised"
             self.assertRaises(ValueError, self.project, changed, originals=originals)
         for change in ({"Project": [fresh()]}, {"Project": [self.first.page] * 2},
                        {"Reply to": [fresh()]}, {"From": [self.people[self.muse]]},

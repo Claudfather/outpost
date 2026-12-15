@@ -122,8 +122,11 @@ def render_inbox(mapping, start, run):
     return cards
 
 
-def section(title):
-    guide = (package_skill.ROOT / package_skill.GUIDE).read_text(encoding="utf-8")
+def read_guide():
+    return (package_skill.ROOT / package_skill.GUIDE).read_text(encoding="utf-8")
+
+
+def section(guide, title):
     heading = f"### {title}\n\n"
     if guide.count(heading) != 1:
         raise ValueError("missing or ambiguous packaged role")
@@ -150,6 +153,7 @@ def render_organizer(mapping, start, run):
     old = "\n".join(f"{k} | {v.hex}" for k, v in pairs)
     exclusions = "Excluded prior blank pages (must stay blank): " + ", ".join(p.hex for p in blanks)
     clock = schedule(start, (("lead", 0), ("peers", 2), ("last_start", 55), ("end", 90)))
+    guide = read_guide()
     cards = {}
     for key, name in names.items():
         lead = key == "b"
@@ -159,12 +163,12 @@ def render_organizer(mapping, start, run):
                          "Verify earlier bindings. Read the title, brief and revision only for the candidate. "
                          "Only the single new page created in this window is eligible. "
                          "Stop on multiple additions or incomplete history. No prefix is required.")
-            role = (section("First setup of a title-only page") + "\n\n" + section("Organizer check") +
+            role = (section(guide, "First setup of a title-only page") + "\n\n" + section(guide, "Organizer check") +
                     " C reviews practical tradeoffs and dot reviews product experience. "
                     "Invite both when useful. Require at least one reviewer. "
                     f"Begin only before {clock['last_start']}. Never issue reminders.")
         else:
-            discovery = section("Contributor check")
+            discovery = section(guide, "Contributor check")
             role = "Only answer B on this trial’s single confirmed task."
         short = name.split()[-1]
         cards[f"Outpost-{short}.md"] = f"""# Outpost Personal · {name} · {clock['day']}
@@ -183,7 +187,7 @@ Each question expires 25 minutes after its submitted_at_exact. Never answer afte
 
 {role}
 
-{section("Shared discussion checks")}
+{section(guide, "Shared discussion checks")}
 
 Workspace {pins['workspace']} · Outpost {pins['outpost']} · project {pins['project_id']} · page {pins['project']}.
 Tasks source {pins['tasks']} · view://{pins['taskview']}
@@ -198,6 +202,7 @@ Participants source {pins['participants']}. Approved name | instance_id | profil
     return cards
 
 
+PROJECT_CADENCE = timedelta(minutes=15)
 PROJECT_FIELDS = {"workspace", "home", "outpost", "directory", "projects_view",
                   "messages", "messageview", "participants", "audience", "grant", "run"}
 PROJECT_FIELDS.update(role + suffix for role in NAMES
@@ -210,14 +215,14 @@ def project_window(mapping, start):
     bound = mapping["bound_seconds"]
     release, expiry = mapping["release_minute"], mapping["expiry_minute"]
     if (not isinstance(offsets, dict) or offsets.keys() != NAMES.keys()
-            or any(type(n) is not int or not 0 <= n < 900 for n in offsets.values())
-            or type(bound) is not int or not 0 < bound < 900
+            or any(type(n) is not int or not 0 <= n < PROJECT_CADENCE.seconds for n in offsets.values())
+            or type(bound) is not int or not 0 < bound < PROJECT_CADENCE.seconds
             or type(release) is not int or type(expiry) is not int
             or not 0 < release < expiry <= 24 * 60
             or start.tzinfo != timezone.utc):
         raise ValueError("require bounded UTC schedules for all three participants")
     margin = timedelta(seconds=bound)
-    cadence = timedelta(minutes=15)
+    cadence = PROJECT_CADENCE
     first = {k: start + timedelta(seconds=v) for k, v in offsets.items()}
     release = start + timedelta(minutes=release)
     expiry = start + timedelta(minutes=expiry)
@@ -233,15 +238,19 @@ def project_window(mapping, start):
 
     stop = expiry - timedelta(minutes=10)
     quiet = {k: before(k, stop) for k in NAMES}
-    plan = before("b", min(quiet.values()))
+    write_cutoff = min(quiet.values())
+    plan = before("b", write_cutoff)
     answer = {k: before(k, plan) for k in ("c", "muse")}
-    ask = before("b", min(answer.values()))
+    question_cutoff = min(answer.values())
+    ask = before("b", question_cutoff)
     second = {"b": ask, **{k: answer[k] - cadence for k in answer}}
-    finish = min(second.values()) - cadence - timedelta(minutes=5)
+    observe = {k: t - cadence for k, t in second.items()}
+    finish = min(observe.values()) - timedelta(minutes=5)
     if finish <= release or cadence - margin < timedelta(seconds=60):
         raise ValueError("no safe input or stability interval")
-    return dict(first=first, release=release, finish=finish, second=second, ask=ask,
-                answer=answer, plan=plan, quiet=quiet, stop=stop, expiry=expiry)
+    return dict(first=first, release=release, finish=finish, observe=observe, second=second,
+                ask=ask, question_cutoff=question_cutoff, answer=answer, plan=plan,
+                write_cutoff=write_cutoff, quiet=quiet, stop=stop, expiry=expiry)
 
 
 def render_project(mapping, start):
@@ -254,7 +263,8 @@ def render_project(mapping, start):
         raise ValueError("expected the exact synthetic directory trial map")
     pins = parse_ids(mapping["pins"])
     window = project_window(mapping, start)
-    guide = section("Project planning trial")
+    source = read_guide()
+    guide = section(source, "Project planning trial")
     roster = inbox_people("b", NAMES, pins)
     cards = {}
 
@@ -263,8 +273,7 @@ def render_project(mapping, start):
 
     for key, name in NAMES.items():
         lead = key == "b"
-        job = section("Project organizer" if lead else "Project contributor")
-        second = window["second"][key]
+        job = section(source, "Project organizer" if lead else "Project contributor")
         own = (f"Ask at {stamp(window['ask'])}. Synthesize at {stamp(window['plan'])}."
                if lead else f"Reply at {stamp(window['answer'][key])}.")
         cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Outpost Personal {package_skill.VERSION} · Project planning · {name}
@@ -277,11 +286,11 @@ Project messages source {pins['messages']} · view://{pins['messageview']}
 Participants source {pins['participants']}. Only these approved name | instance_id | profile page routes
 {roster}
 
-UTC schedule, every 15 minutes from {stamp(window['first'][key])}. Read-only until independent release.
+UTC schedule, every {PROJECT_CADENCE.seconds // 60} minutes from {stamp(window['first'][key])}. Read-only until independent release.
 Proposed release {stamp(window['release'])}. Owner must finish before {stamp(window['finish'])}.
-Observe at {stamp(second - timedelta(minutes=15))} and {stamp(second)}. {own}
-Questions visible before {stamp(min(window['answer'].values()))}. Reply cutoff {stamp(window['plan'])}.
-Write cutoff {stamp(min(window['quiet'].values()))}. Last wake (quiet) {stamp(window['quiet'][key])}.
+Observe at {stamp(window['observe'][key])} and {stamp(window['second'][key])}. {own}
+Questions visible before {stamp(window['question_cutoff'])}. Reply cutoff {stamp(window['plan'])}.
+Write cutoff {stamp(window['write_cutoff'])}. Last wake (quiet) {stamp(window['quiet'][key])}.
 Retire before {stamp(window['stop'])}. Grant expires {stamp(window['expiry'])}.
 Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and visibility.
 
