@@ -92,7 +92,8 @@ class SkillPackage(unittest.TestCase):
         self.assertIn("An update-only request authorizes no inbox read or profile write", skill)
         self.assertNotIn("## Check a staged update", starter)
         for expected in ("## Check a staged update", "one software directory", "24 hours",
-                         "Every enrolled Bot", "only your exact Participants row", "regular wakes only"):
+                         "Every enrolled Bot", "only your exact Participants row", "regular wakes only",
+                         "Keep the reply budget and reminders separate for each enrolled assistant"):
             self.assertIn(expected, setup)
         self.assertNotIn("## Turn on team monitoring", starter)
         every = self.guide_section(guide, "### What to do on every check")

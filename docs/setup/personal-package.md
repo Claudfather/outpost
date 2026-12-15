@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.5 review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.6.6 review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ Close the CLI. Start a fresh process outside the project and repeat the list com
 
 Use a verified native updater where available. This narrower trial tests **one** owner-approved guide patch on an existing regular wake. It needs Python 3 on a persistent POSIX filesystem with a shared directory lock and atomic rename. It neither fetches arbitrary URLs nor changes a plugin cache. A standalone Markdown attachment cannot run it.
 
-1. Build and verify the two ZIPs from separate reviewed revisions with the commands above. Use the first as the bootstrap. Accept a higher patch in the same major and minor only. Review the entire guide diff and the unchanged privileges. The only other permitted changes are package version numbers. Save both expected SHA-256 values independently of where the files will arrive.
+1. Build and verify the two ZIPs from separate reviewed revisions with the commands above. For the 0.6.5 → 0.6.6 trial use [the bootstrap revision](https://github.com/Claudfather/outpost/commit/60a396f4e761f14a9fbf5b6a7b4138d2ae90ed57) and the candidate that clarifies separate reply budgets. Use the first as the bootstrap. Accept a higher patch in the same major and minor only. Review the entire guide diff and the unchanged privileges. The only other permitted changes are package version numbers. Save both expected SHA-256 values independently of where the files will arrive.
 2. On a disposable profile make a new, owner-controlled software directory `STORE`. Copy the reviewed package there as `bootstrap.zip`. Save the verified bootstrap’s `skills/outpost/scripts/update.py` separately as `LAUNCHER`. Pin its location, integrity, store and digests in trusted setup. Never execute a launcher from the candidate. Keep settings, identities and inbox state elsewhere.
 3. Set `BASE` and `PATCH` to the respective trusted hashes. Confirm the initial read reports `ready` and the old version. For Grok, point each approved Bot at the same software store and immutable launcher. Confirm each Bot has its own binding, inbox, role and schedule. Use a different store on Muse.
 4. Only after setup, stage the exact reviewed patch as `incoming.zip` in that store via the approved delivery mechanism. Never grant a new account connection just to retrieve software. Keep the delivery step separate from activation. A human copy proves only staged delivery. On a live trial leave the check to the existing job, without prompts. The middle command below simulates that wake offline.
@@ -91,7 +91,7 @@ Compare the actual native schedule before and after. Confirm each run opened the
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.6.4 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all fourteen candidate paths. Use the verified 0.6.5 tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, start with the reviewed 0.6.4 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all fourteen candidate paths. Use the verified 0.6.6 tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.
