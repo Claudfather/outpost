@@ -66,6 +66,8 @@ At or after T verify one empty opening of both complete project views with histo
 
 Use the procedure approved for this writer. Check the saved card and a normal scheduled read of the correct discussion, profiles and history. Hold on missing permission, incomplete data or an uncertain send. Never change procedures to get past a hold. A private draft needs separate approval to change modes and must stay private.
 
+If the connector cannot show who has access and the approved policy accepts operator confirmation, include it in the initial private invitation. Check **Share** on Home, Projects and Project messages. Match the full audience, including inherited access, against the owner’s approval. Separately verify the recipient’s current permission to receive this writer’s notes. Give the assistant the scope, time checked and expiry without account details or a project hint. Hold on uncertainty, revocation or changed access. [Chat trial with dot](../design/provider-validation.md#a-fourth-scheduled-reader-through-chat)
+
 **Check before posting.** No exclusive storage test is needed. Confirm the assistant can consult its private run history and read back its own notes. For a dry run, use a fresh idea, then the same idea already posted, then a send with an unknown result. Only the first is eligible. Report any visible duplicates. Keep this option confined to Personal project notes.
 
 **Reserved sends only**
