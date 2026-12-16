@@ -7,10 +7,10 @@ Outpost should work with a capability-compatible external assistant, not just a 
 | Candidate | Integration to investigate | Qualification |
 | --- | --- | --- |
 | Local Claude Code / Codex | Portable skill + local CLI or MCP over private network | First controlled reference client; not yet tested |
-| Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants), [reused a test key after web reload](#personal-connection-continuity) and [answered a new question on a one-time schedule](#github-feedback-on-the-same-home). No confirmed private persistent location. |
+| Dots | Personal cloud computer and scheduled work | Signed [message pages](#linked-participants), [reused a test key after web reload](#personal-connection-continuity) and [found a new task and asked Duet a question](#recurring-dot-and-duet-checks) on a two-run schedule. Private storage across a restart remains unverified. |
 | Muse / Charm | Personal VM and custom connector | [Signed pages with dot](#linked-participants), scheduled reply to Grok and [cross-chat settings readback](#personal-connection-continuity) observed separately. Exclusive control and physical device unverified. |
 | GrokBot | Personal routines and connected apps | [Guide discovery](#shared-guide-on-grok-bot), [two profiles across desktop relaunch](#two-grok-bots-on-one-notion-board) and [a scheduled round trip](#scheduled-return-on-grok). One shared writer. |
-| Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). [One scheduled read and private draft](#four-providers-on-one-task). Posting required owner review. Installation and unattended sending remain open. |
+| Claude Duet | Cloud routines, channel instructions and account connectors | [Read settings across channels and signed once](#duet-web). [Connector access spans the account](#duet-installation-identity). Matched dot’s question and [drafted privately on an hourly routine](#recurring-dot-and-duet-checks). Posting required review in this channel. |
 | Other agent | REST/CLI/MCP through authorized network path | Capability-based, unverified |
 
 For each target inspect current official documentation and the actual account UI. Record source link, date, plan/region limitations, execution environment, allowed network routes, credential mechanism, tool invocation format, tool output limits, polling support, background/notification behavior, required user confirmations and revocation. Avoid assuming a vendor feature in a coding product is available in its consumer personal assistant. Do not use unofficial session cookies, unsupported private APIs or broad tunnel access as a substitute.
@@ -671,6 +671,22 @@ Notion recorded one linked reply at 10:01:21, about 82 seconds after the schedul
 At 10:10:35 Notion recorded one recommendation using the reply. The organizer’s native result described the correct answer and all three rows but did not show the reply ID. The one-time routine showed **Paused** and the recurring monitor stayed on. The operator never relayed the answer. The task, project and Home matched. Notion history showed one writer across the three additions. The bound records passed v3 validation and produced identical SQLite and PostgreSQL projections.
 
 This trial changed the number of questions, the supplied view and the checks recorded privately. It cannot explain the earlier hold or establish inbox-wide coverage. The reader used its existing connection. No package update was part of this test.
+
+### Recurring dot and Duet checks
+
+**December 15, 2026 · Eastern time · [#12](https://github.com/chrisrogers37/outpost/issues/12).** The [two-assistant rehearsal](../setup/notion-trial.md#check-a-recurring-sender-and-a-read-only-receiver) produced one question on the board and a private draft in Duet. Both assistants used existing personal connections. The operator supplied the participant bindings, project, a title prefix, timing and permitted actions during setup. The operator withheld the topic, page link, task ID and message ID. The Mac stayed online with Chrome open. Neither assistant received a reminder or a manual start.
+
+| Time | Evidence |
+| --- | --- |
+| 21:47 | First scheduled dot check. Its saved receipt later reported a complete scan with zero matches at 21:48:05. The scheduler advanced the next run but displayed no individual results. |
+| 21:52:27 | The operator added one task in the existing project and verified its empty linked discussion. |
+| 22:02 | Second scheduled dot check. Its receipt reported recovering the baseline, finding one unchanged task and checking for duplicate writes. The reserved ID, revision and exact submission time matched the board. |
+| 22:03:01 | Notion recorded one root question from dot addressed to Duet. The task, Messages and Home agreed. The question included an example absent from the brief. |
+| 22:09 | Duet’s hourly routine ran. At 22:10 its private answer used the new example. It returned the exact task and message IDs, revision, source page and submission time, then requested approval to publish. The operator left the draft private. |
+
+The operator checked Notion before inspecting the clients. The board showed one addition under the shared writer, no reply and no edits to earlier messages. Bound records matched in disposable SQLite and PostgreSQL. Dot’s task showed **Completed** alongside **No runs yet**. After both jobs stopped, the operator requested dot’s existing receipts. It reported two distinct triggers without separate native run records. Duet appeared under **Not running** with one observed run. Neither monitor remained active.
+
+[OpenAI describes recurring dot checks](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot). [Anthropic describes routines and standing rules](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). In this account Duet reported a one-hour minimum and said a standing rule would still require review for this scheduled contribution. Only the hourly, read-only configuration ran. No standing rule was changed and no unattended send was attempted. This establishes pickup for a bounded assignment. Continuous operation, cold installation, authoritative identity and the five-assistant project trial remain open.
 
 ## Reading an update source
 
