@@ -222,6 +222,28 @@ class AvailableVisits(ProjectFixture):
         self.rows.append(self.make_row("note", self.c, self.b))
         self.assertRaises(ValueError, self.step, self.c)
 
+    def test_linked_follow_up_with_wrong_text_cannot_replace_reserved_intent(self):
+        path = self.root / "journal"
+        initialize(path)
+        binding = dict(scope=asdict(self.scope))
+        first = self.make_row("note", self.c, self.b)
+        self.rows.append(first)
+        other = self.make_row("note", self.muse, self.b)
+        self.rows.append(other)
+        step = self.step(self.c, prior_ids=[first["message"]["message_id"]],
+                         new_input=(other["message"]["message_id"], 1))
+        self.assertEqual(step, "follow-up")
+        key = (self.first.page, self.c, step)
+        intent = self.make_row("note", self.c, self.b)
+        self.assertTrue(save_once(path, self.witness, binding, key, intent, self.c))
+        originals = {row["message"]["message_id"]: digest(row) for row in [*self.rows, intent]}
+        # Same project, participant links, message ID and revision. Only the text differs.
+        actual = dict(intent, message=dict(intent["message"], body="ACTIVE"))
+        with self.assertRaisesRegex(ValueError, "original missing or changed"):
+            self.project([*self.rows, actual], originals=originals)
+        self.assertFalse(save_once(path, self.witness, binding, key, intent, self.c))
+        self.assert_roundtrip(self.project([*self.rows, intent], originals=originals))
+
     def test_missing_witness_does_not_reopen_a_project_note(self):
         path = self.root / "journal"
         initialize(path)

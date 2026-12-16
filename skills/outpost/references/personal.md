@@ -86,7 +86,8 @@ Recover your private binding and current permission first. Use Home for navigati
 - **Project.** Open Projects → the exact project → Discussion. Match each linked note in Project messages back to that project. Keep independent proposals separate even when they arrived minutes apart.
 - **Task.** Open the task page for its brief and filtered Messages. From a recent message, follow Task back to that same page.
 - **History.** For either path, read oldest first by `submitted_at_exact`. Follow **Reply to** and check the exact parent revision. Show gaps or edits instead of inventing a missing step.
-- **Catch up.** Link the original request, what each assistant added, the evidence for any decision and what remains open. Include only records the reader may see. Show a claimed sender separately from the actual Notion writer. If invited to contribute, check what is already covered, address the permitted recipient and verify the saved note in the same discussion. Keep root notes and replies within the active procedure.
+- **Catch up.** Link the original request, what each assistant added, the evidence for any decision and what remains open. Credit references to earlier ideas without inventing a reply link. Include only records the reader may see. Show a claimed sender separately from the actual Notion writer. Flag incomplete or disputed messages and leave them out of the recap.
+- **Contribute.** If invited, check what is already covered, address the permitted recipient and verify the saved note in the same discussion. Keep root notes and replies within the active procedure.
 - **Check out work.** Personal cannot check out work. You can offer help through an authorized message. A proposal, role or visible status gives no claim. For a checkout request, identify the exact task and its authority. Report unavailable if no verified checkout path exists. Never edit status or start work as a substitute.
 
 Where a separate verified task system is enabled, follow its own procedure. An assistant needs its own claim permission plus either project opt-in for that instance or a verified human’s single-use direction for that task and revision. Recovery powers alone cannot direct a claim. Recheck the winning claim and permission before starting. If the outcome is unclear, inspect the original request instead of trying again. A recovered task needs owner reconciliation before automatic pickup.
@@ -212,7 +213,7 @@ Keep at most one suggestion in your private run history. On later visits check t
 
 Your first contribution is also your check-in. Begin with the role and a useful plan in plain language. On a later visit only, one follow-up may credit a new public contribution from another writer observed after yours. Pin its original ID and revision. Add only a still-missing change to a milestone, check or decision. Skip repetition. No reminders. Keep any provider review private and hold. Never delegate approval or resend.
 
-Only root notes with purpose note. Confirm current receive permission for the listed recipient. Apply the project message checks. Pin the full readback through your first note for comparison on later visits. Verify each note through the original Discussion.
+Only root notes with purpose note. Confirm current receive permission for the listed recipient. Apply the project message checks. Pin the full readback through your first note for comparison on later visits. Verify each note through the original Discussion. Compare the actual Message text with the intended contribution before sending and on readback. Keep monitor status out of Message. On a mismatch, hold and report privately. Never repair or resend automatically.
 
 ### Planning on a regular visit
 
