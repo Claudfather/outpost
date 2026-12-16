@@ -270,10 +270,9 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
     final = messages.keys() - offers - questions - replies
     if len(final) != 1 or review != (originals[next(iter(final))], replies):
         return False
-    prerequisites = {mid: offers for mid in questions}
-    prerequisites.update(dict.fromkeys(replies, offers | questions))
-    prerequisites.update(dict.fromkeys(final, offers | questions | replies))
-    assignment = None
+    prerequisites = {"question": offers, "reply": offers | questions,
+                     "note": offers | questions | replies}
+    pin = None
     first = {}
     inputs = set()
     visible = {}
@@ -305,7 +304,7 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
         expected = {mid for mid, at in visible.items() if at < draft.seen}
         if len(v.seen) != len(expected) or set(v.seen) != expected:
             return False
-        if not assignment and offers <= expected:
+        if pin is None and offers <= expected:
             assignment = assignment_digest(scope, draft, [messages[mid] for mid in offers], originals)
             if not assignment:
                 return False
@@ -316,7 +315,7 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
                 if role != roles.get(q["recipient_id"]) or not request.strip():
                     return False
         if visible.keys() == messages.keys() and v.start > max(visible.values()):
-            if not assignment or v.assignment != pin:
+            if pin is None or v.assignment != pin:
                 return False
             quiet.add(v.actor)
         if not v.posts:
@@ -335,7 +334,7 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
             if mid in offers:
                 if v.assignment is not None:
                     return False
-            elif (not assignment or v.assignment != pin or not prerequisites[mid] <= expected
+            elif (pin is None or v.assignment != pin or not prerequisites[message["purpose"]] <= expected
                   or (mid in final and v.start <= max(visible.values()))):
                 return False
             visible[mid] = v.end

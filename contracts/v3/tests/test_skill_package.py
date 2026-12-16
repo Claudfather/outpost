@@ -36,13 +36,14 @@ class SkillPackage(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
             agents = {name for name in archive.namelist() if name.startswith("agents/")}
             self.assertEqual(agents, {f"agents/{name}.md" for name in expected})
+            skill = archive.read(pack.SKILL).decode()
             for agent in agents:
                 prompt = archive.read(agent).decode()
                 self.assertIn("tools: []", prompt)
                 body = prompt.split("\n---\n")[1].strip()
                 self.assertEqual(setup.count(body), 1)
                 self.assertNotIn(body, starter)
-                self.assertIn(f"(../../{agent})", archive.read(pack.SKILL).decode())
+                self.assertIn(f"(../../{agent})", skill)
                 self.assertNotRegex(body, r"Outpost [BC]|Grok|Muse|Duet|\bdot\b")
         with self.assertRaises(ValueError):
             pack.agent_guide({agent: prompt.replace("tools: []", "tools: [Write]").encode()},

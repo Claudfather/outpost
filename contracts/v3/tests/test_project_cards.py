@@ -125,8 +125,7 @@ class ProjectCards(unittest.TestCase):
             card = cards[f"Outpost-{label}.md"]
             self.assertIn("at most thirteen discussion posts", card)
             self.assertIn("all five confirmations", card)
-            if role != "b":
-                self.assertIn("A private draft is not a posted reply", card)
+            self.assertIn("A private draft is not a posted reply", card)
             self.assertIn(trial.section(guide, "Planning on a regular visit"), card)
             self.assertIn(trial.section(guide, "Project message checks"), card)
             self.assertEqual(trial.section(guide, "Regular organizer") in card, role == "b")
@@ -146,13 +145,18 @@ class ProjectCards(unittest.TestCase):
     def test_any_enrolled_instance_can_organize_without_changing_the_role_prompts(self):
         mapping = regular_settings()
         materials = pack.role_material()
+        lead_prompts = pack.agent_guide(materials, pack.LEAD)
+        peer_prompts = pack.agent_guide(materials, pack.CONTRIBUTORS)
         for lead in trial.REGULAR_TEAM:
             cards = trial.render_regular_project(dict(mapping, organizer=lead), self.start)
             for key, name in trial.REGULAR_TEAM.items():
                 card = cards[f"Outpost-{name.split()[-1]}.md"]
                 self.assertIn(f"Organizer {trial.REGULAR_TEAM[lead]} · {mapping['pins'][lead]}", card)
-                self.assertEqual(pack.agent_guide(materials, pack.LEAD) in card, lead == key)
-                self.assertEqual(pack.agent_guide(materials, pack.CONTRIBUTORS) in card, lead != key)
+                self.assertIn("requires owner review for any post", card)
+                self.assertIn("Available for Architect, Reviewer", card)
+                self.assertIn("Architect · Where should the invite be stored?", card)
+                self.assertEqual(lead_prompts in card, lead == key)
+                self.assertEqual(peer_prompts in card, lead != key)
                 self.assertNotIn("Ask Outpost C about", card)
         del mapping["organizer"]
         self.assertRaises(ValueError, trial.render_regular_project, mapping, self.start)

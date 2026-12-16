@@ -102,7 +102,7 @@ def check_metadata(files):
         raise ValueError("duplicate provider surface")
 
 
-def markdown_document(files, *, starter):
+def markdown_document(files, prompts, *, starter):
     guide = files[GUIDE].decode()
     boundary = guide.find("## Full installation only\n")
     if boundary < 0:
@@ -111,7 +111,7 @@ def markdown_document(files, *, starter):
         guide = guide[:boundary]
         mode = "**On demand only.** This attachment installs no software, enables no monitor and grants no access."
     else:
-        guide += "\n## Role agents\n\n" + agent_guide(files, (*LEAD, *CONTRIBUTORS)) + "\n"
+        guide += "\n## Role agents\n\n" + prompts + "\n"
         mode = ("**Full setup guide.** For ongoing pickup, start with [Turn on team monitoring]"
                 "(#turn-on-team-monitoring). This file alone grants no access and runs no jobs. "
                 "Confirm durable installation and every required check before scheduling.")
@@ -142,11 +142,11 @@ def build(root=ROOT, *, starter=False, setup_guide=False):
     if starter and setup_guide:
         raise ValueError("select one Markdown format")
     files = role_material(root)
-    agent_guide(files, (*LEAD, *CONTRIBUTORS))
+    prompts = agent_guide(files, (*LEAD, *CONTRIBUTORS))
     files.update({name: read_member(root, name) for name in FILES if name not in files})
     check_metadata(files)
     if starter or setup_guide:
-        return markdown_document(files, starter=starter)
+        return markdown_document(files, prompts, starter=starter)
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w") as archive:
         for name, data in sorted(files.items()):
