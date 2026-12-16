@@ -29,7 +29,8 @@ def regular_settings():
     return {
         "pins": {key: str(uuid4()) for key in trial.project_fields(trial.REGULAR_TEAM)},
         "permission": "one-synthetic-project-any-author",
-        "post_limit": 9,
+        "post_limit": 13,
+        "organizer": "b",
         "jobs": {k: "job-" + k for k in trial.REGULAR_TEAM},
     }
 
@@ -122,7 +123,7 @@ class ProjectCards(unittest.TestCase):
         self.assertEqual(set(cards), {f"Outpost-{name}.md" for name in labels.values()})
         for role, label in labels.items():
             card = cards[f"Outpost-{label}.md"]
-            self.assertIn("at most nine discussion posts", card)
+            self.assertIn("at most thirteen discussion posts", card)
             self.assertIn("all five confirmations", card)
             if role != "b":
                 self.assertIn("A private draft is not a posted reply", card)
@@ -142,6 +143,20 @@ class ProjectCards(unittest.TestCase):
             for other in ("### Project planning trial", "reply cutoff", "observation slots"):
                 self.assertNotIn(other, card)
 
+    def test_any_enrolled_instance_can_organize_without_changing_the_role_prompts(self):
+        mapping = regular_settings()
+        materials = pack.role_material()
+        for lead in trial.REGULAR_TEAM:
+            cards = trial.render_regular_project(dict(mapping, organizer=lead), self.start)
+            for key, name in trial.REGULAR_TEAM.items():
+                card = cards[f"Outpost-{name.split()[-1]}.md"]
+                self.assertIn(f"Organizer {trial.REGULAR_TEAM[lead]} · {mapping['pins'][lead]}", card)
+                self.assertEqual(pack.agent_guide(materials, pack.LEAD) in card, lead == key)
+                self.assertEqual(pack.agent_guide(materials, pack.CONTRIBUTORS) in card, lead != key)
+                self.assertNotIn("Ask Outpost C about", card)
+        del mapping["organizer"]
+        self.assertRaises(ValueError, trial.render_regular_project, mapping, self.start)
+
     def test_regular_scope_and_jobs_are_exact(self):
         mapping = regular_settings()
         jobs = mapping["jobs"]
@@ -157,7 +172,9 @@ class ProjectCards(unittest.TestCase):
         with self.assertRaises(ValueError):
             trial.render_regular_project(legacy, self.start)
         for change in (dict(permission=False), dict(jobs={}), dict(topic="known"),
-                       dict(post_limit=5), dict(post_limit=9.0), dict(post_limit=True),
+                       dict(post_limit=5), dict(post_limit=9), dict(post_limit=13.0),
+                       dict(post_limit=True), dict(organizer=""), dict(organizer="outsider"),
+                       dict(organizer=["b", "c"]),
                        dict(jobs=dict(jobs, dot=jobs["duet"])),
                        dict(pins=dict(pins, dot_connection=pins["duet_connection"])),
                        dict(jobs=dict(jobs, c="JOB-B")), dict(jobs=dict(jobs, b="\n")),

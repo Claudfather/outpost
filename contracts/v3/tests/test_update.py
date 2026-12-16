@@ -144,7 +144,7 @@ class UpdateTrial(unittest.TestCase):
         samples = [b"bad zip", self.release("0.0.0"), self.release(pack.VERSION), self.release("9.0.0"),
                    self.release(self.new, link),
                    self.release(self.new, lambda e, d: None if e.filename == "LICENSE" else d)]
-        for name in (pack.SKILL, pack.CAPABILITIES, pack.MANIFESTS[1], "skills/outpost/scripts/update.py"):
+        for name in (pack.SKILL, pack.AGENTS[0], pack.CAPABILITIES, pack.MANIFESTS[1], "skills/outpost/scripts/update.py"):
             samples.append(self.release(self.new, lambda e, d: d + b" " if e.filename == name else d))
         for candidate in samples:
             with self.subTest(digest=digest(candidate)):

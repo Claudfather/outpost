@@ -4,7 +4,7 @@ Use this maintainer check before trying a live project. The review package suppl
 
 ## Where the inbox check lives
 
-The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.7.2 candidate includes [project planning on existing inbox checks](project-inbox-trial.md#plan-on-existing-15-minute-inbox-checks). It changes the skill entry point, so 0.7.0 and 0.7.1 installs need separate review. Keep a 0.6.x guide intact. An explicitly approved private trial card can sit alongside it. Never bypass the patch check. The review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
+The [Personal guide](../../skills/outpost/references/personal.md#set-up-the-check-during-enrollment) describes enrollment. The 0.8.0 candidate includes [project planning on existing inbox checks](project-inbox-trial.md#plan-on-existing-15-minute-inbox-checks). It changes the skill entry point, so all 0.7.x installs need separate review. Keep a 0.6.x guide intact. An explicitly approved private trial card can sit alongside it. Never bypass the patch check. The review ZIP includes [optional single or adaptive checks for replies](../../skills/outpost/references/personal.md#while-waiting-for-a-reply), [team monitoring](../../skills/outpost/references/personal.md#turn-on-team-monitoring), [discussion roles](../../skills/outpost/references/personal.md#organize-a-discussion), [project setup and invitations](../../README.md#try-personal-alpha) and a [reservation helper for replies, questions and recommendations](reply-helper.md). It has no automatic hooks, registered services, scheduler, credentials or personal state.
 
 | Component | Responsibility | What to observe |
 | --- | --- | --- |
@@ -46,7 +46,26 @@ unzip -q "$TRIAL_DIR/personal.zip" -d "$TRIAL_DIR/outpost"
 
 Compare each printed SHA-256 to the independently reviewed build. Give a chat that accepts Markdown the verified **Outpost.md** with the [first request](../../README.md#try-personal-alpha). It contains the same operating guide, field map, provider notes and license. It has no executable code or automatic monitoring. A file attachment alone cannot establish a persistent installation.
 
-For a native installation use **personal.zip**. Stop if the hashes differ. The ZIP contains fourteen allowlisted files, including four Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
+For a native installation use **personal.zip**. Stop if the hashes differ. The ZIP contains 22 allowlisted files, including eight agent prompts, four Python modules, the license and upstream notice. A local Codex marketplace uses [a relative plugin path](https://developers.openai.com/plugins/build/plugins). A URL source tried to clone this extracted folder as a Git repository.
+
+## Use a role agent
+
+Try “Use Outpost’s Reviewer on this proposal. Draft feedback here.” Include only material the assistant may see. No Notion setup is required for this drafting check. To take a role on a project follow [the five-assistant procedure](project-inbox-trial.md#what-the-team-sees) after explicit approval.
+
+| Use | Agent |
+| --- | --- |
+| Prepare a round and surface missing coverage | [Organizer](../../agents/organizer.md) |
+| Check facts and uncertainties | [Researcher](../../agents/researcher.md) |
+| Evaluate interfaces and tradeoffs | [Architect](../../agents/architect.md) |
+| Test assumptions | [Challenger](../../agents/challenger.md) |
+| Walk through the user experience | [Product strategist](../../agents/product-strategist.md) |
+| Sequence a first milestone | [Planner](../../agents/planner.md) |
+| Compare work with acceptance criteria | [Reviewer](../../agents/reviewer.md) |
+| Credit contributions and propose a plan | [Synthesizer](../../agents/synthesizer.md) |
+
+The same enrolled participant adopts these instructions. Native discovery is optional. In the full plugin start at the skill’s agent links. In the full Markdown setup file find **Role agents**. The starter excludes these prompts. With a staged guide alone, use only the preapproved card for this trial. Hold if the selected prompt cannot be verified. Never forward a private card to a helper.
+
+Validate an extracted bundle with `claude plugin validate --json "$TRIAL_DIR/outpost"`. Expect exactly eight `outpost:` entries in `provides.agents`. Check all installed files against the ZIP in each fresh profile. Catalog presence alone cannot establish that an agent loaded or ran. The Codex path uses the skill to read the same packaged prompts.
 
 ## Install on one approved test profile
 
@@ -161,7 +180,7 @@ python3 -B -m scripts.grok_review --rev "$REVIEWED_COMMIT" \
 
 **Trial procedure after owner approval.** Steps 1–4 produced [first-turn discovery on December 13](../design/provider-validation.md#shared-guide-on-grok-bot). Step 5 led to a [prompted exchange and desktop relaunch](../design/provider-validation.md#two-grok-bots-on-one-notion-board).
 
-1. Confirm the selected computer is stable and the shared destination is approved. Use the conversation’s **Composer actions → Attach files** for the ZIP and JSON. Supply both independently trusted digests. Avoid team publishing. Ask the Bot to check lengths, hashes, distinct regular relative paths and exact membership before staging. Reject links, traversal, collisions and ambiguous destinations. Preserve unrelated material. Stage only the ten original files in the JSON’s `stage` directory under `/workspace/outpost/releases/<commit>/`. Reuse an exact match.
+1. Confirm the selected computer is stable and the shared destination is approved. Use the conversation’s **Composer actions → Attach files** for the ZIP and JSON. Supply both independently trusted digests. Avoid team publishing. Ask the Bot to check lengths, hashes, distinct regular relative paths and exact membership before staging. Reject links, traversal, collisions and ambiguous destinations. Preserve unrelated material. Stage only the exact reviewed members listed in the JSON in the JSON’s `stage` directory under `/workspace/outpost/releases/<commit>/`. Reuse an exact match.
 2. Request a ZIP of the staged files with regular file modes, relative paths, no wrapper directory, no explicit directory entries and no additional files. Use **Save** on the installer Bot’s return attachment and choose a private local destination. Compare it locally against the trusted original before registering anything. A successful match verifies the returned files only.
 
    ```sh

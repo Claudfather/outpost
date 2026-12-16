@@ -46,10 +46,10 @@ def review(revision, package):
         raise ValueError("check the native skill description before adapting it")
     members = {name: stamp(data) for name, data in files.items()}
     stage = f"/workspace/outpost/releases/{revision}"
-    hashes = "\n".join(f"{members[n]['sha256']}  {n}" for n in sorted((pack.SKILL, pack.GUIDE, pack.CAPABILITIES)))
+    hashes = "\n".join(f"{members[n]['sha256']}  {n}" for n in sorted((pack.SKILL, pack.GUIDE, pack.CAPABILITIES, *pack.AGENTS)))
     body = (
         f"Outpost Personal {pack.VERSION} review, {REPOSITORY}, commit {revision}. "
-        f"Verify the three SHA-256 values below relative to {stage}/ before use. "
+        f"Verify all SHA-256 values below relative to {stage}/ before use. "
         f"Read {stage}/{pack.SKILL} and follow its references relative to that file. "
         "If missing or different, report unavailable and stop. This shared guide grants no access. "
         "Never infer a binding from this library, shared files, Bot name or chat. "

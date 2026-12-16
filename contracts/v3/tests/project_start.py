@@ -2,6 +2,7 @@
 
 from dataclasses import asdict, dataclass
 from datetime import datetime
+from itertools import product
 from uuid import UUID
 
 from installed import digest, recover, reserve
@@ -38,7 +39,9 @@ class Approval:
         identities = {canonical(v) for pair in self.people for v in pair}
         if not peers or len(identities) != 2 * len(self.people):
             raise ValueError("ambiguous roster")
-        return ({("question", lead, peer) for peer in peers}
+        # Only the regular five-person exercise has a volunteer round.
+        offers = {("note", peer, lead) for peer in peers} if len(peers) == 4 else set()
+        return (offers | {("question", lead, peer) for peer in peers}
                 | {("reply", peer, lead) for peer in peers}
                 | {("note", lead, peers[0])})
 
@@ -160,6 +163,7 @@ class Visit:
     draft: Draft | None = None
     seen: tuple = ()  # Message IDs visible at the read.
     posts: tuple = ()  # (ID, private digest of native readback) pairs.
+    assignment: str | None = None  # Saved allocation digest after check-in.
     trigger: str = "regular"
     interval: int = 900
     complete: bool = True  # All original checks, scope, history and stop controls.
@@ -186,7 +190,8 @@ def prepare_regular(scope, approved, empty):
     begin = scope.release - 120 * 60
     for v in empty:
         if (not v.matches(approved) or v.sequence != 1 or v.start < begin
-                or v.draft is not None or v.seen or v.posts or v.decision is not None):
+                or v.draft is not None or v.seen or v.posts or v.decision is not None
+                or v.assignment is not None):
             return None
     return digest([asdict(scope), sorted((v.actor, asdict(v)) for v in empty)])
 
@@ -204,8 +209,52 @@ def activate_regular(scope, approved, empty, confirmations, committed, *, clear)
     return digest([prepared, confirmations, committed])
 
 
+DEFAULT_ROLES = ("Researcher", "Architect", "Challenger", "Planner")
+SPECIALTIES = {*DEFAULT_ROLES, "Reviewer", "Product strategist"}
+
+
+def match_roles(brief, offers):
+    """Reference check for four preference lists on a fresh, stable project."""
+    prefix = "Open roles · "
+    roles = DEFAULT_ROLES
+    lines = brief.splitlines()
+    mentions = [i for i, line in enumerate(lines) if line.strip().casefold().startswith("open roles")]
+    if mentions:
+        if mentions != [0] or not lines[0].startswith(prefix):
+            return None
+        roles = lines[0][len(prefix):].split(", ")
+    open_roles = set(roles)
+    if len(roles) != 4 or len(open_roles) != 4 or not open_roles <= SPECIALTIES or len(offers) != 4:
+        return None
+
+    choices = {}
+    for actor, text in offers.items():
+        if not text.startswith("Available for "):
+            return None
+        options = text.removeprefix("Available for ").split(", ")
+        if len(set(options)) != len(options) or not set(options) <= open_roles:
+            return None
+        choices[actor] = options
+    order = sorted(choices, key=lambda actor: (len(choices[actor]), canonical(actor)))
+    # At most 4**4 combinations. A greedy pick can strand a later volunteer.
+    for selection in product(*(choices[actor] for actor in order)):
+        if set(selection) == open_roles:
+            return dict(zip(order, selection, strict=True))
+    return None
+
+
+def assignment_digest(scope, draft, offers, originals):
+    """Pin the selected roles and exact offer rows to this project and generation."""
+    selected = match_roles(draft.brief, {m["sender_id"]: m["body"] for m in offers})
+    if not selected:
+        return None
+    records = sorted((m["message_id"], originals[m["message_id"]]) for m in offers)
+    return selected, digest([asdict(scope), draft.page, draft.title, draft.brief, draft.revision,
+                             records, selected])
+
+
 def regular_visits(scope, approved, empty, decision, visits, entry, edited, messages, originals,
-                   credited_replies):
+                   review):
     """Replay project evidence only. A hold here cannot cancel ordinary inbox work."""
     page, created = entry
     if (type(created) is not int or type(edited) is not int
@@ -215,9 +264,16 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
     previous = {v.actor: v for v in empty}
     questions = {mid for mid, row in messages.items() if row["purpose"] == "question"}
     replies = {mid for mid, row in messages.items() if row["purpose"] == "reply"}
-    if credited_replies != replies:
+    lead = scope.people[0][0]
+    offers = {mid for mid, row in messages.items()
+              if row["purpose"] == "note" and row["sender_id"] != lead}
+    final = messages.keys() - offers - questions - replies
+    if len(final) != 1 or review != (originals[next(iter(final))], replies):
         return False
-    required = {"question": set(), "reply": questions, "note": questions | replies}
+    prerequisites = {mid: offers for mid in questions}
+    prerequisites.update(dict.fromkeys(replies, offers | questions))
+    prerequisites.update(dict.fromkeys(final, offers | questions | replies))
+    assignment = None
     first = {}
     inputs = set()
     visible = {}
@@ -249,7 +305,19 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
         expected = {mid for mid, at in visible.items() if at < draft.seen}
         if len(v.seen) != len(expected) or set(v.seen) != expected:
             return False
+        if not assignment and offers <= expected:
+            assignment = assignment_digest(scope, draft, [messages[mid] for mid in offers], originals)
+            if not assignment:
+                return False
+            roles, pin = assignment
+            for mid in questions:
+                q = messages[mid]
+                role, _, request = q["body"].partition(" · ")
+                if role != roles.get(q["recipient_id"]) or not request.strip():
+                    return False
         if visible.keys() == messages.keys() and v.start > max(visible.values()):
+            if not assignment or v.assignment != pin:
+                return False
             quiet.add(v.actor)
         if not v.posts:
             continue
@@ -264,16 +332,18 @@ def regular_visits(scope, approved, empty, decision, visits, entry, edited, mess
             if (message["sender_id"] != v.actor or not draft.seen <= sent <= v.end
                     or not message["body"].strip()):
                 return False
-            purpose = message["purpose"]
-            if (not required[purpose].issubset(expected)
-                    or (purpose == "note" and v.start <= max(visible.values()))):
+            if mid in offers:
+                if v.assignment is not None:
+                    return False
+            elif (not assignment or v.assignment != pin or not prerequisites[mid] <= expected
+                  or (mid in final and v.start <= max(visible.values()))):
                 return False
             visible[mid] = v.end
     return quiet == approved.keys()
 
 
 def score_regular(scope, profiles, rows, originals, *, activation, released, visits,
-                  owner, entry, edited, opening_clear, intervention, credited_replies, retired):
+                  owner, entry, edited, opening_clear, intervention, review, retired):
     """Board first. Human review of the proposal remains independent of the graph."""
     if not entry or entry != owner or not originals or not visits or not activation:
         return "partial"
@@ -289,6 +359,6 @@ def score_regular(scope, profiles, rows, originals, *, activation, released, vis
     decision = activate_regular(scope, **activation)
     if (not decision or released != {actor: decision for actor, _ in scope.people}
             or not regular_visits(scope, activation["approved"], activation["empty"],
-                                  decision, visits, entry, edited, messages, originals, credited_replies)):
+                                  decision, visits, entry, edited, messages, originals, review)):
         return "partial"
     return "declared collaboration"

@@ -28,6 +28,26 @@ class SkillPackage(unittest.TestCase):
             self.assertEqual(caps[field], fixture[field])
         self.assertEqual(caps["operations"], OPERATIONS.schema["properties"]["op"]["enum"])
 
+    def test_all_portable_roles_use_the_native_prompt_bodies(self):
+        expected = {"organizer", "synthesizer", "researcher", "architect", "challenger",
+                    "product-strategist", "planner", "reviewer"}
+        setup = pack.build(setup_guide=True).decode()
+        starter = pack.build(starter=True).decode()
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            agents = {name for name in archive.namelist() if name.startswith("agents/")}
+            self.assertEqual(agents, {f"agents/{name}.md" for name in expected})
+            for agent in agents:
+                prompt = archive.read(agent).decode()
+                self.assertIn("tools: []", prompt)
+                body = prompt.split("\n---\n")[1].strip()
+                self.assertEqual(setup.count(body), 1)
+                self.assertNotIn(body, starter)
+                self.assertIn(f"(../../{agent})", archive.read(pack.SKILL).decode())
+                self.assertNotRegex(body, r"Outpost [BC]|Grok|Muse|Duet|\bdot\b")
+        with self.assertRaises(ValueError):
+            pack.agent_guide({agent: prompt.replace("tools: []", "tools: [Write]").encode()},
+                             [Path(agent).stem])
+
     def test_only_the_personal_guide_resolves_with_both_notices(self):
         skill = (pack.ROOT / pack.SKILL).read_text(encoding="utf-8")
         self.assertRegex(skill, r"\A---\nname: outpost\ndescription: .+\n---\n")
@@ -165,7 +185,7 @@ class SkillPackage(unittest.TestCase):
             self.assertNotIn("00000000-0000-", text)
             with zipfile.ZipFile(path) as archive:
                 self.assertEqual(archive.namelist(), sorted(pack.FILES))
-                self.assertEqual(len(archive.namelist()), 14)
+                self.assertEqual(len(archive.namelist()), 22)
                 for file in ("__main__.py", "reply_journal.py", "record_digest.py", "update.py"):
                     self.assertIn("skills/outpost/scripts/" + file, archive.namelist())
                 for entry in archive.infolist():

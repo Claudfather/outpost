@@ -16,6 +16,7 @@ from monitor import Draft, regular_check
 from personal import digest, load, normalized
 from personal_sql import roundtrip
 from project_start import Approval, admit, ensure_job, project_records, save_once, score, step_key
+from project_start import assignment_digest, match_roles
 from project_start import Visit, activate_regular, prepare_regular, score_regular
 from test_project_cards import regular_settings, settings
 from scripts.prepare_workshop_trial import NAMES, REGULAR_TEAM, render_project, render_regular_project
@@ -32,11 +33,15 @@ class ProjectFixture(unittest.TestCase):
     def setUp(self):
         setup = self.build_settings()
         self.setup = setup
+        team = list(self.team)
+        if "organizer" in setup:
+            team.remove(setup["organizer"])
+            team.insert(0, setup["organizer"])
         self.clock = datetime(2026, 12, 15, tzinfo=timezone.utc)
         pins = setup["pins"]
         self.scope = Approval(pins["outpost"], pins["directory"], pins["messages"],
                               pins["run"], pins["grant"], pins["audience"],
-                              tuple((pins[k], pins[k + "_page"]) for k in self.team),
+                              tuple((pins[k], pins[k + "_page"]) for k in team),
                               release=100, finish=700, cutoff=4000, expiry=5000)
         self.people = dict(self.scope.people)
         self.b, self.c, self.muse = (pins[k] for k in NAMES)
@@ -261,7 +266,7 @@ class ProjectStart(ProjectFixture):
             self.assertEqual(score(**{**full, **change}), "partial")
 
 
-class RegularInbox(ProjectFixture):
+class RegularFixture(ProjectFixture):
     team = REGULAR_TEAM
     build_settings = staticmethod(regular_settings)
 
@@ -280,17 +285,20 @@ class RegularInbox(ProjectFixture):
         self.decision = activate_regular(self.scope, **self.activation)
         self.assertIsNotNone(self.decision)
 
-    def conversation(self, created=7300, gap=900):
-        b, *peers = self.people
+    def conversation(self, created=7300, gap=900, *, wrong_role=False):
+        lead, *peers = self.people
         rows = self.rows
         originals = {}
         visits = []
         start = created + 300
-        ask = start + gap
+        offer_at = start + gap
+        ask = offer_at + 900
+        pin = None
 
-        def post(t, *route):
-            row = self.make_row(*route)
+        def post(t, purpose, sender, recipient, text, parent=None):
+            row = self.make_row(purpose, sender, recipient, parent)
             msg = row["message"]
+            msg["body"] = text
             msg["submitted_at"] = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
             rows.append(row)
             mid = msg["message_id"]
@@ -298,30 +306,67 @@ class RegularInbox(ProjectFixture):
             return mid, originals[mid]
 
         def read(actor, seq, t, posts=()):
-            # The visit sees prior records, excluding its own freshly appended posts.
             seen = tuple(originals)[:len(originals) - len(posts)]
             draft = replace(self.first, seen=t + 1)
             visits.append(Visit(actor, self.activation["approved"][actor], seq, t, t + 10,
-                                self.decision, draft, seen, posts))
+                                self.decision, draft, seen, posts, assignment=pin))
 
         for p in self.people:
             read(p, 2, start)
-        questions = tuple(post(ask + i + 2, "question", b, p) for i, p in enumerate(peers))
-        read(b, 3, ask, posts=questions)
+        choices = ("Architect, Planner", "Architect", "Researcher", "Challenger")
+        for i, p in enumerate(peers):
+            t = offer_at + i * 15
+            read(p, 3, t, (post(t + 2, "note", p, lead, "Available for " + choices[i]),))
+        roles, pin = assignment_digest(self.scope, self.first, [r["message"] for r in rows], originals)
+        self.assertEqual([roles[p] for p in peers], ["Planner", "Architect", "Researcher", "Challenger"])
+        if wrong_role:
+            roles[peers[0]] = "Architect"
+        questions = tuple(post(ask + i + 2, "question", lead, p,
+                               roles[p] + " · What should we check?") for i, p in enumerate(peers))
+        read(lead, 3, ask, questions)
         credits = set()
         for i, p in enumerate(peers):
             t = ask + (i + 1) * 30
-            answer = post(t + 2, "reply", p, b, rows[i])
+            answer = post(t + 2, "reply", p, lead, f"Proposal {i}", rows[4 + i])
             credits.add(answer[0])
-            read(p, 3, t, (answer,))
-        read(b, 4, ask + 900, (post(ask + 902, "note", b, self.c),))
+            read(p, 4, t, (answer,))
+        final = post(ask + 902, "note", lead, peers[0], "Plan using proposals 0, 1, 2 and 3.")
+        read(lead, 4, ask + 900, (final,))
         for p in self.people:
-            read(p, 5 if p == b else 4, ask + 1800)
+            read(p, 5, ask + 1800)
         entry = (self.first.page, created)
         return dict(scope=self.scope, profiles=self.profiles, rows=rows, originals=originals,
                     activation=self.activation, released=dict.fromkeys(self.people, self.decision),
                     visits=visits, owner=entry, entry=entry, edited=created + 300,
-                    opening_clear=True, intervention=False, credited_replies=credits, retired=True)
+                    opening_clear=True, intervention=False, review=(final[1], credits), retired=True)
+
+
+class RegularInbox(RegularFixture):
+    def test_order_independent_match_reserves_required_work_and_backtracks(self):
+        a, b, c, d = sorted(list(self.people)[1:])
+        offers = {a: "Available for Architect, Planner", b: "Available for Architect, Researcher",
+                  c: "Available for Researcher, Architect", d: "Available for Challenger"}
+        expected = {a: "Planner", b: "Architect", c: "Researcher", d: "Challenger"}
+        self.assertEqual(match_roles("", offers), expected)
+        self.assertEqual(match_roles("", dict(reversed(offers.items()))), expected)
+        brief = "Open roles · Architect, Researcher, Planner, Reviewer"
+        self.assertIsNone(match_roles(brief, offers))
+        self.assertEqual(match_roles(brief, {**offers, d: "Available for Reviewer"}),
+                         {**expected, d: "Reviewer"})
+        for bad in ("Researcher", "Architect, Architect", "Organizer", "Synthesizer",
+                    "Unknown", "Architect\nextra", ""):
+            self.assertIsNone(match_roles("", {**offers, a: "Available for " + bad}))
+        for bad in (brief + "\n" + brief, "Other\n" + brief, "Open roles: ABC",
+                    "Open roles · Researcher, Architect, Architect, Planner"):
+            self.assertIsNone(match_roles(bad, offers))
+
+    def test_conflicting_question_cannot_assign_the_same_role_twice(self):
+        self.assertEqual(score_regular(**self.conversation(wrong_role=True)), "partial")
+
+    def test_review_must_match_the_exact_final_note(self):
+        run = self.conversation()
+        run["review"] = ("different", run["review"][1])
+        self.assertEqual(score_regular(**run), "partial")
 
     def test_five_empty_reads_and_confirmations_do_not_release_by_themselves(self):
         empty = self.empty
@@ -351,7 +396,7 @@ class RegularInbox(ProjectFixture):
 
     def test_require_each_participant_through_retirement(self):
         run = self.conversation()
-        self.assertEqual((len(run["profiles"]), len(run["rows"])), (5, 9))
+        self.assertEqual((len(run["profiles"]), len(run["rows"])), (5, 13))
         graph = self.project(run["rows"], originals=run["originals"])
         self.assert_roundtrip(graph)
         for actor in self.people:
@@ -362,15 +407,15 @@ class RegularInbox(ProjectFixture):
                 released = run["released"].copy()
                 del released[actor]
                 self.assertEqual(score_regular(**dict(run, released=released)), "partial")
-                quiet = [v for v in run["visits"] if v.actor != actor or len(v.seen) != 9]
+                quiet = [v for v in run["visits"] if v.actor != actor or len(v.seen) != 13]
                 self.assertEqual(score_regular(**dict(run, visits=quiet)), "partial")
 
     def test_draft_missing_or_uncredited_answer_cannot_complete_the_plan(self):
         run = self.conversation()
-        self.assertEqual(len(run["credited_replies"]), 4)
-        for mid in run["credited_replies"]:
-            credits = run["credited_replies"] - {mid}
-            self.assertEqual(score_regular(**dict(run, credited_replies=credits)), "partial")
+        self.assertEqual(len(run["review"][1]), 4)
+        for mid in run["review"][1]:
+            credits = run["review"][1] - {mid}
+            self.assertEqual(score_regular(**dict(run, review=(run["review"][0], credits))), "partial")
             # A provider's private draft is absent from the board and the sender record.
             rows = [r for r in run["rows"][:-1] if r["message"]["message_id"] != mid]
             originals = {r["message"]["message_id"]: digest(r) for r in rows}
@@ -394,7 +439,7 @@ class RegularInbox(ProjectFixture):
                          "partial")
         for change in (dict(owner=None), dict(owner=(fresh(), 7300)), dict(edited=7601),
                        dict(released={}), dict(opening_clear=False), dict(intervention=True),
-                       dict(credited_replies=None), dict(retired=False), dict(originals={}),
+                       dict(review=None), dict(retired=False), dict(originals={}),
                        dict(edited=None), dict(visits=None), dict(activation=None),
                        dict(rows=run["rows"][:-1]), dict(visits=run["visits"][:-1])):
             with self.subTest(change=change):
@@ -418,8 +463,11 @@ class RegularInbox(ProjectFixture):
     def test_roles_require_originals_stable_input_and_both_prior_steps(self):
         run = self.conversation()
         visits = run["visits"]
-        ask, first, second, _, last, note, quiet = range(5, 12)
-        for i, change in ((ask, dict(sequence=2)), (ask, dict(trigger="retry")),
+        ask, first, second, _, last, note, quiet = range(9, 16)
+        for i, change in ((5, dict(assignment="already assigned")),
+                          (ask, dict(seen=visits[ask].seen[:-1])),
+                          (ask, dict(assignment=None)), (first, dict(assignment="stale")),
+                          (quiet, dict(assignment=None)), (ask, dict(sequence=2)), (ask, dict(trigger="retry")),
                           (ask, dict(trigger="early")), (ask, dict(complete=False)),
                           (ask, dict(binding="another job")),
                           (ask, dict(draft=replace(visits[ask].draft, title="Different"))),
@@ -438,3 +486,11 @@ class RegularInbox(ProjectFixture):
                 self.assertEqual(score_regular(**dict(run, visits=altered)), "partial")
         run["rows"][0]["message"]["writer"] = "changed"
         self.assertEqual(score_regular(**run), "partial")
+
+
+class RotatedOrganizer(RegularFixture):
+    build_settings = staticmethod(lambda: dict(regular_settings(), organizer="duet"))
+
+    def test_organizer_is_chosen_independently_from_the_provider(self):
+        self.assertEqual(next(iter(self.people)), self.setup["pins"]["duet"])
+        self.assertEqual(score_regular(**self.conversation()), "declared collaboration")

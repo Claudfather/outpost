@@ -9,7 +9,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.7.2"
+VERSION = "0.8.0"
 SKILL = "skills/outpost/SKILL.md"
 GUIDE = "skills/outpost/references/personal.md"
 CAPABILITIES = "skills/outpost/references/capabilities.json"
@@ -17,7 +17,33 @@ MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor
 CATALOGS = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
 HELPER = ("skills/outpost/scripts/__main__.py", "skills/outpost/scripts/record_digest.py",
           "skills/outpost/scripts/reply_journal.py", "skills/outpost/scripts/update.py")
-FILES = (*MANIFESTS, *CATALOGS, SKILL, GUIDE, CAPABILITIES, *HELPER, "LICENSE", "UPSTREAM.md")
+CONTRIBUTORS = ("researcher", "architect", "challenger", "product-strategist", "planner", "reviewer")
+LEAD = ("organizer", "synthesizer")
+AGENTS = tuple(f"agents/{slug}.md" for slug in (*LEAD, *CONTRIBUTORS))
+FILES = (*MANIFESTS, *CATALOGS, SKILL, GUIDE, CAPABILITIES, *AGENTS, *HELPER, "LICENSE", "UPSTREAM.md")
+
+
+def agent_guide(files, roles):
+    """Render the reviewed prompt bodies without exposing host-specific frontmatter."""
+    prompts = []
+    for slug in roles:
+        raw = files[f"agents/{slug}.md"].decode()
+        header, _, body = raw.partition("\n---\n")
+        lines = header.splitlines()
+        title = slug.replace("-", " ").capitalize()
+        if (len(lines) != 4 or lines[:2] != ["---", "name: " + slug]
+                or not lines[2].startswith("description: ") or lines[3] != "tools: []"
+                or not body.strip().startswith("# " + title + "\n\nDraft only ")):
+            raise ValueError(f"invalid role agent {slug}")
+        prompts.append("##" + body.strip())
+    return "\n\n".join(prompts)
+
+
+def role_material(root=ROOT):
+    directory = root / "agents"
+    if directory.is_symlink() or {str(p.relative_to(root)) for p in directory.iterdir()} != set(AGENTS):
+        raise ValueError("expected only the reviewed agent files")
+    return {name: read_member(root, name) for name in AGENTS}
 
 
 def unique_fields(items):
@@ -85,6 +111,7 @@ def markdown_document(files, *, starter):
         guide = guide[:boundary]
         mode = "**On demand only.** This attachment installs no software, enables no monitor and grants no access."
     else:
+        guide += "\n## Role agents\n\n" + agent_guide(files, (*LEAD, *CONTRIBUTORS)) + "\n"
         mode = ("**Full setup guide.** For ongoing pickup, start with [Turn on team monitoring]"
                 "(#turn-on-team-monitoring). This file alone grants no access and runs no jobs. "
                 "Confirm durable installation and every required check before scheduling.")
@@ -100,25 +127,29 @@ def markdown_document(files, *, starter):
             f"## License\n\n{files['LICENSE'].decode()}").encode()
 
 
+def read_member(root, name):
+    path = root
+    for part in Path(name).parts:
+        path = path / part
+        if path.is_symlink():
+            raise ValueError(f"symlink in {name}")
+    if not path.is_file() or not (data := path.read_bytes()).strip():
+        raise ValueError(f"expected a nonempty regular file at {name}")
+    return data
+
+
 def build(root=ROOT, *, starter=False, setup_guide=False):
     if starter and setup_guide:
         raise ValueError("select one Markdown format")
-    files = {}
-    for name in sorted(FILES):
-        path = root
-        for part in Path(name).parts:
-            path = path / part
-            if path.is_symlink():
-                raise ValueError(f"symlink in {name}")
-        if not path.is_file() or not (data := path.read_bytes()).strip():
-            raise ValueError(f"expected a nonempty regular file at {name}")
-        files[name] = data
+    files = role_material(root)
+    agent_guide(files, (*LEAD, *CONTRIBUTORS))
+    files.update({name: read_member(root, name) for name in FILES if name not in files})
     check_metadata(files)
     if starter or setup_guide:
         return markdown_document(files, starter=starter)
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w") as archive:
-        for name, data in files.items():
+        for name, data in sorted(files.items()):
             entry = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16

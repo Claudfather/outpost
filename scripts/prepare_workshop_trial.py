@@ -315,9 +315,13 @@ Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and
 
 def render_regular_project(mapping, start):
     """A private addition to the full test roster. No job creation or release."""
-    pins = project_pins(mapping, {"jobs", "post_limit"}, REGULAR_TEAM)
-    if type(mapping["post_limit"]) is not int or mapping["post_limit"] != 9:
-        raise ValueError("expected explicit scope for nine discussion posts")
+    pins = project_pins(mapping, {"jobs", "post_limit", "organizer"}, REGULAR_TEAM)
+    if type(mapping["post_limit"]) is not int or mapping["post_limit"] != 13:
+        raise ValueError("expected explicit scope for thirteen discussion posts")
+    lead = mapping["organizer"]
+    if not isinstance(lead, str) or lead not in REGULAR_TEAM:
+        raise ValueError("expected one designated organizer")
+    team = {lead: REGULAR_TEAM[lead], **REGULAR_TEAM}
     jobs = mapping["jobs"]
     if (not isinstance(jobs, dict) or jobs.keys() != REGULAR_TEAM.keys()
             or any(not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", job)
@@ -335,9 +339,13 @@ def render_regular_project(mapping, start):
     checks = section(source, "Project message checks")
     organizer = section(source, "Regular organizer")
     contributor = section(source, "Regular contributor")
-    roster = inbox_people("b", REGULAR_TEAM, pins)
+    choices = section(source, "Choose a role")
+    agents = package_skill.role_material()
+    organizer += "\n\n## Role agents\n\n" + package_skill.agent_guide(agents, package_skill.LEAD)
+    contributor += "\n\n## Role agents\n\n" + package_skill.agent_guide(agents, package_skill.CONTRIBUTORS)
+    roster = roster_lines(team, pins)
     cards = {}
-    for key, name in REGULAR_TEAM.items():
+    for key, name in team.items():
         cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Personal {package_skill.VERSION} · {name} · regular project visit
 
 Run {pins['run']} · grant {pins['grant']} · audience {pins['audience']}
@@ -345,7 +353,7 @@ Existing job {jobs[key]} · installation {pins[key + '_installation']} · connec
 Workspace {pins['workspace']} · Outpost {pins['outpost']} · Home {pins['home']}
 Projects {pins['directory']} · view://{pins['projects_view']}
 Project messages {pins['messages']} · view://{pins['messageview']}
-Participants {pins['participants']} · name | instance | profile
+Organizer {team[lead]} · {pins[lead]}. Remaining rows give the contributor order.\nParticipants {pins['participants']} · name | instance | profile
 {roster}
 
 Begin {stamp(0)}. Confirm activation before {stamp(90)}.
@@ -356,7 +364,13 @@ Finish writes and readbacks before {stamp(1380)}. Hard expiry {stamp(1440)}.
 
 {checks}
 
-{organizer if key == "b" else contributor}
+### Choose a role
+
+{choices}
+
+### {"Regular organizer" if key == lead else "Regular contributor"}
+
+{organizer if key == lead else contributor}
 """
     return cards
 
@@ -382,8 +396,12 @@ def visible_peers(role, names=NAMES):
 
 
 def inbox_people(role, names, pins):
+    return roster_lines({p: names[p] for p in visible_peers(role, names)}, pins)
+
+
+def roster_lines(names, pins):
     return "\n".join(f"{names[p]} | {pins[p]} | {pins[p + '_page'].hex}"
-                     for p in visible_peers(role, names))
+                     for p in names)
 
 
 def parse_ids(mapping, prior=()):

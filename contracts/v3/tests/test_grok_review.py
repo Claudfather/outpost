@@ -45,7 +45,7 @@ class GrokReview(unittest.TestCase):
         self.assertIn("Never search directories for enrollment", pointer["body"])
         self.assertIn("If this Bot’s private record is unknown, stop", pointer["body"])
         self.assertIn("stop before inbox", pointer["body"])
-        for name in (pack.SKILL, pack.GUIDE, pack.CAPABILITIES):
+        for name in (pack.SKILL, pack.GUIDE, pack.CAPABILITIES, *pack.AGENTS):
             self.assertIn(hashlib.sha256((pack.ROOT / name).read_bytes()).hexdigest(), pointer["body"])
         self.assertNotIn(str(self.folder), receipt.read_text())
         self.assertNotEqual(subprocess.run(args, cwd=pack.ROOT, capture_output=True).returncode, 0)
