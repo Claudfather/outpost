@@ -105,6 +105,8 @@ class SkillPackage(unittest.TestCase):
         prompt = guide.split(heading + "\n", 1)[-1].split("\n## ", 1)[0]
         self.assertIn(heading, guide)
         self.assertIn(prompt, setup)
+        invitation = " ".join(line[2:] for line in prompt.splitlines() if line.startswith("> "))
+        self.assertIn("https://github.com/chrisrogers37/outpost", invitation.split())
         self.assertIn("#set-up-from-chat", skill)
         self.assertNotIn(heading, pack.build(starter=True).decode())
         for term in ("your own routine", "when you’re active", "on request",
