@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from installed import digest, initialize
-from project_start import Available, available_step, save_once
+from project_start import Available, available_step, save_once, step_key
 from test_project_cards import regular_settings, trial, pack
 from test_project_start import ProjectFixture, fresh
 from skills.outpost.scripts.update import check_patch
@@ -175,6 +175,25 @@ class AvailableVisits(ProjectFixture):
         self.assertRaises(ValueError, self.step, self.c, originals={})
         self.rows.append(self.make_row("note", self.c, self.b))
         self.assertRaises(ValueError, self.step, self.c)
+
+    def test_missing_witness_does_not_reopen_a_project_note(self):
+        path = self.root / "journal"
+        initialize(path)
+        binding = dict(scope=asdict(self.scope))
+        step = (self.first.page, self.c, self.step(self.c))
+        intent = self.make_row("note", self.c, self.b)
+        self.assertTrue(save_once(path, self.witness, binding, step, intent, self.c))
+
+        # The writer lost the acknowledgement and the independent file, but the journal survived.
+        marker = self.witness_path(step_key(binding, step))
+        marker.unlink()
+        for retry in (intent, self.make_row("note", self.c, self.b)):
+            self.assertFalse(save_once(path, self.witness, binding, step, retry, self.c))
+            self.assertFalse(marker.exists())
+
+        other = (self.first.page, self.muse, self.step(self.muse))
+        self.assertTrue(save_once(path, self.witness, binding, other,
+                                  self.make_row("note", self.muse, self.b), self.muse))
 
     def test_two_empty_reads_and_one_lost_response_do_not_block_others(self):
         path = self.root / "journal"

@@ -77,8 +77,11 @@ class ProjectFixture(unittest.TestCase):
         for dsn in {None, os.getenv("OUTPOST_TEST_POSTGRES")}:
             self.assertEqual(roundtrip(graph, dsn), normalized(graph))
 
+    def witness_path(self, key):
+        return self.root / ("witness-" + digest(key))
+
     def witness(self, key, pin, create):
-        marker = self.root / ("witness-" + digest(key))
+        marker = self.witness_path(key)
         if create:
             try:
                 with marker.open("x") as f:
@@ -182,7 +185,7 @@ class ProjectStart(ProjectFixture):
         path, binding = records[self.b]
         key = step_key(binding, ("bind", self.b))
         self.assertIsNone(recover(path, key, dict(binding, revision=2), self.witness))
-        (self.root / ("witness-" + digest(key))).unlink()
+        self.witness_path(key).unlink()
         self.assertFalse(publish(final, ("final",)))
 
     def test_question_and_answer_must_resolve_in_the_original_project(self):

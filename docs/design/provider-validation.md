@@ -158,6 +158,22 @@ For the [task input and review exercise](notion-workspace-contract.md#asking-for
 
 None established a spare usage allowance or a timing bound. These answers are leads from the selected installations. No new schedule was inspected or run. With aligned jobs, release at minute 30 and expiry at minute 120, the [private renderer](../setup/project-inbox-trial.md#prepare-the-three-private-cards) yields ten minutes for input given a two-minute delay budget. It refuses the same setup with a nine-minute budget. Existing task schedules remain separate. Do not use the example window or install an unrestricted interval.
 
+### Available planning preflight
+
+**December 16, 2026 UTC · Personal 0.9.0 at [a3c023e](https://github.com/chrisrogers37/outpost/commit/a3c023e2ee729efbdab597a2788293efdeb2a72c).** The operator checked invited-only sharing in Home, both complete project views and their history, five declared profiles and the original task inventory. At opening both project views were empty. The operator used the [private preview](../setup/project-inbox-trial.md#plan-with-whoever-is-available) with existing personal connections, one non-sensitive project and at most two notes per writer. No topic, link or manual start was supplied. The owner could enter a project once the first writer was ready.
+
+| Installation and setup surface | Evidence before entry | Limit |
+| --- | --- | --- |
+| B · Grok Bot desktop, existing 15-minute routine | B reported it could not guarantee restoration of the original instructions. The receiving profile was active. | Left the routine alone. Receiving permission does not show pickup. |
+| C · Grok Bot desktop, Activity → Routines | The first receipt reported both views empty and all five profiles matched. A private simulation reproduced a second send after losing the independent record. C reported saving a stricter check in the temporary addition after eight contenders produced one winner. | The first due time differed from the displayed schedule. A synthetic win does not establish use by the scheduled reader. |
+| Muse · desktop side chat, scheduled task → Run history | The first scheduled visit read both views and withheld posting. After a separate synthetic storage test in the installation directory, the next scheduled visit reported finding the proof, matching the run, card and helper digests, and verifying one winner and a fresh reader. | First writer ready for entry. No actual reservation or posted plan at that checkpoint. |
+| dot · web, scheduled task | The posting setup stopped before activation. A separate private-draft card used a finite 15-minute schedule. Its first chat receipt matched both empty views and five profiles. | The task panel still showed no runs when the chat receipt appeared. Sharing relied on the owner's opening check. No public posting. |
+| Duet · Chrome, setup channel | Reported a matching private-draft card but no verified hourly end with an independent stop and isolated state. | No new job. No native approval changes. |
+
+The operator requested the private storage tests during installation. No project existed during those tests. A new folder by itself did not give C a supported way to discover the guard. Muse found its proof in the designated directory on an ordinary wake. These are installation-specific observations. Neither local test established recovery after loss of all stores or identity isolation between assistants sharing a computer.
+
+At entry the operator rechecked the empty views, five bindings and unchanged task IDs. Discussion contributions, pickup, collaboration and cleanup were still unobserved. On retirement verify the two additions are removed, the original job settings and task states are intact and the finite job has stopped. Keep independent stop and rollback evidence private.
+
 ### One-time project preflight
 
 **December 15, 2026 · held before owner entry.** Under [#9's one-trial limit](https://github.com/chrisrogers37/outpost/issues/9#issuecomment-7741663509), the operator used the roles from [2bdeb20](https://github.com/chrisrogers37/outpost/tree/2bdeb20c199e298f094f220a9c3cd316265f9faa) with a private finite schedule. Two new inline tables on the private Home used existing participant profiles and the installations' existing connections. The operator checked sharing, pinned both unfiltered views and gave each installation its own instructions without a project. Each installed five dated checks using included usage. Desktop versions were not recorded. No manual starts.
