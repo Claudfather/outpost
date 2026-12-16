@@ -1,0 +1,173 @@
+"""Available participation is independent of five-writer qualification."""
+
+from dataclasses import asdict, replace
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from installed import digest, initialize
+from project_start import Available, available_step, save_once
+from test_project_cards import regular_settings, trial, pack
+from test_project_start import ProjectFixture, fresh
+from skills.outpost.scripts.update import check_patch
+
+
+def preview(**scheduled):
+    team = {k: {"mode": "on_demand"} for k in trial.REGULAR_TEAM}
+    team.update(scheduled)
+    return {
+        "participation": team,
+        "pins": {k: fresh() for k in trial.project_fields(team, scheduled)},
+        "post_limit": 2 * sum(p["mode"] == "post" for p in scheduled.values()),
+        "permission": "one-synthetic-project-any-author",
+    }
+
+
+WRITER = dict(mode="post", job="only-writer", interval_minutes=15, recipient="b")
+READER = dict(mode="private_draft", job="only-reader", interval_minutes=60)
+
+
+class AvailableCards(unittest.TestCase):
+    start = datetime(2026, 12, 15, 11, 30, tzinfo=timezone.utc)
+
+    def test_one_writer_needs_no_other_installation(self):
+        self.assertEqual(trial.render_available_project(preview(), self.start), {})
+        for key, name in trial.REGULAR_TEAM.items():
+            peer = "c" if key == "b" else "b"
+            mapping = preview(**{key: dict(WRITER, recipient=peer)})
+            cards = trial.render_available_project(mapping, self.start)
+            self.assertEqual(list(cards), [f"Outpost-{name.split()[-1]}.md"])
+            card = next(iter(cards.values()))
+            self.assertIn(f"Recipient {trial.REGULAR_TEAM[peer]} only", card)
+            self.assertIn("Two notes maximum", card)
+            self.assertIn("every 15 minutes", card)
+            self.assertNotIn("four offers", card)
+            self.assertIn("2026-12-16T07:30Z", card)
+            self.assertIn("2026-12-16T10:30Z", card)
+            self.assertIn("2026-12-16T11:30Z", card)
+            self.assertNotIn(peer + "_installation", mapping["pins"])
+            self.assertLess(len(card.encode()), 8000)
+
+    def test_mixed_intervals_and_permissions_stay_local(self):
+        mapping = preview(c=WRITER, duet=READER, dot=dict(WRITER, job="third", interval_minutes=30))
+        cards = trial.render_available_project(mapping, self.start)
+        guide = pack.build(setup_guide=True).decode()
+        self.assertNotIn("### Available project visit", pack.build(starter=True).decode())
+        self.assertEqual(len(cards), 3)
+        for key in ("c", "duet", "dot"):
+            card = cards[f"Outpost-{trial.REGULAR_TEAM[key].split()[-1]}.md"]
+            config = mapping["participation"][key]
+            self.assertIn(f"every {config['interval_minutes']} minutes", card)
+            self.assertIn(trial.section(guide, "Available project visit"), card)
+            self.assertEqual(trial.section(guide, "Project contribution") in card, key != "duet")
+            self.assertEqual(trial.section(guide, "Private project draft") in card, key == "duet")
+            self.assertEqual("message_id" in card, key != "duet")
+            for peer in ("c", "dot", "duet"):
+                self.assertEqual(mapping["participation"][peer]["job"] in card, peer == key)
+                for suffix in ("_installation", "_connection"):
+                    self.assertEqual(mapping["pins"][peer + suffix] in card, peer == key)
+            for role in pack.CONTRIBUTORS:
+                self.assertIn((pack.ROOT / f"agents/{role}.md").read_text().strip().split("\n\n")[-1], card)
+            self.assertEqual(card.count("Draft only for the enrolled assistant"), 1)
+
+    def test_reject_unapproved_modes_routes_jobs_and_costs(self):
+        m = preview(c=WRITER, duet=READER)
+        for change in (dict(mode="execute"), dict(mode="on_demand"), dict(mode="private_draft"),
+                       dict(recipient="c"), dict(recipient="other"), dict(interval_minutes=1),
+                       dict(interval_minutes=15.0), dict(job="ONLY-READER"), dict(job="job\n")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                trial.render_available_project(preview(c={**WRITER, **change}, duet=READER), self.start)
+        for change in (dict(post_limit=1), dict(post_limit=2.0), dict(post_limit=True),
+                       dict(permission="read"), dict(organizer="c"), dict(participation={}),
+                       dict(pins=dict(m["pins"], audience=m["pins"]["run"]))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                trial.render_available_project({**m, **change}, self.start)
+        self.assertRaises(ValueError, trial.render_available_project, regular_settings(), self.start)
+        self.assertRaises(ValueError, trial.render_regular_project, m, self.start)
+        self.assertRaises(ValueError, check_patch, ("0.8.0", {}, b""), (pack.VERSION, {}, b""))
+
+    def test_private_output_and_no_implicit_writer(self):
+        with TemporaryDirectory() as folder:
+            dest = Path(folder) / "private"
+            cmd = [sys.executable, "-B", trial.__file__, "--available-project",
+                   "2099-12-15T11:30Z", str(dest)]
+            data = json.dumps(preview(b=READER))
+            result = subprocess.run([*cmd, "--regular-project"], input=data, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(dest.exists())
+            subprocess.run(cmd, input=data, text=True, check=True)
+            self.assertEqual(dest.stat().st_mode & 0o077, 0)
+            card = dest / "Outpost-B.md"
+            self.assertNotIn("message_id", card.read_text())
+            self.assertEqual(json.loads((dest / "owner.json").read_text())["sha256"],
+                             {card.name: sha256(card.read_bytes()).hexdigest()})
+
+
+class AvailableVisits(ProjectFixture):
+    team = trial.REGULAR_TEAM
+    build_settings = staticmethod(regular_settings)
+
+    def setUp(self):
+        super().setUp()
+        self.scope = Available(**vars(self.scope), pairs=((self.c, self.b), (self.muse, self.b)),
+                               private=(self.setup["pins"]["duet"],))
+
+    def step(self, actor, **kwargs):
+        args = dict(activation=(self.scope, actor, "empty opening"), created=120,
+                    first=self.first, current=self.current, inventory=[self.first.page],
+                    complete=True, exclusive=True, profiles=self.profiles, rows=self.rows,
+                    originals={r["message"]["message_id"]: digest(r) for r in self.rows},
+                    can_receive={self.b: True})
+        return available_step(self.scope, actor, **{**args, **kwargs})
+
+    def test_no_organizer_or_peer_receipt_and_no_implicit_draft_escalation(self):
+        self.assertEqual(self.step(self.c), "first")
+        self.assertEqual(self.step(self.setup["pins"]["duet"]), "private_draft")
+        self.assertIsNone(self.step(self.b))
+        self.assertIsNone(self.step(self.setup["pins"]["dot"]))
+        for change in (dict(activation=None), dict(activation=(self.scope, self.muse, "empty opening")),
+                       dict(can_receive={}), dict(can_receive={self.b: False}), dict(created=700),
+                       dict(first=None), dict(first=replace(self.first, seen=419)),
+                       dict(current=replace(self.current, title="Changed")),
+                       dict(current=replace(self.current, seen=self.scope.cutoff)),
+                       dict(complete=False), dict(exclusive=False), dict(inventory=[])):
+            with self.subTest(change=change):
+                self.assertIsNone(self.step(self.c, **change))
+
+    def test_late_join_and_only_one_material_second_turn(self):
+        first = self.make_row("note", self.c, self.b)
+        self.rows.append(first)
+        prior = [first["message"]["message_id"]]
+        self.assertIsNone(self.step(self.c, prior_ids=prior))
+        self.assertEqual(self.step(self.muse), "first")
+        other = self.make_row("note", self.muse, self.b)
+        self.rows.append(other)
+        new = other["message"]["message_id"]
+        self.assert_roundtrip(self.project(self.rows, synthetic=True))
+        self.assertIsNone(self.step(self.c, prior_ids=prior, new_input=(new, 2)))
+        self.assertIsNone(self.step(self.c, prior_ids=prior + [new], new_input=(new, 1)))
+        self.assertEqual(self.step(self.c, prior_ids=prior, new_input=(new, 1)), "follow-up")
+        self.rows.append(self.make_row("note", self.c, self.b))
+        self.assertIsNone(self.step(self.c, prior_ids=prior, new_input=(new, 1)))
+        self.assertRaises(ValueError, self.step, self.c, originals={})
+        self.rows.append(self.make_row("note", self.c, self.b))
+        self.assertRaises(ValueError, self.step, self.c)
+
+    def test_two_empty_reads_and_one_lost_response_do_not_block_others(self):
+        path = self.root / "journal"
+        initialize(path)
+        old = path.read_bytes()
+        binding = dict(scope=asdict(self.scope))
+        def reserve(actor, peer):
+            step = (self.first.page, actor, self.step(actor))
+            return save_once(path, self.witness, binding, step, self.make_row("note", actor, peer), actor)
+        self.assertTrue(reserve(self.c, self.b))
+        self.assertTrue(reserve(self.muse, self.b))
+        self.assertFalse(reserve(self.c, self.b))
+        path.write_bytes(old)
+        self.assertFalse(reserve(self.c, self.muse))

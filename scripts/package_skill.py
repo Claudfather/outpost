@@ -9,7 +9,8 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.8.0"
+VERSION = "0.9.0"
+PLANNING = {"modes": ["on_demand", "private_draft", "post"], "interval_minutes": [15, 30, 60]}
 SKILL = "skills/outpost/SKILL.md"
 GUIDE = "skills/outpost/references/personal.md"
 CAPABILITIES = "skills/outpost/references/capabilities.json"
@@ -23,7 +24,7 @@ AGENTS = tuple(f"agents/{slug}.md" for slug in (*LEAD, *CONTRIBUTORS))
 FILES = (*MANIFESTS, *CATALOGS, SKILL, GUIDE, CAPABILITIES, *AGENTS, *HELPER, "LICENSE", "UPSTREAM.md")
 
 
-def agent_guide(files, roles):
+def agent_guide(files, roles, *, compact=False):
     """Render the reviewed prompt bodies without exposing host-specific frontmatter."""
     prompts = []
     for slug in roles:
@@ -35,7 +36,15 @@ def agent_guide(files, roles):
                 or not lines[2].startswith("description: ") or lines[3] != "tools: []"
                 or not body.strip().startswith("# " + title + "\n\nDraft only ")):
             raise ValueError(f"invalid role agent {slug}")
-        prompts.append("##" + body.strip())
+        if compact:
+            heading, instructions, specialty = body.strip().split("\n\n", 2)
+            if not prompts:
+                prompts.append(instructions)
+            elif prompts[0] != instructions:
+                raise ValueError("role instructions must match before sharing them")
+            prompts.append("##" + heading + "\n\n" + specialty)
+        else:
+            prompts.append("##" + body.strip())
     return "\n\n".join(prompts)
 
 
@@ -77,6 +86,9 @@ def check_metadata(files):
             raise ValueError(f"invalid catalog {name}")
 
     caps = docs[CAPABILITIES]
+    planning = caps.pop("planning")
+    if planning != PLANNING or any(type(i) is not int for i in planning["interval_minutes"]):
+        raise ValueError("unexpected project participation modes or intervals")
     providers = caps.pop("providers")
     for name, transports in (("reply_helper", ["cli", "mcp_stdio"]), ("organizer_helper", ["cli"])):
         helper = caps.pop(name)

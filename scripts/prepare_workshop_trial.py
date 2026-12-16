@@ -210,9 +210,11 @@ PROJECT_FIELDS = {"workspace", "home", "outpost", "directory", "projects_view",
                   "messages", "messageview", "participants", "audience", "grant", "run"}
 
 
-def project_fields(team):
-    return PROJECT_FIELDS | {role + suffix for role in team
-                             for suffix in ("", "_page", "_installation", "_connection")}
+def project_fields(team, scheduled=None):
+    scheduled = team if scheduled is None else scheduled
+    public = {role + suffix for role in team for suffix in ("", "_page")}
+    private = {role + suffix for role in scheduled for suffix in ("_installation", "_connection")}
+    return PROJECT_FIELDS | public | private
 
 
 def project_window(mapping, start):
@@ -259,11 +261,12 @@ def project_window(mapping, start):
                 write_cutoff=write_cutoff, quiet=quiet, stop=stop, expiry=expiry)
 
 
-def project_pins(mapping, extra_fields, team=NAMES):
+def project_pins(mapping, extra_fields, team=NAMES, scheduled=None):
     fields = {"pins", "permission"} | extra_fields
     if (not isinstance(mapping, dict) or mapping.keys() != fields
             or mapping["permission"] != "one-synthetic-project-any-author"
-            or not isinstance(mapping["pins"], dict) or mapping["pins"].keys() != project_fields(team)):
+            or not isinstance(mapping["pins"], dict)
+            or mapping["pins"].keys() != project_fields(team, scheduled)):
         raise ValueError("expected the exact synthetic directory trial map")
     return parse_ids(mapping["pins"])
 
@@ -313,6 +316,85 @@ Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and
     return cards
 
 
+def check_jobs(jobs, start):
+    if (not isinstance(jobs, dict)
+            or any(not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", job)
+                   for job in jobs.values())
+            or len({job.casefold() for job in jobs.values()}) != len(jobs)):
+        raise ValueError("expected distinct job identifiers")
+    if start.tzinfo != timezone.utc or start.second or start.microsecond:
+        raise ValueError("expected a UTC start minute")
+
+
+def render_available_project(mapping, start):
+    """Render just the scheduled cards. An approved destination need not run a job."""
+    team = mapping.get("participation") if isinstance(mapping, dict) else None
+    if not isinstance(team, dict) or team.keys() != REGULAR_TEAM.keys():
+        raise ValueError("account for all five profiles, including on-demand recipients")
+    jobs, recipients = {}, {}
+    for key, config in team.items():
+        if config == {"mode": "on_demand"}:
+            continue
+        mode = config.get("mode") if isinstance(config, dict) else None
+        if mode not in package_skill.PLANNING["modes"] or mode == "on_demand":
+            raise ValueError("expected an explicit participation mode")
+        fields = {"mode", "job", "interval_minutes"}
+        if mode == "post":
+            fields.add("recipient")
+            peer = config.get("recipient")
+            if not isinstance(peer, str) or peer not in team or peer == key:
+                raise ValueError("expected a distinct approved receiver")
+            recipients[key] = peer
+        interval = config.get("interval_minutes")
+        if (config.keys() != fields or type(interval) is not int
+                or interval not in package_skill.PLANNING["interval_minutes"]):
+            raise ValueError("expected exact scheduled fields and supported interval")
+        jobs[key] = config["job"]
+    check_jobs(jobs, start)
+    pins = project_pins(mapping, {"participation", "post_limit"}, REGULAR_TEAM, jobs)
+    if type(mapping["post_limit"]) is not int or mapping["post_limit"] != 2 * len(recipients):
+        raise ValueError("expected two nontransferable slots per writer")
+
+    def stamp(hours):
+        return (start + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%MZ")
+
+    roster = roster_lines(REGULAR_TEAM, pins)
+    guide = read_guide()
+    common = section(guide, "Available project visit")
+    private = section(guide, "Private project draft")
+    post = section(guide, "Project contribution")
+    prompts = package_skill.agent_guide(package_skill.role_material(), package_skill.CONTRIBUTORS,
+                                       compact=True)
+    cards = {}
+    for key, job in jobs.items():
+        name = REGULAR_TEAM[key]
+        action = private
+        if key in recipients:
+            action = f"Recipient {REGULAR_TEAM[recipients[key]]} only. Two notes maximum.\n\n{post}"
+        cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Personal {package_skill.VERSION} · {name} · {team[key]['mode']}
+
+Run {pins['run']} · grant {pins['grant']} · audience {pins['audience']}
+Job {job} every {team[key]['interval_minutes']} minutes · installation {pins[key + '_installation']} · connection {pins[key + '_connection']}
+Workspace {pins['workspace']} · Outpost {pins['outpost']} · Home {pins['home']}
+Projects {pins['directory']} · view://{pins['projects_view']}
+Project messages {pins['messages']} · view://{pins['messageview']}
+Participants {pins['participants']} · name | instance_id | profile page
+{roster}
+
+Start {stamp(0)}. Allow creation after the verified opening at or after start and strictly before {stamp(20)}.
+Finish contributions and readbacks before {stamp(23)}. Stop before {stamp(24)}.
+
+{common}
+
+{action}
+
+## Role agents
+
+{prompts}
+"""
+    return cards
+
+
 def render_regular_project(mapping, start):
     """A private addition to the full test roster. No job creation or release."""
     pins = project_pins(mapping, {"jobs", "post_limit", "organizer"}, REGULAR_TEAM)
@@ -323,13 +405,9 @@ def render_regular_project(mapping, start):
         raise ValueError("expected one designated organizer")
     team = {lead: REGULAR_TEAM[lead], **REGULAR_TEAM}
     jobs = mapping["jobs"]
-    if (not isinstance(jobs, dict) or jobs.keys() != REGULAR_TEAM.keys()
-            or any(not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", job)
-                   for job in jobs.values())
-            or len({job.casefold() for job in jobs.values()}) != len(REGULAR_TEAM)):
+    check_jobs(jobs, start)
+    if jobs.keys() != REGULAR_TEAM.keys():
         raise ValueError("expected five distinct existing job identifiers")
-    if start.tzinfo != timezone.utc or start.second or start.microsecond:
-        raise ValueError("expected a UTC start minute")
 
     def stamp(minutes):
         return (start + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%MZ")
@@ -451,7 +529,9 @@ def main():
     modes.add_argument("--project", action="store_true",
                        help="prepare three bounded cards for one new project")
     modes.add_argument("--regular-project", action="store_true",
-                       help="prepare planning cards for B, C, Muse, dot and Duet")
+                       help="prepare the strict five-writer qualification")
+    modes.add_argument("--available-project", action="store_true",
+                       help="plan independently with scheduled writers and private readers")
     parser.add_argument("start", help="first run in UTC, YYYY-MM-DDTHH:MMZ")
     parser.add_argument("output", type=Path, help="new private directory outside the repository")
     args = parser.parse_args()
@@ -463,11 +543,12 @@ def main():
         if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
             raise ValueError("use a private output directory outside the repository")
         mapping = json.load(sys.stdin, object_pairs_hook=package_skill.unique_fields)
-        if args.regular_project or args.project:
-            renderer = render_regular_project if args.regular_project else render_project
+        if args.available_project or args.regular_project or args.project:
+            renderer = (render_available_project if args.available_project else
+                        render_regular_project if args.regular_project else render_project)
             cards = renderer(mapping, start)
             ids = {"run": str(UUID(mapping["pins"]["run"]))}
-            if args.regular_project:
+            if args.regular_project or args.available_project:
                 ids["sha256"] = {name: hashlib.sha256(card.encode()).hexdigest()
                                  for name, card in cards.items()}
         elif args.organize:

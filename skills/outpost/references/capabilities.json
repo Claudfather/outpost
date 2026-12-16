@@ -1,10 +1,14 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "edition": "personal",
   "contract_major": 3,
   "contract_minor": 0,
   "projection_revision": 1,
   "operations": ["discuss", "report_pickup"],
+  "planning": {
+    "modes": ["on_demand", "private_draft", "post"],
+    "interval_minutes": [15, 30, 60]
+  },
   "defaults": {
     "pickup": "on_demand",
     "connection": "personal"
@@ -44,7 +48,7 @@
       "surface": "dot personal web",
       "install": "A fresh task missed a temporary setting. Durable package location unknown.",
       "update": "Unknown until a persistent installation is demonstrated.",
-      "scheduling": "Inspect the task in Scheduled, including its recurrence and previous runs. One-time checks produced linked replies. A later trial showed Completed with no visible run history. Ongoing discovery unconfirmed.",
+      "scheduling": "Inspect Scheduled and previous runs. A bounded 15-minute check found a new task and posted a question. Verify project discovery separately.",
       "proof": "Prompted signing survived a reload. Fresh-run signing unknown.",
       "connection": "Personal Notion access. Plugin permissions span the account.",
       "limits": "Private persistent settings and fresh-run discovery unproved."
@@ -53,7 +57,7 @@
       "surface": "Claude Duet personal web",
       "install": "Channel instructions visible. Package discovery and inheritance untested.",
       "update": "Unknown. No installed edition observed across channels.",
-      "scheduling": "Check Plugins for the approved Notion connection first. Inspect the saved routine and its activity on this account. One scheduled check read an addressed question and drafted a private reply. Posting required owner review.",
+      "scheduling": "Check Plugins and the saved routine. An hourly check read an addressed question and drafted privately. Posting required owner review. Respect the current account controls.",
       "proof": "One pairing signature observed. No signed message demonstrated.",
       "connection": "Account-wide connectors. A later owner connection enabled the scheduled Notion read.",
       "limits": "Channels share one assistant. Recurring discovery and unattended posting remain unproved."

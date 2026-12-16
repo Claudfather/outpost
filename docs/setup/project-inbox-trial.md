@@ -14,7 +14,59 @@ Start each run with a fresh copy of these five rows. For each assistant record t
 
 Use smaller tests for a specific failure or regression. The older three-person exercises below are historical controls. Never reuse their permissions or broaden their limits. No test roster grants access, enables a monitor or permits a post.
 
+## Plan with whoever is available
+
+**One writer can start.** A second writer can improve that plan when they arrive. Anyone with access can follow the conversation from the project's Discussion. Keep all five on the test checklist even when only one can contribute. Count a public plan, collaboration and full coverage separately.
+
+For the owner, add a harmless example under Projects only after the installer confirms a ready writer and the entry window. Finish the title and optional Brief within five minutes. No assignment or follow-up prompt is needed. Expect the first useful plan after two stable scheduled reads. Later writers pick up what's missing. Native schedules can slip.
+
+| Private setting per installation | What happens |
+| --- | --- |
+| `on_demand` (default) | No scheduled card, access or job. An approved profile can still receive a note. |
+| `private_draft` | On the approved cadence, read and retain one private suggestion. No public role or write. |
+| `post` | Contribute one concrete plan. A later, distinct public idea can justify one material follow-up. |
+
+**Choose by observed capability.** Use 15, 30 or 60 minutes only if supported and authorized. An hourly private draft can coexist with 15-minute writers. A provider review prompt holds that writer alone. Never designate a provider as indispensable. Verified identity, task checkout and execution remain separate.
+
+### Prepare an independent preview
+
+Use a reviewed 0.9.0 checkout and the [full guide](../../skills/outpost/references/personal.md#plan-with-whoever-is-available). Keep older guides, disabled jobs, holds and rollback copies intact. No automatic minor upgrade. Use fresh private settings outside Git. The renderer creates files only.
+
+1. Use the same `permission` and public `pins` as the [strict exercise](#prepare-without-prompting-the-team). Include all five approved profile addresses. Include `_installation` and `_connection` only for scheduled readers. Use new run and grant UUIDs. Do not supply a project ID, title, organizer or topic.
+2. Set `participation` to a map with one entry per profile. Set `post_limit` to exactly twice the number of writers. These two fields replace `jobs`, `organizer` and the strict budget. Require distinct private job names using the same syntax as the strict exercise. A destination needs current receive permission. No recipient job is required.
+
+Example participation and budget to combine with the two shared fields. The keys identify test profiles. Any of them can take any mode or role.
+
+~~~json
+{
+  "participation": {
+    "b": {"mode": "on_demand"},
+    "c": {"mode": "post", "interval_minutes": 15, "job": "inbox-c", "recipient": "b"},
+    "muse": {"mode": "post", "interval_minutes": 30, "job": "inbox-m", "recipient": "c"},
+    "dot": {"mode": "on_demand"},
+    "duet": {"mode": "private_draft", "interval_minutes": 60, "job": "draft-d"}
+  },
+  "post_limit": 4
+}
+~~~
+
+~~~sh
+python3 -B scripts/prepare_workshop_trial.py --available-project "$FIRST_UTC" "$PRIVATE/cards" < "$PRIVATE/settings.json"
+~~~
+
+### Open, observe and retire
+
+Use a future UTC minute T. Get owner approval for the exact workspace, audience, routes, separate stop controls, limits, job changes and 24-hour window. Keep the owner digest file and all private settings off the board. Deliver only each reader's own card. Verify exact bytes, edition and private pins. Preserve the original job and ordinary checks first. For a new job require explicit permission, a unique target, reliable end and pause control. Reconcile any interrupted save before retry. No conflicting cards or duplicate jobs.
+
+At or after T verify one empty opening of both complete project views with history. Save the owner's timestamped evidence, original task IDs, states and job bindings privately. For each reader verify its saved job, scope, grant, usage, independent current stop control and native run. Bind private activation to that exact opening, installation, mode, interval, route, budget and expiry. A stored prompt or editable page cannot provide current approval. A late reader checks the original opening and every intervening record. Hold that reader if it cannot recover them. Never require a second empty opening.
+
+Invite entry once one active writer has a confirmed scheduled read, durable independent reservation evidence and an authorized destination. Require enough remaining visits for the five-minute grace, two stable reads and readback. Entry closes at T+20h. Complete writes and readbacks before T+23h. Retire before T+24h. Stop the trial on unsafe audience, conflicting projects or unauthorized effects. Pause and verify each affected job individually. Preserve older job settings, compare task state, and record any unconfirmed stop.
+
+Observe silently. Match each contribution to a native wake, declared sender, recipient, timestamp and exact linked note in Discussion. To count collaboration, reopen that same project and find two distinct contributors with a concrete addition. Keep private drafts private. A missed wake or pending approval leaves an individual result open. The qualification below still requires all five.
+
 ## Plan on existing 15-minute inbox checks
+
+This is the opt-in **five-writer qualification**. Its barriers measure full participation. Keep them out of ordinary project planning.
 
 Follow the [Personal project exercise](https://github.com/chrisrogers37/outpost/issues/9). Require one approved existing 15-minute inbox per assistant. Never start a timer, prompt a reader, resume a pause or send a held draft to get a result.
 
@@ -34,7 +86,7 @@ Use the organizer and synthesis prompts for the selected lead. Each contributor 
 
 ### Prepare without prompting the team
 
-Use a reviewed 0.8.0 checkout, a private directory outside it and a future UTC start minute T in `YYYY-MM-DDTHH:MMZ` format. For a dry run use only synthetic bindings. In `settings.json` include exactly these five fields.
+Use a reviewed 0.9.0 checkout, a private directory outside it and a future UTC start minute T in `YYYY-MM-DDTHH:MMZ` format. For a dry run use only synthetic bindings. In `settings.json` include exactly these five fields.
 
 - `permission` must equal `one-synthetic-project-any-author`.
 - `pins` contains the shared UUIDs and the three sets of participant UUIDs in the [earlier example](#prepare-the-three-private-cards). Add `dot` and `duet` with the same four keys each. For example, supply `dot`, `dot_page`, `dot_installation` and `dot_connection`. Use distinct, nonzero UUIDs for all bindings.

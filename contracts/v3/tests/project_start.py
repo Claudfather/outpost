@@ -46,6 +46,51 @@ class Approval:
                 | {("note", lead, peers[0])})
 
 
+@dataclass(frozen=True)
+class Available(Approval):
+    """Offline preview. Each pair is independently approved, even for a sleeping receiver."""
+    pairs: tuple
+    private: tuple
+
+    def routes(self):
+        super().routes()  # Validate the canonical roster.
+        people = dict(self.people)
+        writers = {sender for sender, _ in self.pairs}
+        if (len(writers) != len(self.pairs) or writers.intersection(self.private)
+                or not set(self.private) <= people.keys()
+                or any(a == b or a not in people or b not in people for a, b in self.pairs)):
+            raise ValueError("ambiguous participant permissions")
+        return [("note", a, b) for a, b in self.pairs] * 2
+
+
+def available_step(scope, actor, *, activation, created, first, current, inventory, complete,
+                   exclusive, profiles, rows, originals, can_receive, prior_ids=(), new_input=None):
+    """Return an eligible step, never permission to replay it. Times in UTC seconds."""
+    if (activation != (scope, actor, "empty opening") or type(created) is not int
+            or not scope.release < created < scope.finish or first is None or current is None
+            or first.seen < created + 300 or inventory != [current.page]
+            or intake(first, current, selected=inventory, complete=complete, exclusive=exclusive,
+                      allowed=True, expires=scope.cutoff) != "eligible"):
+        return None
+    graph = project_records(scope, current.page, profiles, rows, originals=originals)
+    if actor in scope.private:
+        return "private_draft"
+    peer = dict(scope.pairs).get(actor)
+    if not peer or can_receive.get(peer) is not True:
+        return None
+    messages = graph["messages"]
+    own = [m for m in messages if m["sender_id"] == actor]
+    if not own and not prior_ids:
+        return "first"
+    # Use the earlier complete readback, never order a shared log by self-declared times.
+    if len(own) == 1 and own[0]["message_id"] in prior_ids:
+        if set(prior_ids) <= {m["message_id"] for m in messages} and any(
+                (m["message_id"], m["revision"]) == new_input and m["sender_id"] != actor
+                and m["message_id"] not in prior_ids for m in messages):
+            return "follow-up"
+    return None
+
+
 def ensure_job(scope, actor, lookup, create_once, *, capacity):
     """Model a provider with conditional create and lookup including old jobs."""
     key = scope.job(actor)
