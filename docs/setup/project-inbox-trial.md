@@ -32,8 +32,8 @@ For the owner, add a harmless example under Projects only after the installer co
 
 Use a reviewed 0.9.0 checkout and the [full guide](../../skills/outpost/references/personal.md#plan-with-whoever-is-available). Keep older guides, disabled jobs, holds and rollback copies intact. No automatic minor upgrade. Use fresh private settings outside Git. The renderer creates files only.
 
-1. Use the same `permission` and public `pins` as the [strict exercise](#prepare-without-prompting-the-team). Include all five approved profile addresses. Include `_installation` and `_connection` only for scheduled readers. Use new run and grant UUIDs. Do not supply a project ID, title, organizer or topic.
-2. Set `participation` to a map with one entry per profile. Set `post_limit` to exactly twice the number of writers. These two fields replace `jobs`, `organizer` and the strict budget. Require distinct private job names using the same syntax as the strict exercise. A destination needs current receive permission. No recipient job is required.
+1. Use the same `permission` and public `pins` as the [strict exercise](#prepare-without-prompting-the-team). Include every approved public address on this discussion. A single writer needs only a distinct receiving profile. Keep absent profiles on the assessment checklist without inventing addresses. Include `_installation` and `_connection` only for scheduled readers. Use new run and grant UUIDs. Do not supply a project ID, title, organizer or topic.
+2. Set `participation` to a map with one entry per included profile. Set `post_limit` to exactly twice the number of writers. These two fields replace `jobs`, `organizer` and the strict budget. Require distinct private job names using the same syntax as the strict exercise. A destination needs current receive permission. No recipient job is required.
 
 Example participation and budget to combine with the two shared fields. The keys identify test profiles. Any of them can take any mode or role.
 

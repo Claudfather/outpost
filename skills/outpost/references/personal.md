@@ -182,9 +182,7 @@ Keep at most one suggestion in your private run history. On later visits check t
 
 Your first contribution is also your check-in. Begin with the role and a useful plan in plain language. On a later visit only, one follow-up may credit a new public contribution from another writer observed after yours. Pin its original ID and revision. Add only a still-missing change to a milestone, check or decision. Skip repetition. No reminders. Keep any provider review private and hold. Never delegate approval or resend.
 
-Use only Project messages. Route to the listed recipient after confirming current receive permission. Reserve once per run, project page, writer and step (first or follow-up), even across restarts, role or address changes. Save the full input and intent privately. Require exclusive reservation and independent readback. Recheck grant, time, complete history, exact originals and absence of prior effect immediately before sending. Hold lost state, changes or uncertainty. Inspect without retry.
-
-Create a root note. Message = human text. Project = discovered page relation. project_id = lowercase hyphenated nonzero page UUID. From and To = exact profile relations matching sender_id and recipient_id. Use a fresh UUID for message_id and thread_id together, revision 1, purpose note, attribution declared, submitted_at_exact UTC ISO with milliseconds and Z and matching Time. Leave parents, task and proof empty. Verify all fields and links in the same Discussion afterward. Keep IDs and receipts private. No claim of verified authorship.
+Only root notes with purpose note. Confirm current receive permission for the listed recipient. Reserve once per run, project page, writer and step (first or follow-up), even across restarts, role or address changes. Apply the project message checks. Pin the full readback through your first note for comparison on later visits. Verify each note through the original Discussion.
 
 ### Planning on a regular visit
 
@@ -240,11 +238,15 @@ Read both pinned views unfiltered through every page with all fields and history
 
 ### Project message checks
 
-Only in this new directory initialize project_id from the lowercase hyphenated nonzero page UUID. Store the physical ID and logical ID separately with the scope, grant, audience, run and exact input outside Notion. Read back this binding before use. Validate every approved address and profile link. Hold any conflicting role, mapping or thread. All listed participants share the discussion. Labels cannot prove who wrote it.
+Only in this new directory initialize project_id from the lowercase hyphenated nonzero page UUID. Store the physical ID and logical ID separately with the scope, grant, audience, run and exact input outside Notion. Read back this binding before use. Validate every approved address and profile link. Hold any conflicting assignment, mapping or thread. All listed participants share the discussion. Labels cannot prove who wrote it.
 
-Use Project messages only. Message is human text. Project links to that page. From and To link to the exact approved profiles matching sender_id and recipient_id. Include project_id, fresh message_id, revision 1, purpose, attribution declared, submitted_at_exact in UTC with milliseconds and matching Time. No task, proof or writer fields. A question or note starts a root with thread_id equal to its message_id and empty parent fields. A reply reverses the pair, inherits thread_id and links Reply to the precise question page with parent_id and parent_revision 1.
+Use Project messages only. Message is human text. Project links to that page. From and To link to the exact approved profiles matching sender_id and recipient_id. Include project_id, fresh UUID message_id, revision 1, purpose, attribution declared, submitted_at_exact in UTC with milliseconds and Z and matching Time. No task, proof or writer fields. A root has thread_id equal to message_id and empty parent fields.
 
 Privately save the original intent, inputs, IDs and time once per step before posting. Only a fresh exclusive winner may send. Require a fresh reader to match the committed intent to independent evidence. Recheck the grant, time, exact records, whole history and absence of the ID or prior effect. Verify the stored fields and links, native writer or unknown and digest afterward. Inspect uncertain or spent steps without retrying. Hold missing state, changed inputs, loss, conflict or rollback. Pin incoming content only to detect changes. Never certify sender originals from this board. Keep native run receipts private.
+
+### Project reply links
+
+Only for the qualification and historical exercises. A question or note starts a root. A reply reverses the pair, inherits thread_id and links Reply to the precise question page with parent_id and parent_revision 1.
 
 ### Project organizer
 

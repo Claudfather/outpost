@@ -34,11 +34,14 @@ class Approval:
     def job(self, actor):
         return ("project-start", canonical(self.outpost), canonical(self.directory), actor)
 
-    def routes(self):
-        lead, *peers = (person for person, _ in self.people)
+    def roster(self):
         identities = {canonical(v) for pair in self.people for v in pair}
-        if not peers or len(identities) != 2 * len(self.people):
+        if len(self.people) < 2 or len(identities) != 2 * len(self.people):
             raise ValueError("ambiguous roster")
+        return dict(self.people)
+
+    def routes(self):
+        lead, *peers = self.roster()
         # Only the regular five-person exercise has a volunteer round.
         offers = {("note", peer, lead) for peer in peers} if len(peers) == 4 else set()
         return (offers | {("question", lead, peer) for peer in peers}
@@ -53,8 +56,7 @@ class Available(Approval):
     private: tuple
 
     def routes(self):
-        super().routes()  # Validate the canonical roster.
-        people = dict(self.people)
+        people = self.roster()
         writers = {sender for sender, _ in self.pairs}
         if (len(writers) != len(self.pairs) or writers.intersection(self.private)
                 or not set(self.private) <= people.keys()
@@ -66,7 +68,8 @@ class Available(Approval):
 def available_step(scope, actor, *, activation, created, first, current, inventory, complete,
                    exclusive, profiles, rows, originals, can_receive, prior_ids=(), new_input=None):
     """Return an eligible step, never permission to replay it. Times in UTC seconds."""
-    if (activation != (scope, actor, "empty opening") or type(created) is not int
+    if (not isinstance(scope, Available) or activation != (scope, actor, "empty opening")
+            or type(created) is not int or scope.cutoff > scope.expiry
             or not scope.release < created < scope.finish or first is None or current is None
             or first.seen < created + 300 or inventory != [current.page]
             or intake(first, current, selected=inventory, complete=complete, exclusive=exclusive,
@@ -76,7 +79,7 @@ def available_step(scope, actor, *, activation, created, first, current, invento
     if actor in scope.private:
         return "private_draft"
     peer = dict(scope.pairs).get(actor)
-    if not peer or can_receive.get(peer) is not True:
+    if not peer or not can_receive or can_receive.get(peer) is not True:
         return None
     messages = graph["messages"]
     own = [m for m in messages if m["sender_id"] == actor]
@@ -107,7 +110,7 @@ def ensure_job(scope, actor, lookup, create_once, *, capacity):
 def admit(scope, receipts, released, created, first, current, *, inventory, permission,
           complete, exclusive):
     """All times are seconds on the same fake UTC clock. One independent reader."""
-    if permission != "one-synthetic-project-any-author" or released != scope:
+    if type(scope) is not Approval or permission != "one-synthetic-project-any-author" or released != scope:
         return None
     if (len(scope.people) != 3 or type(created) is not int or first is None or current is None
             or set(receipts) != {person for person, _ in scope.people}
@@ -224,7 +227,7 @@ def prepare_regular(scope, approved, empty):
     """Fingerprint the full set of preflight receipts. This alone cannot release anything."""
     actors = dict(scope.people)
     size = 5  # Independent of the card renderer and the historical timed trial.
-    if (len(scope.people) != size or not approved or not empty
+    if (type(scope) is not Approval or len(scope.people) != size or not approved or not empty
             or approved.keys() != actors.keys() or len(set(approved.values())) != size
             or len(empty) != size or {v.actor for v in empty} != actors.keys()):
         return None

@@ -75,6 +75,18 @@ class AvailableCards(unittest.TestCase):
                 self.assertIn((pack.ROOT / f"agents/{role}.md").read_text().strip().split("\n\n")[-1], card)
             self.assertEqual(card.count("Draft only for the enrolled assistant"), 1)
 
+    def test_missing_profiles_do_not_block_a_consented_pair(self):
+        mapping = preview(c=WRITER)
+        for key in ("muse", "dot", "duet"):
+            del mapping["participation"][key]
+            del mapping["pins"][key]
+            del mapping["pins"][key + "_page"]
+        card = trial.render_available_project(mapping, self.start)["Outpost-C.md"]
+        self.assertIn("Recipient Outpost B only", card)
+        self.assertNotIn("Duet", card)
+        del mapping["pins"]["b_page"]
+        self.assertRaises(ValueError, trial.render_available_project, mapping, self.start)
+
     def test_reject_unapproved_modes_routes_jobs_and_costs(self):
         m = preview(c=WRITER, duet=READER)
         for change in (dict(mode="execute"), dict(mode="on_demand"), dict(mode="private_draft"),
@@ -110,12 +122,18 @@ class AvailableCards(unittest.TestCase):
 
 class AvailableVisits(ProjectFixture):
     team = trial.REGULAR_TEAM
-    build_settings = staticmethod(regular_settings)
+
+    @staticmethod
+    def build_settings():
+        return preview(c=WRITER, muse=dict(WRITER, job="another-writer"), duet=READER)
 
     def setUp(self):
         super().setUp()
-        self.scope = Available(**vars(self.scope), pairs=((self.c, self.b), (self.muse, self.b)),
-                               private=(self.setup["pins"]["duet"],))
+        pins = self.setup["pins"]
+        configs = self.setup["participation"]
+        pairs = tuple((pins[k], pins[c["recipient"]]) for k, c in configs.items() if c["mode"] == "post")
+        private = tuple(pins[k] for k, c in configs.items() if c["mode"] == "private_draft")
+        self.scope = Available(**vars(self.scope), pairs=pairs, private=private)
 
     def step(self, actor, **kwargs):
         args = dict(activation=(self.scope, actor, "empty opening"), created=120,

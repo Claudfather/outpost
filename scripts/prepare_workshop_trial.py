@@ -277,7 +277,7 @@ def render_project(mapping, start):
                                   "expiry_minute", "bound_seconds"})
     window = project_window(mapping, start)
     source = read_guide()
-    guide = section(source, "Project planning trial") + "\n\n" + section(source, "Project message checks")
+    guide = section(source, "Project planning trial") + "\n\n" + project_checks(source)
     roster = inbox_people("b", NAMES, pins)
     cards = {}
 
@@ -316,9 +316,16 @@ Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and
     return cards
 
 
+def project_checks(guide):
+    return section(guide, "Project message checks") + "\n\n" + section(guide, "Project reply links")
+
+
+def project_time(start, minutes):
+    return (start + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%MZ")
+
+
 def check_jobs(jobs, start):
-    if (not isinstance(jobs, dict)
-            or any(not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", job)
+    if (any(not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", job)
                    for job in jobs.values())
             or len({job.casefold() for job in jobs.values()}) != len(jobs)):
         raise ValueError("expected distinct job identifiers")
@@ -329,8 +336,8 @@ def check_jobs(jobs, start):
 def render_available_project(mapping, start):
     """Render just the scheduled cards. An approved destination need not run a job."""
     team = mapping.get("participation") if isinstance(mapping, dict) else None
-    if not isinstance(team, dict) or team.keys() != REGULAR_TEAM.keys():
-        raise ValueError("account for all five profiles, including on-demand recipients")
+    if not isinstance(team, dict) or len(team) < 2 or not team.keys() <= REGULAR_TEAM.keys():
+        raise ValueError("expected at least two approved profile addresses")
     jobs, recipients = {}, {}
     for key, config in team.items():
         if config == {"mode": "on_demand"}:
@@ -351,18 +358,15 @@ def render_available_project(mapping, start):
             raise ValueError("expected exact scheduled fields and supported interval")
         jobs[key] = config["job"]
     check_jobs(jobs, start)
-    pins = project_pins(mapping, {"participation", "post_limit"}, REGULAR_TEAM, jobs)
+    pins = project_pins(mapping, {"participation", "post_limit"}, team, jobs)
     if type(mapping["post_limit"]) is not int or mapping["post_limit"] != 2 * len(recipients):
         raise ValueError("expected two nontransferable slots per writer")
 
-    def stamp(hours):
-        return (start + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%MZ")
-
-    roster = roster_lines(REGULAR_TEAM, pins)
+    roster = roster_lines({k: REGULAR_TEAM[k] for k in team}, pins)
     guide = read_guide()
     common = section(guide, "Available project visit")
     private = section(guide, "Private project draft")
-    post = section(guide, "Project contribution")
+    post = section(guide, "Project contribution") + "\n\n" + section(guide, "Project message checks")
     prompts = package_skill.agent_guide(package_skill.role_material(), package_skill.CONTRIBUTORS,
                                        compact=True)
     cards = {}
@@ -381,8 +385,8 @@ Project messages {pins['messages']} · view://{pins['messageview']}
 Participants {pins['participants']} · name | instance_id | profile page
 {roster}
 
-Start {stamp(0)}. Allow creation after the verified opening at or after start and strictly before {stamp(20)}.
-Finish contributions and readbacks before {stamp(23)}. Stop before {stamp(24)}.
+Start {project_time(start, 0)}. Never create the project. Allow creation after the verified opening at or after start and strictly before {project_time(start, 1200)}.
+Finish contributions and readbacks before {project_time(start, 1380)}. Stop before {project_time(start, 1440)}.
 
 {common}
 
@@ -405,16 +409,13 @@ def render_regular_project(mapping, start):
         raise ValueError("expected one designated organizer")
     team = {lead: REGULAR_TEAM[lead], **REGULAR_TEAM}
     jobs = mapping["jobs"]
-    check_jobs(jobs, start)
-    if jobs.keys() != REGULAR_TEAM.keys():
+    if not isinstance(jobs, dict) or jobs.keys() != REGULAR_TEAM.keys():
         raise ValueError("expected five distinct existing job identifiers")
-
-    def stamp(minutes):
-        return (start + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%MZ")
+    check_jobs(jobs, start)
 
     source = read_guide()
     common = section(source, "Planning on a regular visit")
-    checks = section(source, "Project message checks")
+    checks = project_checks(source)
     organizer = section(source, "Regular organizer")
     contributor = section(source, "Regular contributor")
     choices = section(source, "Choose a role")
@@ -434,9 +435,9 @@ Project messages {pins['messages']} · view://{pins['messageview']}
 Organizer {team[lead]} · {pins[lead]}. Remaining rows give the contributor order.\nParticipants {pins['participants']} · name | instance | profile
 {roster}
 
-Begin {stamp(0)}. Confirm activation before {stamp(90)}.
-Accept one page created strictly after {stamp(120)} and before {stamp(1200)}. Never create the page.
-Finish writes and readbacks before {stamp(1380)}. Hard expiry {stamp(1440)}.
+Begin {project_time(start, 0)}. Confirm activation before {project_time(start, 90)}.
+Accept one page created strictly after {project_time(start, 120)} and before {project_time(start, 1200)}. Never create the page.
+Finish writes and readbacks before {project_time(start, 1380)}. Hard expiry {project_time(start, 1440)}.
 
 {common}
 
@@ -526,11 +527,13 @@ def main():
                        help="prepare recurring inbox guides before a task exists")
     modes.add_argument("--organize", action="store_true",
                        help="prepare a limited title-only organizer rehearsal")
-    modes.add_argument("--project", action="store_true",
+    modes.add_argument("--project", dest="project_renderer", action="store_const", const=render_project,
                        help="prepare three bounded cards for one new project")
-    modes.add_argument("--regular-project", action="store_true",
+    modes.add_argument("--regular-project", dest="project_renderer", action="store_const",
+                       const=render_regular_project,
                        help="prepare the strict five-writer qualification")
-    modes.add_argument("--available-project", action="store_true",
+    modes.add_argument("--available-project", dest="project_renderer", action="store_const",
+                       const=render_available_project,
                        help="plan independently with scheduled writers and private readers")
     parser.add_argument("start", help="first run in UTC, YYYY-MM-DDTHH:MMZ")
     parser.add_argument("output", type=Path, help="new private directory outside the repository")
@@ -543,12 +546,10 @@ def main():
         if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
             raise ValueError("use a private output directory outside the repository")
         mapping = json.load(sys.stdin, object_pairs_hook=package_skill.unique_fields)
-        if args.available_project or args.regular_project or args.project:
-            renderer = (render_available_project if args.available_project else
-                        render_regular_project if args.regular_project else render_project)
-            cards = renderer(mapping, start)
+        if args.project_renderer:
+            cards = args.project_renderer(mapping, start)
             ids = {"run": str(UUID(mapping["pins"]["run"]))}
-            if args.regular_project or args.available_project:
+            if args.project_renderer is not render_project:
                 ids["sha256"] = {name: hashlib.sha256(card.encode()).hexdigest()
                                  for name, card in cards.items()}
         elif args.organize:
