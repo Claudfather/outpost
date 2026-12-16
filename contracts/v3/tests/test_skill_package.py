@@ -96,6 +96,21 @@ class SkillPackage(unittest.TestCase):
             allowed = {field for group in schema[source].values() for field in group}
             self.assertLessEqual(set(fields.split(" · ")), allowed)
 
+    def test_home_navigation_reaches_all_editions_without_expanding_permissions(self):
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+        for label, content in (("plugin", guide), ("starter", pack.build(starter=True).decode()),
+                               ("setup", pack.build(setup_guide=True).decode())):
+            with self.subTest(edition=label):
+                home = self.guide_section(content, "### One home")
+                self.assertLess(home.index("**Projects → New**"), home.index("**Tasks → New**"))
+                self.assertIn("Without a directory", home)
+                route = self.guide_section(content, "### Follow a conversation")
+                for field in ("Discussion", "Project messages", "Reply to", "submitted_at_exact"):
+                    self.assertIn(field, route)
+                self.assertIn("Personal cannot check out work", route)
+                self.assertIn("never grants permission", route)
+
     def test_chat_setup_is_portable_and_does_not_turn_on_the_starter(self):
         setup = pack.build(setup_guide=True).decode()
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
@@ -107,6 +122,8 @@ class SkillPackage(unittest.TestCase):
         self.assertIn(prompt, setup)
         invitation = " ".join(line[2:] for line in prompt.splitlines() if line.startswith("> "))
         self.assertIn("https://github.com/chrisrogers37/outpost", invitation.split())
+        for route in ("project’s Discussion", "task’s Messages", "original notes", "Don’t claim"):
+            self.assertIn(route, invitation)
         self.assertIn("#set-up-from-chat", skill)
         self.assertNotIn(heading, pack.build(starter=True).decode())
         for term in ("your own routine", "when you’re active", "on request",

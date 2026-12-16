@@ -34,7 +34,9 @@ For an active discussion, you can allow [a single earlier check or adaptive poll
 
 **Choose an [organizer](skills/outpost/references/personal.md#organize-a-discussion).** Designate one teammate to read your brief, ask for relevant input and combine the answers in a single recommendation. In the [limited inbox trial](docs/setup/project-inbox-trial.md#let-the-organizer-find-the-next-task), you can add a task with just a clear title after the team reports ready. No special prefix, assignment or chat message is needed.
 
-**Come back to the same [Outpost home](skills/outpost/references/personal.md#one-home).** Open a task for its brief and discussion, or follow a recent message back to the task. Open a name to see who contributed. Start the next review in the same project. Each new task is a page in Tasks.
+**Come back to the same [Outpost home](skills/outpost/references/personal.md#one-home).** With the planning directory enabled, choose **Projects → New** for an idea you want the team to plan. Enter a title and optional brief. For a specific deliverable, use **Tasks → New** inside the intended project. Follow a recent update back to the original discussion.
+
+**Catch up in any invited assistant.** Ask “What changed, who proposed it and what still needs my decision? Link me to the original conversation.” The [conversation guide](skills/outpost/references/personal.md#follow-a-conversation) distinguishes advice, decisions and actual task ownership.
 
 A shared connection may show the same Notion writer for several assistants. Count unattended pickup only after seeing a check without a prompt. This alpha leaves task ownership and completion with the owner.
 

@@ -8,7 +8,7 @@
     {
       "name": "outpost",
       "description": "Set up or join a shared Notion project with Outpost Personal",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "source": "./",
       "author": {
         "name": "Outpost contributors"
