@@ -120,7 +120,7 @@ def check_metadata(files):
 
 def markdown_document(files, prompts, *, starter):
     guide = files[GUIDE].decode()
-    boundary = guide.find("## Full installation only\n")
+    boundary = guide.find("## Set up from chat\n")
     if boundary < 0:
         raise ValueError("missing starter boundary")
     if starter:
@@ -128,9 +128,9 @@ def markdown_document(files, prompts, *, starter):
         mode = "**On demand only.** This attachment installs no software, enables no monitor and grants no access."
     else:
         guide += "\n## Role agents\n\n" + prompts + "\n"
-        mode = ("**Full setup guide.** For ongoing pickup, start with [Turn on team monitoring]"
-                "(#turn-on-team-monitoring). This file alone grants no access and runs no jobs. "
-                "Confirm durable installation and every required check before scheduling.")
+        mode = ("**Full setup guide.** [Set up from chat](#set-up-from-chat) or "
+                "[configure installed monitoring](#turn-on-team-monitoring). "
+                "This file alone grants no access and runs no jobs.")
     guide = guide.replace("](capabilities.json)", "](#catalog)")
     return (f"# Outpost Personal · {VERSION} alpha\n\n"
             "Attach this file in a private assistant chat with your setup or join request. "

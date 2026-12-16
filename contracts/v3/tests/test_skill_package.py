@@ -96,6 +96,21 @@ class SkillPackage(unittest.TestCase):
             allowed = {field for group in schema[source].values() for field in group}
             self.assertLessEqual(set(fields.split(" · ")), allowed)
 
+    def test_chat_setup_is_portable_and_does_not_turn_on_the_starter(self):
+        setup = pack.build(setup_guide=True).decode()
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+            skill = archive.read(pack.SKILL).decode()
+        heading = "## Set up from chat"
+        prompt = guide.split(heading + "\n", 1)[-1].split("\n## ", 1)[0]
+        self.assertIn(heading, guide)
+        self.assertIn(prompt, setup)
+        self.assertIn("#set-up-from-chat", skill)
+        self.assertNotIn(heading, pack.build(starter=True).decode())
+        for term in ("your own routine", "when you’re active", "on request",
+                     "Never create a second", "private drafts", "observed"):
+            self.assertIn(term, prompt)
+
     def test_setup_guide_carries_installed_monitor_procedure_without_enabling_starter(self):
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
             guide = archive.read(pack.GUIDE).decode()
