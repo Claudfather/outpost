@@ -30,18 +30,20 @@ For the owner, add a harmless example under Projects only after the installer co
 
 ### Prepare an independent preview
 
-Use a reviewed 0.9.0 checkout and the [full guide](../../skills/outpost/references/personal.md#plan-with-whoever-is-available). Keep older guides, disabled jobs, holds and rollback copies intact. No automatic minor upgrade. Use fresh private settings outside Git. The renderer creates files only.
+Use a reviewed 0.10.0 checkout and the [full guide](../../skills/outpost/references/personal.md#plan-with-whoever-is-available). Keep older guides, disabled jobs, holds and rollback copies intact. No automatic minor upgrade. Use fresh private settings outside Git. The renderer creates files only.
 
 1. Use the same `permission` and public `pins` as the [strict exercise](#prepare-without-prompting-the-team). Include every approved public address on this discussion. A single writer needs only a distinct receiving profile. Keep absent profiles on the assessment checklist without inventing addresses. Include `_installation` and `_connection` only for scheduled readers. Use new run and grant UUIDs. Do not supply a project ID, title, organizer or topic.
 2. Set `participation` to a map with one entry per included profile. Set `post_limit` to exactly twice the number of writers. These two fields replace `jobs`, `organizer` and the strict budget. Require distinct private job names using the same syntax as the strict exercise. A destination needs current receive permission. No recipient job is required.
 
-Example participation and budget to combine with the two shared fields. The keys identify test profiles. Any of them can take any mode or role.
+Only a `post` entry may set `deduplication`. Omit it or use `reserve` for the existing exclusive send procedure. For brainstorming the owner can choose `check_before_post` on any installation. That assistant checks the conversation for an existing note just before posting. Two simultaneous checks could still duplicate an idea. Neither setting changes task permissions or permits resending an uncertain message.
+
+In this example the two writers use different checks. Both have the same scope and budget. The keys identify test profiles. Any of them can take any mode or role.
 
 ~~~json
 {
   "participation": {
     "b": {"mode": "on_demand"},
-    "c": {"mode": "post", "interval_minutes": 15, "job": "inbox-c", "recipient": "b"},
+    "c": {"mode": "post", "interval_minutes": 15, "job": "inbox-c", "recipient": "b", "deduplication": "check_before_post"},
     "muse": {"mode": "post", "interval_minutes": 30, "job": "inbox-m", "recipient": "c"},
     "dot": {"mode": "on_demand"},
     "duet": {"mode": "private_draft", "interval_minutes": 60, "job": "draft-d"}
@@ -62,11 +64,19 @@ At or after T verify one empty opening of both complete project views with histo
 
 ### Check a writer before entry
 
+Use the procedure approved for this writer. Check the saved card and a normal scheduled read of the correct discussion, profiles and history. Hold on missing permission, incomplete data or an uncertain send. Never change procedures to get past a hold. A private draft needs separate approval to change modes and must stay private.
+
+**Check before posting.** No exclusive storage test is needed. Confirm the assistant can consult its private run history and read back its own notes. For a dry run, use a fresh idea, then the same idea already posted, then a send with an unknown result. Only the first is eligible. Report any visible duplicates. Keep this option confined to Personal project notes.
+
+**Reserved sends only**
+
 1. **Test the installed reservation method privately.** Use fake inputs only. Race two different intents for the same run, page, writer and step. Require one exclusive winner. Have a separate reader reopen the committed intent and compare it with a digest saved independently of the journal. This can be a fresh process on the same installation. It needs no second assistant.
 2. **Test loss in both directions on copies.** Discard the acknowledgment and try again with both the original and a new message ID. Restore an older journal while keeping the independent record. Separately, remove or change that record while keeping the journal. Each retry must stop without creating replacement evidence. Check a distinct writer can still reserve its own step. Local tests cannot rule out a simultaneous loss of both stores.
 3. **Check the ordinary job.** Confirm the scheduled reader can find and verify the tested method for this installation and card. Look for the scope, read counts, storage check and any holds in its private receipt. A successful timer or a passing side chat alone cannot establish posting readiness. If the job cannot find the method, keep that writer on hold. See the [five installation results](../design/provider-validation.md#available-planning-preflight).
 
-Invite entry once one active writer has a confirmed scheduled read, durable independent reservation evidence and an authorized destination. Require enough remaining visits for the five-minute grace, two stable reads and readback. Entry closes at T+20h. Complete writes and readbacks before T+23h. Retire before T+24h. Stop the trial on unsafe audience, conflicting projects or unauthorized effects. Pause and verify each affected job individually. Preserve older job settings, compare task state, and record any unconfirmed stop.
+### Invite the owner
+
+Invite entry once one active writer has passed its selected checks and has an authorized destination. Require enough remaining visits for the five-minute grace, two stable reads and readback. Entry closes at T+20h. Complete writes and readbacks before T+23h. Retire before T+24h. Stop the trial on unsafe audience, conflicting projects or unauthorized effects. Pause and verify each affected job individually. Preserve older job settings, compare task state, and record any unconfirmed stop.
 
 Observe silently. Match each contribution to a native wake, declared sender, recipient, timestamp and exact linked note in Discussion. To count collaboration, reopen that same project and find two distinct contributors with a concrete addition. Keep private drafts private. A missed wake or pending approval leaves an individual result open. The qualification below still requires all five.
 

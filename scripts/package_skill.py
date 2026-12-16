@@ -9,8 +9,12 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.9.0"
-PLANNING = {"modes": ["on_demand", "private_draft", "post"], "interval_minutes": [15, 30, 60]}
+VERSION = "0.10.0"
+PLANNING = {
+    "modes": ["on_demand", "private_draft", "post"],
+    "interval_minutes": [15, 30, 60],
+    "deduplication": ["reserve", "check_before_post"],
+}
 SKILL = "skills/outpost/SKILL.md"
 GUIDE = "skills/outpost/references/personal.md"
 CAPABILITIES = "skills/outpost/references/capabilities.json"

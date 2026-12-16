@@ -75,6 +75,40 @@ class AvailableCards(unittest.TestCase):
                 self.assertIn((pack.ROOT / f"agents/{role}.md").read_text().strip().split("\n\n")[-1], card)
             self.assertEqual(card.count("Draft only for the enrolled assistant"), 1)
 
+    def test_check_before_post_is_local_to_an_approved_discussion_writer(self):
+        light = dict(WRITER, job="discussion", deduplication="check_before_post")
+        mapping = preview(dot=light, c=WRITER, duet=READER)
+        cards = trial.render_available_project(mapping, self.start)
+        guide = pack.build(setup_guide=True).decode()
+        check = trial.section(guide, "Check before posting")
+        reserve = trial.section(guide, "Reserved project send")
+        for name, card in cards.items():
+            self.assertEqual(check in card, name == "Outpost-dot.md")
+            self.assertEqual(reserve in card, name == "Outpost-C.md")
+            self.assertLess(len(card.encode()), 8000)
+        card = cards["Outpost-dot.md"]
+        self.assertIn("prior attempt", card)
+        self.assertIn("never retry", card)
+        self.assertIn("Two notes maximum", card)
+        self.assertIn("Recipient Outpost B only", card)
+        self.assertIn("No task, proof or writer fields", card)
+        self.assertNotIn("exclusive winner", card)
+        self.assertNotIn("Reserve once", card)
+        for strict in trial.render_regular_project(regular_settings(), self.start).values():
+            self.assertIn(reserve, strict)
+            self.assertNotIn(check, strict)
+        mapping["participation"]["c"] = dict(WRITER, deduplication="reserve")
+        self.assertEqual(cards, trial.render_available_project(mapping, self.start))
+
+    def test_no_implicit_relaxation_or_draft_upgrade(self):
+        for option in ("", True, None, "skip", ["check_before_post"]):
+            with self.subTest(option=option), self.assertRaises(ValueError):
+                trial.render_available_project(preview(dot=dict(WRITER, deduplication=option)), self.start)
+        for config in (READER, {"mode": "on_demand"}, dict(WRITER, recipient="dot")):
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                trial.render_available_project(
+                    preview(dot=dict(config, deduplication="check_before_post")), self.start)
+
     def test_missing_profiles_do_not_block_a_consented_pair(self):
         mapping = preview(c=WRITER)
         for key in ("muse", "dot", "duet"):
@@ -156,6 +190,18 @@ class AvailableVisits(ProjectFixture):
                        dict(complete=False), dict(exclusive=False), dict(inventory=[])):
             with self.subTest(change=change):
                 self.assertIsNone(self.step(self.c, **change))
+
+    def test_rereading_the_discussion_skips_a_recorded_or_uncertain_first_note(self):
+        self.assertEqual(self.step(self.c), "first")
+        note = self.make_row("note", self.c, self.b)
+        attempted = [note["message"]["message_id"]]
+        # An uncertain attempt cannot be cleared by an empty read.
+        self.assertIsNone(self.step(self.c, prior_ids=attempted))
+        self.rows.append(note)
+        # After a restart the visible note alone prevents another first post.
+        self.assertIsNone(self.step(self.c))
+        self.assertIsNone(self.step(self.c, prior_ids=attempted))
+        self.assertEqual(self.step(self.muse), "first")
 
     def test_late_join_and_only_one_material_second_turn(self):
         first = self.make_row("note", self.c, self.b)

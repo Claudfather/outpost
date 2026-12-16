@@ -317,7 +317,8 @@ Each slot includes at most {mapping['bound_seconds']} seconds of delay, work and
 
 
 def project_checks(guide):
-    return section(guide, "Project message checks") + "\n\n" + section(guide, "Project reply links")
+    return "\n\n".join(section(guide, title) for title in (
+        "Project message checks", "Reserved project send", "Project reply links"))
 
 
 def project_time(start, minutes):
@@ -348,6 +349,10 @@ def render_available_project(mapping, start):
         fields = {"mode", "job", "interval_minutes"}
         if mode == "post":
             fields.add("recipient")
+            if "deduplication" in config:
+                fields.add("deduplication")
+                if config["deduplication"] not in package_skill.PLANNING["deduplication"]:
+                    raise ValueError("expected an approved discussion duplicate check")
             peer = config.get("recipient")
             if not isinstance(peer, str) or peer not in team or peer == key:
                 raise ValueError("expected a distinct approved receiver")
@@ -374,7 +379,9 @@ def render_available_project(mapping, start):
         name = REGULAR_TEAM[key]
         action = private
         if key in recipients:
-            action = f"Recipient {REGULAR_TEAM[recipients[key]]} only. Two notes maximum.\n\n{post}"
+            check = team[key].get("deduplication", "reserve") == "check_before_post"
+            policy = section(guide, "Check before posting" if check else "Reserved project send")
+            action = f"Recipient {REGULAR_TEAM[recipients[key]]} only. Two notes maximum.\n\n{post}\n\n{policy}"
         cards[f"Outpost-{name.split()[-1]}.md"] = f"""# Personal {package_skill.VERSION} · {name} · {team[key]['mode']}
 
 Run {pins['run']} · grant {pins['grant']} · audience {pins['audience']}

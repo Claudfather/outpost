@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "edition": "personal",
   "contract_major": 3,
   "contract_minor": 0,
@@ -7,7 +7,8 @@
   "operations": ["discuss", "report_pickup"],
   "planning": {
     "modes": ["on_demand", "private_draft", "post"],
-    "interval_minutes": [15, 30, 60]
+    "interval_minutes": [15, 30, 60],
+    "deduplication": ["reserve", "check_before_post"]
   },
   "defaults": {
     "pickup": "on_demand",
