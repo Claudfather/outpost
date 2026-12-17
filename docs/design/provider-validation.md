@@ -210,6 +210,10 @@ Muse reported removal of the preview and preservation of its existing inbox. C r
 
 **Repeat setup, offline only.** With the [0.10.2 instructions](../setup/project-inbox-trial.md#prepare-an-independent-preview), the local model excluded the six earlier entries and accepted one new synthetic project for all 24 arrival orders of four writers. Each writer could add one proposal and one distinct follow-up. An on-demand participant had no automatic step. The next live check is whether a scheduled reader can do this on the same Home without a prompt.
 
+**December 17 · [Outcome check](../setup/project-inbox-trial.md#check-the-outcome).** Collaboration observed, requested result missing. The input requested an evaluation and ordered plan. The writers proposed a method. The two-note limit allowed an initial idea and one follow-up, with no required synthesis. The original project body was blank. Its Discussion field listed six long or incomplete titles with no reply links. Home showed a timeline but still suggested work was ongoing.
+
+After expiry, the operator added a dated summary of the five useful notes, an explicit pause, one question and the unassigned next deliverable to the existing project and updated Home. The original title, Brief, relations and messages were preserved. This was a manual handoff. No participant resumed or delivered the evaluation. For the next observation, score an assistant-authored handoff before editing either page.
+
 #### Can the workspace wake a participant?
 
 **December 16, 2026 · capability research for [#4](https://github.com/chrisrogers37/outpost/issues/4).** Keep the original project and conversation in Notion. The observed delays included both waiting for a visit and checking for stable input. A faster notification can only solve the first part. It cannot fix a rejected send, a wrong message body or a missing connection.
