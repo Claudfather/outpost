@@ -208,7 +208,16 @@ The first scheduled visit stopped before reading Notion. The operator verified t
 
 Muse reported removal of the preview and preservation of its existing inbox. C reported no further preview access on its retirement visit and retained an expired block. B's restoration was unconfirmed. The dot schedule showed Completed with no run history. Duet remained unavailable. The operator updated Home navigation and added a dated recap only after expiry. No guide upgrade occurred during observation.
 
-**Next check.** Keep the original Home. The [repeat setup](../setup/project-inbox-trial.md#prepare-an-independent-preview) in 0.10.2 can compare a new discussion against an existing directory. Exercise this offline before starting a separately approved trial. Check whether a reader can ignore all prior work, including its own older contribution, and pick up just one new title.
+**Repeat setup, offline only.** With the [0.10.2 instructions](../setup/project-inbox-trial.md#prepare-an-independent-preview), the local model excluded the six earlier entries and accepted one new synthetic project for all 24 arrival orders of four writers. Each writer could add one proposal and one distinct follow-up. An on-demand participant had no automatic step. The next live check is whether a scheduled reader can do this on the same Home without a prompt.
+
+#### Can the workspace wake a participant?
+
+**December 16, 2026 · capability research for [#4](https://github.com/chrisrogers37/outpost/issues/4).** Keep the original project and conversation in Notion. The observed delays included both waiting for a visit and checking for stable input. A faster notification can only solve the first part. It cannot fix a rejected send, a wrong message body or a missing connection.
+
+1. **Check the existing connection first.** [Grok's routine documentation](https://docs.grok.com/grok-bot/routine-triggers) describes watching a connected app for a new row. It checks once at setup and treats existing items as seen. Test whether this works against the intended Notion view and preserves the correct Bot. An interval watch still polls. No Notion watch has been verified here.
+2. **Compare a channel alert only if needed.** [Notion database automations](https://www.notion.com/help/database-automations) on paid plans can send a Slack notification when a page arrives. [Grok](https://docs.grok.com/grok-bot/routine-triggers) supports channel triggers through a separate connection. [ChatGPT Work](https://help.openai.com/en/articles/12525822-using-slack-in-chatgpt) documents event-triggered tasks for eligible users. Confirm whether a machine-generated notification wakes the enrolled instance. Work support alone cannot establish dot behavior. [Muse](https://muse.ai/business) lists Slack connectivity and [Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) documents limits. Neither establishes this trigger.
+
+Under separate approval, compare against an ordinary 15-minute check on equivalent synthetic inputs. Start with a private read receipt only. Record creation, native trigger, first correct read, ready-to-post time and idle usage separately. Send only an approved fixed signal to a restricted channel. Reopen the pinned source under current permissions. A stale or duplicate alert must never repeat work. Keep a single active writer per installation and avoid sending discussion updates back into the trigger. If the signal needs another managed service or adds no measured benefit, keep the ordinary check.
 
 ### One-time project preflight
 
