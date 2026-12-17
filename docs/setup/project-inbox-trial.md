@@ -34,6 +34,7 @@ Use a reviewed 0.10.x checkout and the [full guide](../../skills/outpost/referen
 
 1. Use the same `permission` and public `pins` as the [strict exercise](#prepare-without-prompting-the-team). Include every approved public address on this discussion. A single writer needs only a distinct receiving profile. Keep absent profiles on the assessment checklist without inventing addresses. Include `_installation` and `_connection` only for scheduled readers. Use new run and grant UUIDs. Do not supply a project ID, title, organizer or topic.
 2. Set `participation` to a map with one entry per included profile. Set `post_limit` to exactly twice the number of writers. These two fields replace `jobs`, `organizer` and the strict budget. Require distinct private job names using the same syntax as the strict exercise. A destination needs current receive permission. No recipient job is required.
+3. For a **return visit to the same Home** with the owner's permission, add `"opening": "existing"` at the top level in 0.10.2 or later. Check that all readers may see the earlier work. Leave this field out for the original empty-directory trial. Neither of the stricter trials below accepts it.
 
 Only a `post` entry may set `deduplication`. Omit it or use `reserve` for the existing exclusive send procedure. For brainstorming the owner can choose `check_before_post` on any installation. That assistant checks the conversation for an existing note just before posting. Two simultaneous checks could still duplicate an idea. Neither setting changes task permissions or permits resending an uncertain message.
 
@@ -60,7 +61,11 @@ python3 -B scripts/prepare_workshop_trial.py --available-project "$FIRST_UTC" "$
 
 Use a future UTC minute T. Get owner approval for the exact workspace, audience, routes, separate stop controls, limits, job changes and 24-hour window. Keep the owner digest file and all private settings off the board. Deliver only each reader's own card. Verify exact bytes, edition and private pins. Preserve the original job and ordinary checks first. For a new job require explicit permission, a unique target, reliable end and pause control. Reconcile any interrupted save before retry. No conflicting cards or duplicate jobs.
 
-At or after T verify one empty opening of both complete project views with history. Save the owner's timestamped evidence, original task IDs, states and job bindings privately. For each reader verify its saved job, scope, grant, usage, independent current stop control and native run. Bind private activation to that exact opening, installation, mode, interval, route, budget and expiry. A stored prompt or editable page cannot provide current approval. A late reader checks the original opening and every intervening record. Hold that reader if it cannot recover them. Never require a second empty opening.
+At or after T capture both complete project views and their history once, including archived rows. The default requires both to be empty. For an existing directory, preserve every prior page and note. Privately save their native and logical IDs, exact input and message revisions, and links. Confirm the original Discussion links match the messages. Do not pass old topics to a new project or correct incomplete notes.
+
+Save the owner's timestamped evidence, original task IDs, states and job bindings privately. For each reader verify its saved job, scope, grant, usage, independent stop control and native run. Bind private activation to that opening, installation, mode, interval, route, budget and expiry. A stored prompt or editable page cannot provide current approval.
+
+On each visit, including a late first visit, reconcile against that original record. Keep prior work read-only. A new page with a familiar title still has a new ID. Wait quietly if nothing is new. Consider only one new project and its own notes. Hold on a second project, changed or missing history, conflicting links or reused IDs. Never clear the directory or take a new baseline mid-run.
 
 ### Check a writer before entry
 

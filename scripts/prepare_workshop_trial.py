@@ -363,13 +363,20 @@ def render_available_project(mapping, start):
             raise ValueError("expected exact scheduled fields and supported interval")
         jobs[key] = config["job"]
     check_jobs(jobs, start)
-    pins = project_pins(mapping, {"participation", "post_limit"}, team, jobs)
+    fields = {"participation", "post_limit"}
+    opening = "Empty directory"
+    if "opening" in mapping:
+        if mapping["opening"] != "existing":
+            raise ValueError("expected explicit reuse of an existing directory")
+        fields.add("opening")
+        opening = "Existing directory"
+    pins = project_pins(mapping, fields, team, jobs)
     if type(mapping["post_limit"]) is not int or mapping["post_limit"] != 2 * len(recipients):
         raise ValueError("expected two nontransferable slots per writer")
 
     roster = roster_lines({k: REGULAR_TEAM[k] for k in team}, pins)
     guide = read_guide()
-    common = section(guide, "Available project visit")
+    common = section(guide, opening) + "\n\n" + section(guide, "Available project visit")
     private = section(guide, "Private project draft")
     post = section(guide, "Project contribution") + "\n\n" + section(guide, "Project message checks")
     prompts = package_skill.agent_guide(package_skill.role_material(), package_skill.CONTRIBUTORS,

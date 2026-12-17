@@ -2,7 +2,7 @@
 
 Use this maintainer check before trying a live project. The review package supplies the operating guide, capability catalog and an optional rehearsal command. The owner chooses the workspace and approves each assistant separately. Leave polling off unless the owner requests it. Never put a binding or personal information in the shared package.
 
-**0.10.1 guide candidate.** The starter, full guide and plugin share [Home navigation](../../skills/outpost/references/personal.md#one-home) and a [conversation walkthrough](../../skills/outpost/references/personal.md#follow-a-conversation). The chat invitation includes the same routes. Installation does not rearrange an existing workspace, replace a saved routine or enable checkout. Verify the patch against the approved 0.10.0 archive before any rollout.
+**0.10.2 guide candidate.** The starter, full guide and plugin share [Home navigation](../../skills/outpost/references/personal.md#one-home) and a [conversation walkthrough](../../skills/outpost/references/personal.md#follow-a-conversation). The chat invitation includes the same routes. Installation does not rearrange an existing workspace, replace a saved routine or enable checkout. Verify the patch against the approved 0.10.0 archive before any rollout.
 
 ## Where the inbox check lives
 

@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from installed import digest, initialize
-from project_start import Available, available_step, save_once, step_key
+from project_start import Available, available_step, opening_snapshot, save_once, step_key
 from test_project_cards import regular_settings, trial, pack
 from test_project_start import ProjectFixture, fresh
 from skills.outpost.scripts.update import check_patch
@@ -34,6 +34,21 @@ READER = dict(mode="private_draft", job="only-reader", interval_minutes=60)
 
 class AvailableCards(unittest.TestCase):
     start = datetime(2026, 12, 15, 11, 30, tzinfo=timezone.utc)
+
+    def test_reuse_is_explicit_and_private(self):
+        mapping = preview(c=WRITER, muse=READER)
+        for card in trial.render_available_project(mapping, self.start).values():
+            self.assertIn("Require an empty opening", card)
+        for card in trial.render_available_project(dict(mapping, opening="existing"), self.start).values():
+            self.assertIn("Use the saved opening", card)
+            self.assertIn("Never include old notes", card)
+            self.assertNotIn("Require an empty opening", card)
+            self.assertLess(len(card.encode()), 8000)
+        for option in (None, True, "latest", {"project": fresh()}):
+            with self.subTest(option=option), self.assertRaises(ValueError):
+                trial.render_available_project(dict(mapping, opening=option), self.start)
+        with self.assertRaises(ValueError):
+            trial.render_regular_project(dict(regular_settings(), opening="existing"), self.start)
 
     def test_one_writer_needs_no_other_installation(self):
         self.assertEqual(trial.render_available_project(preview(), self.start), {})
@@ -190,6 +205,34 @@ class AvailableVisits(ProjectFixture):
                        dict(complete=False), dict(exclusive=False), dict(inventory=[])):
             with self.subTest(change=change):
                 self.assertIsNone(self.step(self.c, **change))
+
+    def test_reuse_preserves_old_work_without_importing_it(self):
+        old = fresh()
+        old_note = self.make_row("note", self.c, self.b)
+        old_note.update(project_id=old, Project=[old])
+        old_note["message"]["body"] = "ACTIVE"
+        baseline = {old: "original input and Discussion revision"}
+        saved = opening_snapshot(baseline, [old_note])
+        args = dict(activation=(self.scope, self.c, saved), inventory=[old, self.first.page],
+                    previous=baseline, rows=[old_note])
+        # The same writer can contribute again on the new project.
+        self.assertEqual(self.step(self.c, **args), "first")
+        new_note = self.make_row("note", self.muse, self.b)
+        self.rows.append(new_note)
+        self.assertEqual(self.step(self.c, **dict(args, rows=[new_note, old_note])), "first")
+        self.assertIsNone(self.step(self.c, **dict(args, rows=[new_note, old_note],
+                                                  prior_ids=[new_note["message"]["message_id"]])))
+        for changed in (dict(previous={}), dict(previous={old: "edited"}), dict(rows=[]),
+                        dict(activation=None), dict(activation=(self.scope, self.c, "empty opening")),
+                        dict(inventory=[old]), dict(inventory=[self.first.page]),
+                        dict(inventory=[old, self.first.page, fresh()]),
+                        dict(inventory=[old, self.first.page, old.replace("-", "")]),
+                        dict(rows=[old_note, old_note]), dict(rows=[dict(old_note, Project=[self.first.page])]),
+                        dict(rows=[dict(old_note, message=dict(old_note["message"], body="changed"))]),
+                        dict(rows=[old_note, dict(new_note, page=old_note["page"])]),
+                        dict(rows=[old_note, dict(new_note, message=old_note["message"])])):
+            with self.subTest(changed=changed):
+                self.assertIsNone(self.step(self.c, **{**args, **changed}))
 
     def test_rereading_the_discussion_skips_a_recorded_or_uncertain_first_note(self):
         self.assertEqual(self.step(self.c), "first")

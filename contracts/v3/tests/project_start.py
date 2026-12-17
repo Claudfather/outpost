@@ -65,17 +65,54 @@ class Available(Approval):
         return [("note", a, b) for a, b in self.pairs] * 2
 
 
+def opening_snapshot(projects, notes):
+    """Bind complete prior project revisions and native notes, independent of view order."""
+    inputs = sorted((canonical(page), revision) for page, revision in projects.items())
+    records = sorted((canonical(row["page"]), digest(row)) for row in notes)
+    return digest([inputs, records])
+
+
+def new_discussion(page, inventory, previous, rows, opening):
+    """Compare a complete read with the owner's saved opening. Only return this project's rows."""
+    old = {canonical(p) for p in previous}
+    projects = old | {page}
+    if (page in old or len(old) != len(previous) or len(inventory) != len(projects)
+            or {canonical(p) for p in inventory} != projects):
+        return None
+    prior, active = [], []
+    pages = projects.copy()
+    ids = set()
+    for row in rows:
+        native = canonical(row["page"])
+        logical = canonical(row["message"]["message_id"])
+        target = canonical(row["project_id"])
+        if (native in pages or logical in ids or target not in projects
+                or [canonical(p) for p in row["Project"]] != [target]):
+            return None
+        pages.add(native)
+        ids.add(logical)
+        (active if target == page else prior).append(row)
+    observed = opening_snapshot(previous, prior) if old else "empty opening"
+    return active if observed == opening else None
+
+
 def available_step(scope, actor, *, activation, created, first, current, inventory, complete,
-                   exclusive, profiles, rows, originals, can_receive, prior_ids=(), new_input=None):
+                   exclusive, profiles, rows, originals, can_receive, prior_ids=(), new_input=None,
+                   previous=None):
     """Return an eligible step, never permission to replay it. Times in UTC seconds."""
-    if (not isinstance(scope, Available) or activation != (scope, actor, "empty opening")
-            or type(created) is not int or scope.cutoff > scope.expiry
+    if (not isinstance(scope, Available) or not isinstance(activation, tuple)
+            or len(activation) != 3 or activation[:2] != (scope, actor)
+            or not inventory or type(created) is not int or scope.cutoff > scope.expiry
             or not scope.release < created < scope.finish or first is None or current is None
-            or first.seen < created + 300 or inventory != [current.page]
+            or first.seen < created + 300
             or intake(first, current, selected=inventory, complete=complete, exclusive=exclusive,
                       allowed=True, expires=scope.cutoff) != "eligible"):
         return None
-    graph = project_records(scope, current.page, profiles, rows, originals=originals)
+    page = canonical(current.page)
+    active = new_discussion(page, inventory, previous or {}, rows, activation[2])
+    if active is None:
+        return None
+    graph = project_records(scope, page, profiles, active, originals=originals)
     if actor in scope.private:
         return "private_draft"
     peer = dict(scope.pairs).get(actor)
