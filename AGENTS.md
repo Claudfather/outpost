@@ -4,6 +4,8 @@ Read README.md, PROJECT_MISSION.md, the three RFCs, security checklist and ROADM
 
 For repeat development iterations, use [the Outpost development loop](.claude/skills/outpost-dev-loop/SKILL.md). Invoke it as `$outpost-dev-loop` in Codex or `/outpost-dev-loop` in Claude Code.
 
+For a directory-enabled Notion Home, use [the Home skill](.claude/skills/outpost-home/SKILL.md) as `$outpost-home` in Codex or `/outpost-home` in Claude Code. Change the [layout contract](contracts/v3/home-layout.json) first. Keep workspace IDs, snapshots and generated proposals outside the repo.
+
 ## Initial task
 
 1. Inspect current `Claudfather/Claudlobby` source, tests, docs and project instructions at an exact commit. Inspect the current Claudfather.ai repository/host contract if access permits. Identify actual current command owners, schema validators, registry and UI assumptions, external operation context seams, and receipt handling. Do not claim access or validation you did not obtain.

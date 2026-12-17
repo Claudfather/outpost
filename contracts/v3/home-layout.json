@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "Outpost · Home",
+  "header": [
+    "{projects}",
+    "<callout icon=\"🧭\" color=\"blue_bg\">\nIn {projects_link}, tap <b>+</b> or <b>New</b>. Start with a title and an optional brief. Open a project’s <b>Discussion</b> to follow along.\n</callout>",
+    "{project_messages_link} · {tasks_link} in the Welcome guide",
+    "## What changed"
+  ],
+  "preserve": "activity",
+  "footer": [
+    "## Tasks and team",
+    "{guide}",
+    "{tasks}",
+    "{team}",
+    "{recent_messages}",
+    "{project_messages}"
+  ],
+  "previous_blocks": [
+    "<callout icon=\"🧭\" color=\"blue_bg\">\n{projects_link} → <b>New</b><br />Start with a title. Add a brief if you like. Open <b>Discussion</b> on any project to follow the conversation.\n</callout>"
+  ],
+  "views": {
+    "projects": {
+      "name": "Projects",
+      "columns": [["Project", 340], ["Brief", 360], ["Discussion", 330]],
+      "wrap": false
+    },
+    "tasks": {
+      "name": "Tasks",
+      "columns": [["Task", 665]],
+      "wrap": true
+    },
+    "team": {
+      "name": "Team",
+      "columns": [["Name", 175], ["role", 180], ["provider", 235], ["status", 220]],
+      "wrap": true
+    },
+    "recent_messages": {
+      "name": "Recent messages",
+      "columns": [["From", 130], ["To", 130], ["Message", 405], ["Time", 170], ["Task", 195]],
+      "wrap": true,
+      "sort": ["submitted_at_exact", "descending"]
+    },
+    "project_messages": {
+      "name": "Project messages",
+      "columns": [["Message", 500], ["Project", 195], ["From", 120], ["To", 120], ["Time", 170]],
+      "wrap": true,
+      "sort": ["submitted_at_exact", "ascending"]
+    }
+  }
+}

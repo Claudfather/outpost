@@ -207,7 +207,7 @@ Check for a provider-enforced last occurrence. An annual calendar match or a wri
 
 #### Check the owner’s route
 
-Before opening a trial, apply the [phone check](../design/notion-workspace-contract.md#home-on-a-phone). Confirm the direct link lands on the exact Projects view with Project, Brief and Discussion. On an existing Home, offer an approved link above the first table instead of moving or replacing a bound source. Verify both the new link and the original view still open that same source. If placement is unavailable, return the direct link privately. No sample row is needed. Freeze layout and instructions while the test is running.
+Before opening a trial, apply the [phone check](../design/notion-workspace-contract.md#home-on-a-phone). Use the [Home generator](home-layout.md) to check the existing views and restore the layout when authorized. Confirm the bound Projects table comes first with Project, Brief, Discussion and a visible add control. If placement is unavailable, return the direct link privately and report the gap. No sample row is needed. Freeze layout and instructions while the test is running.
 
 #### Check how a one-time job stops
 
