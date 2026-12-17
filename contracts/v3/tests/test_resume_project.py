@@ -112,6 +112,21 @@ class FollowThrough(ProjectFixture):
         self.assertTrue(self.try_send(replace(self.ready, pages=2, remaining=5),
                                      replace(self.ready, pages=2, remaining=3)))
 
+    def test_complete_reads_survive_a_shortfall_in_send_budget(self):
+        short = replace(self.ready, pages=2, remaining=4)
+        missing = replace(self.ready, comments=(OPEN,))
+        prefix = (self.writer["run"], self.writer["project"], self.writer["actor"])
+        self.assertFalse(self.try_send(short, short, None))
+        self.assertFalse(self.try_send(missing, missing))
+        self.assertIsNone(recover(self.path, (*prefix, 1), self.writer, self.witness))
+
+        # The last read completes, but there is no budget for a write readback.
+        final = replace(self.ready, pages=2, remaining=2)
+        self.assertFalse(self.try_send(self.ready, final, simulate=self.fail))
+        self.check_slot(self.writer, 1, None)
+        scan = recover(self.path, (*prefix, "scan", 3), self.writer, self.witness)
+        self.assertEqual(scan, (list(map(list, final.comments)), self.writer["actor"]))
+
     def test_after_reservation_never_retarget_or_retry(self):
         for change in [dict(comments=(OPEN, ANSWER)), dict(comments=(OPEN, BLOCK)),
                        dict(comments=(OTHER, OPEN._replace(id="0", thread="new"))),
@@ -168,6 +183,9 @@ class FollowThrough(ProjectFixture):
     def check_held_visit(self, actor, status):
         prefix = (actor["run"], actor["project"], actor["actor"])
         prior = self.check_slot(actor, 1, status)
+        short = replace(self.ready, pages=2, remaining=4)
+        self.assertFalse(self.try_send(short, short, actor=actor,
+                                       previous=[prior], simulate=self.fail))
         self.assertFalse(self.try_send(self.ready, self.ready, actor=actor,
                                        previous=[prior], simulate=self.fail))
         self.check_slot(actor, 1, status)

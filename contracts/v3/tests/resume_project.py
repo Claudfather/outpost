@@ -37,15 +37,18 @@ class Visit:
     remaining: int = 10
 
 
-def decision(card, visit, receipt=None, *, final_read=False):
-    """One ordinary visit with synthetic, independently captured inputs."""
-    reads = visit.pages if final_read else 2 * visit.pages
-    if (card["mode"] != "post" or not visit.allowed or not visit.complete
-            or visit.opening != card["opening_sha256"] or not 0 <= visit.minute < 285
-            or visit.remaining < reads + 1
-            or len({c.id for c in visit.comments}) != len(visit.comments)):
+def readable(card, visit):
+    """A complete authorized scan stands on its own, even without send budget."""
+    return (card["mode"] == "post" and visit.allowed and visit.complete
+            and visit.opening == card["opening_sha256"] and 0 <= visit.minute < 285
+            and 0 < visit.pages <= visit.remaining
+            and len({c.id for c in visit.comments}) == len(visit.comments))
+
+
+def decision(card, visit, receipt=None):
+    """Classify the observed discussion independently of a possible send."""
+    if not readable(card, visit):
         return "hold"
-    # Budget the first scan, pre-send scan and one readback.
     outcomes = {c.outcome for c in visit.comments if c.outcome}
     if outcomes:
         return "quiet" if len(outcomes) == 1 else "conflict"
@@ -87,8 +90,7 @@ def observe(path, witness, card, visit):
 
 def attempt(path, witness, card, previous, before, after, intent, receipt, simulate):
     """Return whether a synthetic send was attempted, independently of its disposition."""
-    action = decision(card, before, receipt)
-    if action == "hold":
+    if not readable(card, before):
         return False
     actor = card["actor"]
     prefix = (card["run"], card["project"], actor)
@@ -109,7 +111,11 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
             return False
     if not observe(path, witness, card, before) or not can_advance:
         return False
-    if action in ("quiet", "conflict") or intent is None or len(previous) >= 3:
+    # Allow for the first scan, pre-send scan and one readback before reserving.
+    if intent is None or len(previous) >= 3 or before.remaining < 2 * before.pages + 1:
+        return False
+    action = decision(card, before, receipt)
+    if action in ("hold", "quiet", "conflict"):
         return False
     if (intent.outcome and action != "finish") or (len(previous) == 2 and not intent.outcome):
         return False
@@ -124,9 +130,10 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
         return False
     if recover(path, key, card, witness) != (data, actor):
         return False
-    current = decision(card, after, receipt, final_read=True)
-    if (current == "hold" or not observe(path, witness, card, after)
-            or current != action or before.comments != after.comments):
+    if not readable(card, after) or not observe(path, witness, card, after):
+        return False
+    if (after.remaining < after.pages + 1 or before.comments != after.comments
+            or decision(card, after, receipt) != action):
         return False
     # Only this fresh reservation winner can bind the first disposition. A crash
     # here leaves a spent slot with no evidence and no path to repair it.
