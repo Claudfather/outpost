@@ -35,7 +35,6 @@ class Visit:
     complete: bool = True
     pages: int = 1
     remaining: int = 10
-    prior_observations: tuple[Comment, ...] = ()
 
 
 def decision(card, visit, receipt=None, *, final_read=False):
@@ -43,7 +42,7 @@ def decision(card, visit, receipt=None, *, final_read=False):
     reads = visit.pages if final_read else 2 * visit.pages
     if (card["mode"] != "post" or not visit.allowed or not visit.complete
             or visit.opening != card["opening_sha256"] or not 0 <= visit.minute < 285
-            or visit.remaining < reads + 1 or not set(visit.prior_observations) <= set(visit.comments)
+            or visit.remaining < reads + 1
             or len({c.id for c in visit.comments}) != len(visit.comments)):
         return "hold"
     # Budget the first scan, pre-send scan and one readback.
@@ -68,10 +67,29 @@ def opening(visit):
     return min((c for c in visit.comments if c.root), key=lambda c: (c.minute, c.id), default=None)
 
 
-def attempt(path, witness, card, previous, before, after, intent, receipt=None):
+def observe(path, witness, card, visit):
+    """Append a witnessed scan even on quiet visits. A missing copy cannot reset the sequence."""
+    actor = card["actor"]
+    prefix = (card["run"], card["project"], actor, "scan")
+    observed = list(map(list, visit.comments))
+    index = 1
+    while recorded := recover(path, (*prefix, index), card, witness):
+        history, writer = recorded
+        if writer != actor or any(item not in observed for item in history):
+            return False
+        index += 1
+    # If either store has lost a scan, at least one side refuses this append.
+    key = (*prefix, index)
+    return (reserve(path, key, card, observed, actor, witness) is True
+            and recover(path, key, card, witness) == (observed, actor))
+
+
+def attempt(path, witness, card, previous, before, after, intent=None, receipt=None):
     """Return send eligibility only. Independent prior receipts are never regenerated."""
     action = decision(card, before, receipt)
-    if action in ("quiet", "conflict", "hold") or len(previous) >= 3:
+    if action == "hold" or not observe(path, witness, card, before):
+        return False
+    if action in ("quiet", "conflict") or intent is None or len(previous) >= 3:
         return False
     if (intent.outcome and action != "finish") or (len(previous) == 2 and not intent.outcome):
         return False
@@ -97,9 +115,11 @@ def attempt(path, witness, card, previous, before, after, intent, receipt=None):
                 observed=list(map(list, before.comments)))
     if reserve(path, key, card, data, actor, witness) is not True:
         return False
-    return (recover(path, key, card, witness) == (data, actor)
-            and decision(card, after, receipt, final_read=True) == action
-            and before.comments == after.comments)
+    if recover(path, key, card, witness) != (data, actor):
+        return False
+    current = decision(card, after, receipt, final_read=True)
+    return (current != "hold" and observe(path, witness, card, after)
+            and current == action and before.comments == after.comments)
 
 
 def readback(path, witness, card, key, written, observed):

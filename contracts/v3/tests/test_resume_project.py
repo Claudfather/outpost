@@ -154,9 +154,25 @@ class FollowThrough(ProjectFixture):
                                         ((OPEN,), 0, INPUT)]:
             changed = replace(self.ready, minute=minute, comments=comments)
             self.assertFalse(self.try_send(changed, changed, draft, previous=[intent]))
-        missing_peer = replace(self.ready, prior_observations=(OPEN, INPUT), comments=(OPEN,))
+        missing_peer = replace(self.ready, comments=(OPEN,))
         self.assertFalse(self.try_send(missing_peer, missing_peer, previous=[intent]))
         self.assertTrue(self.try_send(self.ready, self.ready, previous=[intent]))
+
+    def test_quiet_ordinary_visit_preserves_history_across_restart(self):
+        first = replace(self.ready, comments=(OPEN,), minute=15)
+        missing = replace(self.ready, comments=())
+        edited = replace(self.ready, comments=(OPEN._replace(text="changed"),))
+        self.assertFalse(self.try_send(first, first, None))
+        self.assertFalse(self.try_send(missing, missing, OPEN))
+        self.assertFalse(self.try_send(edited, edited))
+        self.assertTrue(self.try_send(self.ready, self.ready))
+
+    def test_restoring_one_copy_of_a_quiet_scan_cannot_reset_history(self):
+        empty = self.path.read_bytes()
+        self.assertFalse(self.try_send(self.ready, self.ready, None))
+        self.path.write_bytes(empty)
+        missing = replace(self.ready, comments=())
+        self.assertFalse(self.try_send(missing, missing, OPEN))
 
     def test_overlapping_last_slot_restore_and_missing_witness(self):
         prior = []
