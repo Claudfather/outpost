@@ -165,17 +165,23 @@ class FollowThrough(ProjectFixture):
             self.check_slot(actor, 1)
             self.assertFalse(self.try_send(empty, empty, intended, actor=actor))
 
+    def check_held_visit(self, actor, status):
+        prefix = (actor["run"], actor["project"], actor["actor"])
+        prior = self.check_slot(actor, 1, status)
+        self.assertFalse(self.try_send(self.ready, self.ready, actor=actor,
+                                       previous=[prior], simulate=self.fail))
+        self.check_slot(actor, 1, status)
+        scan = recover(self.path, (*prefix, "scan", 3), actor, self.witness)
+        self.assertEqual(scan, (list(map(list, self.ready.comments)), actor["actor"]))
+        self.assertIsNone(recover(self.path, (*prefix, 2), actor, self.witness))
+
     def test_lost_or_wrong_text_cannot_advance_to_a_new_slot(self):
         for run, saved in (("lost", None), ("wrong", OPEN._replace(text="posted"))):
             actor = dict(self.writer, run=run)
             empty = replace(self.ready, minute=0, comments=())
             self.assertTrue(self.try_send(empty, empty, OPEN, actor=actor, simulate=lambda c: (c, saved)))
-            key = (run, actor["project"], actor["actor"], 1)
-            intent = self.check_slot(actor, 1, "uncertain")
             # A later scan looking correct cannot turn ambiguous evidence into permission.
-            self.assertFalse(self.try_send(self.ready, self.ready, actor=actor, previous=[intent]))
-            self.check_slot(actor, 1, "uncertain")
-            self.assertIsNone(recover(self.path, (*key[:-1], 2), actor, self.witness))
+            self.check_held_visit(actor, "uncertain")
 
     def test_restart_cannot_credit_a_suppressed_or_interrupted_post(self):
         def interrupt(_):
@@ -185,9 +191,7 @@ class FollowThrough(ProjectFixture):
             self.try_send(empty, empty, OPEN, simulate=interrupt)
         self.assertFalse(self.try_send(empty, self.ready, OPEN, actor=self.peer))
         for actor in (self.writer, self.peer):
-            prior = self.check_slot(actor, 1, None)
-            self.assertFalse(self.try_send(self.ready, self.ready, actor=actor, previous=[prior]))
-            self.check_slot(actor, 1, None)
+            self.check_held_visit(actor, None)
 
     def test_preserve_history_even_when_both_current_reads_agree(self):
         empty = replace(self.ready, minute=0, comments=())

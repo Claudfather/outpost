@@ -92,18 +92,22 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
         return False
     actor = card["actor"]
     prefix = (card["run"], card["project"], actor)
+    can_advance = True
     for index, saved in enumerate(previous, 1):
         key = (*prefix, index)
         if recover(path, key, card, witness) != (saved, actor):
             return False
         proof = recover(path, (*key, "readback"), saved, witness)
-        if (not proof or proof[1] != actor or proof[0]["status"] != "recorded"
-                or saved["visit"] >= before.minute):
-            return False
+        if not proof or proof[1] != actor or proof[0]["status"] != "recorded":
+            # A fresh scan can witness history, never repair a missing disposition.
+            can_advance = False
+            continue
+        if saved["visit"] >= before.minute:
+            can_advance = False
         history = [*saved["observed"], proof[0]["comment"]]
         if any(Comment(*item) not in before.comments for item in history):
             return False
-    if not observe(path, witness, card, before):
+    if not observe(path, witness, card, before) or not can_advance:
         return False
     if action in ("quiet", "conflict") or intent is None or len(previous) >= 3:
         return False
