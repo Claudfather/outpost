@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timezone
+from threading import Barrier, Lock
 
 from installed import digest, initialize, recover
 from resume_project import Comment, Receipt, Visit, attempt, decision
@@ -120,18 +121,35 @@ class FollowThrough(ProjectFixture):
 
     def test_in_flight_endings_are_preserved(self):
         for last, expected in [(ANSWER._replace(id="new"), "quiet"), (BLOCK, "conflict")]:
-            before = self.ready
+            board = list(self.ready.comments)
+            lock = Lock()
+            both_ready = Barrier(2, timeout=10)
             actors = [dict(a, run=expected) for a in (self.writer, self.peer)]
-            for actor, reply in zip(actors, (ANSWER, last)):
-                self.assertTrue(self.try_send(before, before, reply, actor=actor))
-            complete = replace(before, comments=(*before.comments, ANSWER, last))
-            self.assertEqual(len(complete.comments), 4)
+
+            def publish(reply):
+                # Neither post can land before both writers pass the final read.
+                both_ready.wait()
+                with lock:
+                    board.append(reply)
+                    return reply, board[-1]
+
+            def finish(actor, reply):
+                before = replace(self.ready, comments=tuple(board))
+                return self.try_send(before, before, reply, actor=actor, simulate=publish)
+
+            with ThreadPoolExecutor(2) as pool:
+                self.assertEqual(list(pool.map(finish, actors, [ANSWER, last])), [True, True])
+            self.assertCountEqual(board, [OPEN, INPUT, ANSWER, last])
+            complete = replace(self.ready, minute=self.ready.minute + 15, comments=tuple(board))
             for participant in actors:
                 prior = self.check_slot(participant, 1)
                 self.assertEqual(decision(participant, complete), expected)
-                self.assertFalse(self.try_send(complete, complete, actor=participant, previous=[prior]))
-                key = (expected, participant["project"], participant["actor"], 2)
-                self.assertIsNone(recover(self.path, key, participant, self.witness))
+                self.assertFalse(self.try_send(complete, complete, actor=participant,
+                                               previous=[prior], simulate=self.fail))
+                prefix = (expected, participant["project"], participant["actor"])
+                scan = recover(self.path, (*prefix, "scan", 3), participant, self.witness)
+                self.assertEqual(scan, (list(map(list, board)), participant["actor"]))
+                self.assertIsNone(recover(self.path, (*prefix, 2), participant, self.witness))
 
     def test_distinct_page_and_intent_survive_restart_without_replay(self):
         for text in ("garden", "train"):
