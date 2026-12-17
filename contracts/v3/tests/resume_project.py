@@ -35,6 +35,7 @@ class Visit:
     complete: bool = True
     pages: int = 1
     remaining: int = 10
+    prior_observations: tuple[Comment, ...] = ()
 
 
 def decision(card, visit, receipt=None, *, final_read=False):
@@ -42,7 +43,8 @@ def decision(card, visit, receipt=None, *, final_read=False):
     reads = visit.pages if final_read else 2 * visit.pages
     if (card["mode"] != "post" or not visit.allowed or not visit.complete
             or visit.opening != card["opening_sha256"] or not 0 <= visit.minute < 285
-            or visit.remaining < reads + 1):
+            or visit.remaining < reads + 1 or not set(visit.prior_observations) <= set(visit.comments)
+            or len({c.id for c in visit.comments}) != len(visit.comments)):
         return "hold"
     # Budget the first scan, pre-send scan and one readback.
     outcomes = {c.outcome for c in visit.comments if c.outcome}
@@ -80,10 +82,19 @@ def attempt(path, witness, card, previous, before, after, intent, receipt=None):
     actor = card["actor"]
     prefix = (card["run"], card["project"], actor)
     for index, saved in enumerate(previous, 1):
-        if recover(path, (*prefix, index), card, witness) != (saved, actor):
+        key = (*prefix, index)
+        if recover(path, key, card, witness) != (saved, actor):
+            return False
+        proof = recover(path, (*key, "readback"), saved, witness)
+        if (not proof or proof[1] != actor or proof[0]["status"] != "recorded"
+                or saved["visit"] >= before.minute):
+            return False
+        history = [*saved["observed"], proof[0]["comment"]]
+        if any(Comment(*item) not in before.comments for item in history):
             return False
     key = (*prefix, len(previous) + 1)
-    data = dict(target=intent.thread, text=intent.text, observed=list(map(list, before.comments)))
+    data = dict(target=intent.thread, text=intent.text, root=intent.root, visit=before.minute,
+                observed=list(map(list, before.comments)))
     if reserve(path, key, card, data, actor, witness) is not True:
         return False
     return (recover(path, key, card, witness) == (data, actor)
@@ -91,5 +102,20 @@ def attempt(path, witness, card, previous, before, after, intent, receipt=None):
             and before.comments == after.comments)
 
 
-def readback(intended, saved):
-    return "recorded" if saved and saved == intended else "uncertain"
+def readback(path, witness, card, key, written, observed):
+    """Only one disposition per slot. Missing or differing native evidence cannot be repaired."""
+    slot = recover(path, key, card, witness)
+    actor = card["actor"]
+    if not slot or slot[1] != actor:
+        return "uncertain"
+    intent = slot[0]
+    confirmed = (written is not None and written == observed
+                 and (written.thread, written.text, written.root) ==
+                 (intent["target"], intent["text"], intent["root"]))
+    proof = dict(status="recorded" if confirmed else "uncertain",
+                 comment=list(observed) if observed else None)
+    marker = (*key, "readback")
+    if (reserve(path, marker, intent, proof, actor, witness) is not True
+            or recover(path, marker, intent, witness) != (proof, actor)):
+        return "uncertain"
+    return proof["status"]

@@ -127,10 +127,36 @@ class FollowThrough(ProjectFixture):
             key = (actor["run"], actor["project"], actor["actor"], 1)
             intent, author = recover(self.path, key, actor, self.witness)
             self.assertEqual((intent["text"], author), (text, actor["actor"]))
-            self.assertEqual(readback(intended, intended), "recorded")
-            for observed in (None, intended._replace(text="posted")):
-                self.assertEqual(readback(intended, observed), "uncertain")
-                self.assertFalse(self.try_send(empty, empty, intended, actor=actor))
+            self.assertEqual(readback(self.path, self.witness, actor, key, intended, intended), "recorded")
+            self.assertFalse(self.try_send(empty, empty, intended, actor=actor))
+
+    def test_lost_or_wrong_text_cannot_advance_to_a_new_slot(self):
+        for run, saved in (("lost", None), ("wrong", OPEN._replace(text="posted"))):
+            actor = dict(self.writer, run=run)
+            empty = replace(self.ready, minute=0, comments=())
+            self.assertTrue(self.try_send(empty, empty, OPEN, actor=actor))
+            key = (run, actor["project"], actor["actor"], 1)
+            intent, _ = recover(self.path, key, actor, self.witness)
+            self.assertEqual(readback(self.path, self.witness, actor, key, OPEN, saved), "uncertain")
+            # A later scan looking correct cannot turn ambiguous evidence into permission.
+            self.assertEqual(readback(self.path, self.witness, actor, key, OPEN, OPEN), "uncertain")
+            self.assertFalse(self.try_send(self.ready, self.ready, actor=actor, previous=[intent]))
+            self.assertIsNone(recover(self.path, (*key[:-1], 2), actor, self.witness))
+
+    def test_preserve_history_even_when_both_current_reads_agree(self):
+        empty = replace(self.ready, minute=0, comments=())
+        self.assertTrue(self.try_send(empty, empty, OPEN))
+        key = (self.writer["run"], self.writer["project"], self.writer["actor"], 1)
+        intent, _ = recover(self.path, key, self.writer, self.witness)
+        self.assertFalse(self.try_send(self.ready, self.ready, previous=[intent]))
+        self.assertEqual(readback(self.path, self.witness, self.writer, key, OPEN, OPEN), "recorded")
+        for comments, minute, draft in [((), 15, OPEN), ((OPEN._replace(text="edit"),), 15, INPUT),
+                                        ((OPEN,), 0, INPUT)]:
+            changed = replace(self.ready, minute=minute, comments=comments)
+            self.assertFalse(self.try_send(changed, changed, draft, previous=[intent]))
+        missing_peer = replace(self.ready, prior_observations=(OPEN, INPUT), comments=(OPEN,))
+        self.assertFalse(self.try_send(missing_peer, missing_peer, previous=[intent]))
+        self.assertTrue(self.try_send(self.ready, self.ready, previous=[intent]))
 
     def test_overlapping_last_slot_restore_and_missing_witness(self):
         prior = []
@@ -138,7 +164,9 @@ class FollowThrough(ProjectFixture):
         for index, comment in enumerate((OPEN, INPUT), 1):
             visit = replace(self.ready, minute=comment.minute, comments=(OPEN,) if prior else ())
             self.assertTrue(self.try_send(visit, visit, comment, previous=prior))
-            prior.append(recover(self.path, (*prefix, index), self.writer, self.witness)[0])
+            key = (*prefix, index)
+            prior.append(recover(self.path, key, self.writer, self.witness)[0])
+            self.assertEqual(readback(self.path, self.witness, self.writer, key, comment, comment), "recorded")
         self.assertFalse(self.try_send(self.ready, self.ready, INPUT, previous=prior))
         saved = self.path.read_bytes()
         def finish(_):
