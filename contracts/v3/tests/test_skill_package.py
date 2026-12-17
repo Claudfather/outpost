@@ -12,6 +12,7 @@ import zipfile
 
 from personal import EDITION, OPERATIONS, SCHEMA, load
 from scripts import package_skill as pack
+from scripts.prepare_workshop_trial import section
 
 
 class SkillPackage(unittest.TestCase):
@@ -112,7 +113,6 @@ class SkillPackage(unittest.TestCase):
                 self.assertIn("never grants permission", route)
 
     def test_resume_requires_the_full_guide_and_separate_release(self):
-        from scripts.prepare_workshop_trial import section
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
             guide = archive.read(pack.GUIDE).decode()
             self.assertIn("references/personal.md#resume-an-existing-project",

@@ -4,9 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timezone
 from threading import Barrier, Lock
+from unittest.mock import patch
 
-from installed import digest, initialize, recover
-from resume_project import Comment, Receipt, Visit, attempt, decision
+from installed import digest, initialize, recover, reserve
+from resume_project import Comment, Receipt, Visit, attempt, decision, observe
 from test_project_start import ProjectFixture
 from test_workshop_trial import resume_settings, trial
 
@@ -216,6 +217,16 @@ class FollowThrough(ProjectFixture):
         self.path.write_bytes(empty)
         missing = replace(self.ready, comments=())
         self.assertFalse(self.try_send(missing, missing, OPEN))
+
+    def test_other_reader_can_win_the_same_scan_but_never_substitute_its_contents(self):
+        for expected in (True, False):
+            def race(path, key, card, observed, actor, witness):
+                other = observed if expected else [list(OTHER)]
+                self.assertTrue(reserve(path, key, card, other, actor, witness))
+                return reserve(path, key, card, observed, actor, witness)
+
+            with patch("resume_project.reserve", side_effect=race):
+                self.assertEqual(observe(self.path, self.witness, self.writer, self.ready), expected)
 
     def test_overlapping_last_slot_restore_and_missing_witness(self):
         prior = []

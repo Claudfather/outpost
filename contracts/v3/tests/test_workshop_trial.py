@@ -14,13 +14,17 @@ from personal import load
 from scripts import prepare_workshop_trial as trial
 
 
-def resume_settings():
+def resume_settings(scheduled=None):
+    """By default B posts and Muse reads. An explicit map replaces both jobs."""
     team = {k: {"mode": "on_demand"} for k in trial.REGULAR_TEAM}
-    for name, mode in (("b", "post"), ("muse", "private_draft")):
-        team[name] = {"mode": mode, "job": name, "interval_minutes": 15}
-    fields = trial.project_fields(team, ["b", "muse"]) | {"project"}
+    if scheduled is None:
+        scheduled = {name: {"mode": mode, "job": name, "interval_minutes": 15}
+                     for name, mode in (("b", "post"), ("muse", "private_draft"))}
+    team.update(scheduled)
+    fields = trial.project_fields(team, scheduled) | {"project"}
     return dict(permission="resume-one-project-comments", participation=team,
-                pins={k: str(uuid4()) for k in fields}, post_limit=3,
+                pins={k: str(uuid4()) for k in fields},
+                post_limit=3 * sum(v["mode"] == "post" for v in team.values()),
                 opening_sha256=sha256(b"private snapshot").hexdigest(),
                 prior_pages=[str(uuid4()), str(uuid4())], prior_count=2)
 
@@ -88,11 +92,7 @@ class ResumeTrial(unittest.TestCase):
 
     def test_any_scheduled_participant_can_be_the_only_writer(self):
         for actor in trial.REGULAR_TEAM:
-            data = resume_settings()
-            team = {k: {"mode": "on_demand"} for k in trial.REGULAR_TEAM}
-            team[actor] = dict(mode="post", job="original", interval_minutes=60)
-            fields = trial.project_fields(team, [actor]) | {"project"}
-            data.update(participation=team, pins={k: str(uuid4()) for k in fields})
+            data = resume_settings({actor: dict(mode="post", job="original", interval_minutes=60)})
             cards = trial.render_resume_project(data, self.start)
             self.assertEqual(len(cards), 1)
             self.assertIn(data["pins"][actor + "_installation"], next(iter(cards.values())))

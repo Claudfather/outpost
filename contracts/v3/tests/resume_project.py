@@ -78,10 +78,11 @@ def observe(path, witness, card, visit):
         if writer != actor or any(item not in observed for item in history):
             return False
         index += 1
-    # If either store has lost a scan, at least one side refuses this append.
+    # Concurrent readers can corroborate an identical scan. Only the separate
+    # send reservation below requires an exclusive fresh winner.
     key = (*prefix, index)
-    return (reserve(path, key, card, observed, actor, witness) is True
-            and recover(path, key, card, witness) == (observed, actor))
+    stored = reserve(path, key, card, observed, actor, witness)
+    return stored is not None and recover(path, key, card, witness) == (observed, actor)
 
 
 def attempt(path, witness, card, previous, before, after, intent, receipt, simulate):
