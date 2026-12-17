@@ -136,7 +136,8 @@ class ProjectCards(unittest.TestCase):
                 for value in (job, mapping["pins"][peer + "_installation"],
                               mapping["pins"][peer + "_connection"]):
                     self.assertEqual(value in card, peer == role)
-            self.assertIn("Never create the page.", card)
+            self.assertIn("This scheduled check cannot create a project", card)
+            self.assertNotIn(trial.section(guide, "Add a project to Home"), card)
             for time in ("15T11:30", "15T13:00", "15T13:30", "16T07:30", "16T10:30", "16T11:30"):
                 self.assertIn("2026-12-" + time + "Z", card)
             for other in ("### Project planning trial", "reply cutoff", "observation slots"):

@@ -79,6 +79,9 @@ class AvailableCards(unittest.TestCase):
             config = mapping["participation"][key]
             self.assertIn(f"every {config['interval_minutes']} minutes", card)
             self.assertIn(trial.section(guide, "Available project visit"), card)
+            self.assertIn("This scheduled check cannot create a project", card)
+            self.assertNotIn("Never create the project.", card)
+            self.assertNotIn(trial.section(guide, "Add a project to Home"), card)
             self.assertEqual(trial.section(guide, "Project contribution") in card, key != "duet")
             self.assertEqual(trial.section(guide, "Private project draft") in card, key == "duet")
             self.assertEqual("message_id" in card, key != "duet")

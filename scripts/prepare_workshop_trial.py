@@ -472,7 +472,7 @@ Project messages {pins['messages']} · view://{pins['messageview']}
 Participants {pins['participants']} · name | instance_id | profile page
 {roster}
 
-Start {project_time(start, 0)}. Never create the project. Allow creation after the verified opening at or after start and strictly before {project_time(start, 1200)}.
+Start {project_time(start, 0)}. This scheduled check cannot create a project. Accept a new row after the verified opening at or after start and strictly before {project_time(start, 1200)}.
 Finish contributions and readbacks before {project_time(start, 1380)}. Stop before {project_time(start, 1440)}.
 
 {common}
@@ -523,7 +523,7 @@ Organizer {team[lead]} · {pins[lead]}. Remaining rows give the contributor orde
 {roster}
 
 Begin {project_time(start, 0)}. Confirm activation before {project_time(start, 90)}.
-Accept one page created strictly after {project_time(start, 120)} and before {project_time(start, 1200)}. Never create the page.
+Accept one page created strictly after {project_time(start, 120)} and before {project_time(start, 1200)}. This scheduled check cannot create a project.
 Finish writes and readbacks before {project_time(start, 1380)}. Hard expiry {project_time(start, 1440)}.
 
 {common}

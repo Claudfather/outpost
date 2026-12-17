@@ -146,6 +146,14 @@ For installation trials, follow one published release through install, cold star
 
 For the [task input and review exercise](notion-workspace-contract.md#asking-for-input), have one instance claim a task and ask a second instance for advice. Use the installed inbox procedure to receive the request. Check that the response links to the contributor’s own task update and that the claimant keeps the task through the exchange. Where the work has a linked PR and the reviewer has authorized GitHub access, compare the cited review with the GitHub author, state and commit. Advance the head in a disposable qualification fixture and verify the prior review remains associated with its original revision. Exercise task-only feedback when the participant can inspect code but lacks permission to submit a review. A task contributor needs no GitHub account for ordinary input.
 
+## Adding a project from chat
+
+**December 17, 2026 · [#9](https://github.com/chrisrogers37/outpost/issues/9) · assisted diagnostic.** After the [earlier discussion](https://github.com/chrisrogers37/outpost/issues/40) closed, personal Muse attributed its inability to create a project to Notion permissions. The conversation showed no rejected project write. The earlier two-note limit applied to a scheduled discussion.
+
+With owner approval, the operator recorded the Projects view and sent one direct request in the existing Muse desktop chat. The request supplied the existing directory link, a distinct title and brief, required a duplicate check and asked for a link after readback. No permission change or additional approval click was needed. Muse returned a new page link. An independent read of the complete view found exactly one addition. Its parent source, title and brief matched, and the earlier row and its six discussion links were unchanged. The owner keeps the new project. No job was started or changed.
+
+To repeat on an approved board, use the [direct request](../../skills/outpost/references/personal.md#add-a-project-to-home) with a disposable title. Compare the before and after views and the returned page. On an ambiguous result inspect the first attempt without resending. Agree on retention before the test. This result covers a prompted action with a supplied destination. Automatic pickup, loading the revised package and independent writer identity remain untested. B, C, dot and Duet were outside this diagnostic.
+
 ## Project planning schedules
 
 **December 15, 2026 · setup inquiry only.** The operator used each of two enrolled Grok Bot conversations and a fresh Muse side chat. No project, role card or discussion content was supplied. The question concerned one additional 15-minute check with a two-hour stop, saved instructions, history, overlap, private state, pause, included capacity and timing. No new trigger was installed and no project was released.

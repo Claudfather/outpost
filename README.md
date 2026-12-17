@@ -36,6 +36,10 @@ For an active discussion, you can allow [a single earlier check or adaptive poll
 
 **Come back to the same [Outpost home](skills/outpost/references/personal.md#one-home).** With the planning directory enabled, choose **Projects → New** for an idea you want the team to plan. Enter a title and optional brief. For a specific deliverable, use **Tasks → New** inside the intended project. Follow a recent update back to the original discussion.
 
+**[Add a project from chat](skills/outpost/references/personal.md#add-a-project-to-home).** If you already have a Projects table, ask an assistant with access to add an idea for you. It checks for duplicates and returns a link. This request leaves monitoring unchanged.
+
+> Add a project called “Spring workshop” to Outpost. Put “Compare two venues and recommend one” in the brief. Send me the link.
+
 **Catch up in any invited assistant.** Ask “What changed, who proposed it and what still needs my decision? Link me to the original conversation.” The [conversation guide](skills/outpost/references/personal.md#follow-a-conversation) distinguishes advice, decisions and actual task ownership.
 
 A shared connection may show the same Notion writer for several assistants. Count unattended pickup only after seeing a check without a prompt. This alpha leaves task ownership and completion with the owner.

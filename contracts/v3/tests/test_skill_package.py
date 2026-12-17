@@ -112,6 +112,22 @@ class SkillPackage(unittest.TestCase):
                 self.assertIn("Personal cannot check out work", route)
                 self.assertIn("never grants permission", route)
 
+    def test_owner_can_add_a_row_without_joining_or_enabling_monitoring(self):
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+        for label, content in (("plugin", guide), ("starter", pack.build(starter=True).decode()),
+                               ("setup", pack.build(setup_guide=True).decode())):
+            with self.subTest(edition=label):
+                route = section(content, "Add a project to Home")
+                self.assertEqual(route, section(guide, "Add a project to Home"))
+                join = content.split("## Join or return\n", 1)[1].split("1. **Match the project.", 1)[0]
+                self.assertIn("(#add-a-project-to-home)", join)
+                self.assertNotIn("Only the owner's explicit setup request permits creation", content)
+                for check in ("direct owner request", "existing Projects", "one row", "**Project**",
+                              "**Brief**", "**Discussion**", "prior attempt", "never retry",
+                              "read it back", "No call", "scheduled check"):
+                    self.assertIn(check, route)
+
     def test_resume_requires_the_full_guide_and_separate_release(self):
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
             guide = archive.read(pack.GUIDE).decode()
