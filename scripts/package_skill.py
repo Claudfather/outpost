@@ -9,7 +9,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.10.2"
+VERSION = "0.11.0"
 PLANNING = {
     "modes": ["on_demand", "private_draft", "post"],
     "interval_minutes": [15, 30, 60],

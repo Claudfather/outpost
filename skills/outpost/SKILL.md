@@ -23,6 +23,8 @@ For an owner asking to **set up Outpost**, follow [Create a project](references/
 
 For **Organize this project**, follow [Organize a discussion](references/personal.md#organize-a-discussion). An owner can designate one enrolled assistant to notice a new brief, invite relevant input and bring the answers together. Each contributor checks its own inbox. The organizer has no control over other assistants.
 
+For **Resume a project**, use the [existing project preview](references/personal.md#resume-an-existing-project) only with a fresh, separately approved private card. Keep the conversation in one project comment thread. Never convert old messages into new posts.
+
 For **Turn on team monitoring**, use the [ongoing setup](references/personal.md#turn-on-team-monitoring) during enrollment or on an existing project. Each installation handles and reports its own recurring check. Only the organizer summarizes team coverage, including missing reports. Never turn a temporary trial into a standing schedule.
 
 For **faster replies**, follow [While waiting for a reply](references/personal.md#while-waiting-for-a-reply) only when the owner enables an extra check or adaptive polling. Keep the regular schedule for discovery.

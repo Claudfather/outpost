@@ -1,0 +1,156 @@
+"""Synthetic visits and editorial judgments, never evidence of a provider action."""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from datetime import datetime, timezone
+
+from installed import digest, initialize, recover
+from resume_project import Comment, Receipt, Visit, attempt, decision, readback
+from test_project_start import ProjectFixture
+from test_workshop_trial import resume_settings, trial
+
+
+OPEN = Comment(0, "a", "one", "River · I'll compare both weekend options.", root=True)
+OTHER = Comment(0, "b", "two", OPEN.text, root=True)
+INPUT = Comment(10, "c", "one", "Hill · The garden closes at noon on Sundays.")
+ANSWER = Comment(61, "d", "one", "River · Hill checked the hours. Use the garden before noon "
+                 "and the park after lunch. Confirm the headcount next.", outcome="garden")
+BLOCK = Comment(61, "e", "one", "Hill · Both work before noon. For later, only the park works. "
+                "Host, what time do guests arrive?", outcome="needs time")
+
+
+class FollowThrough(ProjectFixture):
+    def setUp(self):
+        super().setUp()
+        self.route = resume_settings()
+        self.route["participation"]["muse"]["mode"] = "post"
+        self.route["post_limit"] = 6
+        self.snapshot = dict(title="Compare two venues", brief="", body="Paused, choose a venue",
+                             project=self.route["pins"]["project"], notes=self.route["prior_pages"])
+        self.route["opening_sha256"] = digest(self.snapshot)
+        self.writer = self.card("b")
+        self.peer = self.card("muse")
+        self.receipt = Receipt(self.writer["run"], self.writer["actor"],
+                               self.writer["installation"], 0, OPEN, OPEN)
+        self.ready = Visit(61, digest(self.snapshot), (OPEN, INPUT))
+        self.path = self.root / "resume"
+        initialize(self.path)
+
+    def card(self, actor):
+        pins = self.route["pins"]
+        return dict(run=pins["run"], project=pins["project"], actor=pins[actor],
+                    installation=pins[actor + "_installation"], mode="post",
+                    opening_sha256=self.route["opening_sha256"])
+
+    def try_send(self, before, after, comment=ANSWER, *, actor=None, previous=(), receipt=None):
+        return attempt(self.path, self.witness, actor or self.writer, previous,
+                       before, after, comment, receipt)
+
+    def test_competing_roots_shared_account_and_ordinary_return(self):
+        cards = trial.render_resume_project(self.route, datetime(2032, 1, 1, tzinfo=timezone.utc))
+        for text in cards.values():
+            self.assertIn("Before 60 minutes", text)
+            self.assertIn("Three attempts maximum", text)
+            self.assertIn("prior ordinary visit", text)
+        visit = replace(self.ready, minute=59, comments=(OTHER, OPEN))
+        self.assertEqual(decision(self.writer, visit, self.receipt), "finish")
+        self.assertEqual(decision(self.peer, visit, self.receipt), "contribute")
+        for change in [dict(visit=59), dict(run="old"), dict(actor="other"), dict(installation="old"),
+                       dict(written=OTHER, observed=OTHER), dict(observed=OPEN._replace(text="status")),
+                       dict(written=OPEN._replace(id="other")), dict(observed=OPEN._replace(thread="two"))]:
+            with self.subTest(change=change):
+                self.assertEqual(decision(self.writer, visit, replace(self.receipt, **change)), "contribute")
+        for comments in [(OPEN,), (OPEN, INPUT), (OTHER, OPEN)]:
+            self.assertEqual(decision(self.peer, replace(visit, comments=comments)), "contribute")
+            self.assertEqual(decision(self.peer, replace(visit, comments=comments, minute=60)), "finish")
+        self.assertFalse(self.try_send(visit, visit, ANSWER._replace(thread="two"), receipt=self.receipt))
+
+    def test_method_is_not_an_evaluation_or_conclusion(self):
+        # The reviewer labels identical prose against two different briefs.
+        method = Comment(1, "m", "one", "Compare hours, then cost. Confirm both with each venue.")
+        for request, outcome, expected in [("Suggest a method", "method", "quiet"),
+                                           ("Compare two venues", None, "finish")]:
+            signature = digest(dict(self.snapshot, title=request))
+            visit = Visit(62, signature, (OPEN, method._replace(outcome=outcome)))
+            self.assertEqual(decision(dict(self.writer, opening_sha256=signature), visit), expected)
+        for text in ("Received", "We agree. Done."):
+            visit = replace(self.ready, comments=(OPEN, method, INPUT._replace(text=text)))
+            self.assertEqual(decision(self.writer, visit), "finish")
+        for outcome in (ANSWER, BLOCK):
+            self.assertEqual(decision(self.peer, replace(visit, comments=(*visit.comments, outcome))), "quiet")
+
+    def test_solo_work_and_late_reader(self):
+        empty = replace(self.ready, minute=0, comments=())
+        self.assertEqual(decision(self.writer, empty), "open")  # Manual recap alone.
+        lead = replace(empty, minute=15, comments=(OPEN,))
+        self.assertEqual(decision(self.writer, lead, self.receipt), "finish")
+        late = replace(lead, minute=60, comments=(OPEN, ANSWER._replace(minute=15)))
+        self.assertEqual(decision(self.peer, late), "quiet")
+
+    def test_incomplete_opening_or_insufficient_budget_spends_nothing(self):
+        for field in ("title", "project", "body", "notes"):
+            drift = digest({**self.snapshot, field: "altered"})
+            self.assertFalse(self.try_send(replace(self.ready, opening=drift), self.ready))
+        for change in [dict(complete=False), dict(allowed=False), dict(minute=285),
+                       dict(minute=-1), dict(pages=2, remaining=4)]:
+            self.assertFalse(self.try_send(replace(self.ready, **change), self.ready))
+        self.assertFalse(self.try_send(self.ready, self.ready, actor=dict(self.writer, mode="private_draft")))
+        self.assertTrue(self.try_send(replace(self.ready, pages=2, remaining=5),
+                                     replace(self.ready, pages=2, remaining=3)))
+
+    def test_after_reservation_never_retarget_or_retry(self):
+        for change in [dict(comments=(OPEN, ANSWER)), dict(comments=(OPEN, BLOCK)),
+                       dict(comments=(OTHER, OPEN._replace(id="0", thread="new"))),
+                       dict(pages=3, remaining=3), dict(allowed=False), dict(minute=285)]:
+            actor = dict(self.writer, actor=digest(change))
+            self.assertFalse(self.try_send(self.ready, replace(self.ready, **change), actor=actor))
+            self.assertFalse(self.try_send(self.ready, self.ready, actor=actor))
+
+    def test_in_flight_endings_are_preserved(self):
+        for last, expected in [(ANSWER._replace(id="new"), "quiet"), (BLOCK, "conflict")]:
+            before = self.ready
+            for actor, reply in [(self.writer, ANSWER), (self.peer, last)]:
+                self.assertTrue(self.try_send(before, before, reply, actor=dict(actor, run=expected)))
+            complete = replace(before, comments=(*before.comments, ANSWER, last))
+            self.assertEqual(len(complete.comments), 4)
+            for participant in (self.writer, self.peer):
+                self.assertEqual(decision(participant, complete), expected)
+                self.assertFalse(self.try_send(complete, complete, actor=participant))
+
+    def test_distinct_page_and_intent_survive_restart_without_replay(self):
+        for text in ("garden", "train"):
+            self.route = resume_settings()
+            actor = self.card("b")
+            empty = Visit(0, actor["opening_sha256"])
+            intended = OPEN._replace(text=text)
+            self.assertTrue(self.try_send(empty, empty, intended, actor=actor))
+            key = (actor["run"], actor["project"], actor["actor"], 1)
+            intent, author = recover(self.path, key, actor, self.witness)
+            self.assertEqual((intent["text"], author), (text, actor["actor"]))
+            self.assertEqual(readback(intended, intended), "recorded")
+            for observed in (None, intended._replace(text="posted")):
+                self.assertEqual(readback(intended, observed), "uncertain")
+                self.assertFalse(self.try_send(empty, empty, intended, actor=actor))
+
+    def test_overlapping_last_slot_restore_and_missing_witness(self):
+        prior = []
+        prefix = (self.writer["run"], self.writer["project"], self.writer["actor"])
+        for index, comment in enumerate((OPEN, INPUT), 1):
+            visit = replace(self.ready, minute=comment.minute, comments=(OPEN,) if prior else ())
+            self.assertTrue(self.try_send(visit, visit, comment, previous=prior))
+            prior.append(recover(self.path, (*prefix, index), self.writer, self.witness)[0])
+        self.assertFalse(self.try_send(self.ready, self.ready, INPUT, previous=prior))
+        saved = self.path.read_bytes()
+        def finish(_):
+            return self.try_send(self.ready, self.ready, previous=prior)
+        with ThreadPoolExecutor(2) as pool:
+            self.assertCountEqual(pool.map(finish, range(2)), [True, False])
+        third = recover(self.path, (*prefix, 3), self.writer, self.witness)[0]
+        self.assertFalse(self.try_send(self.ready, self.ready, previous=[*prior, third]))
+        self.path.write_bytes(saved)
+        self.assertFalse(finish(None))
+        self.witness_path((*prefix, 1)).unlink()
+        self.assertFalse(finish(None))
+        self.path.unlink()
+        self.assertFalse(finish(None))
+        self.assertFalse(self.path.exists())

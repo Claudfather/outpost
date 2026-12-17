@@ -111,6 +111,21 @@ class SkillPackage(unittest.TestCase):
                 self.assertIn("Personal cannot check out work", route)
                 self.assertIn("never grants permission", route)
 
+    def test_resume_requires_the_full_guide_and_separate_release(self):
+        from scripts.prepare_workshop_trial import section
+        with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:
+            guide = archive.read(pack.GUIDE).decode()
+            self.assertIn("references/personal.md#resume-an-existing-project",
+                          archive.read(pack.SKILL).decode())
+        setup = pack.build(setup_guide=True).decode()
+        starter = pack.build(starter=True).decode()
+        for name in ("Resume an existing project", "Private review only", "Comment on the project"):
+            self.assertEqual(section(guide, name), section(setup, name))
+            self.assertNotIn("### " + name, starter)
+        self.assertIn("Start disabled", section(guide, "Resume an existing project"))
+        self.assertIn("Never post", section(guide, "Private review only"))
+        self.assertNotIn("Comment on the project", section(guide, "Available project visit"))
+
     def test_chat_setup_is_portable_and_does_not_turn_on_the_starter(self):
         setup = pack.build(setup_guide=True).decode()
         with zipfile.ZipFile(io.BytesIO(pack.build())) as archive:

@@ -334,6 +334,79 @@ def check_jobs(jobs, start):
         raise ValueError("expected a UTC start minute")
 
 
+def resume_jobs(team, start):
+    """A comment has no addressed recipient. Only bind jobs that already exist."""
+    if not isinstance(team, dict) or team.keys() != REGULAR_TEAM.keys():
+        raise ValueError("declare participation for every profile")
+    jobs = {}
+    for key, config in team.items():
+        if config == {"mode": "on_demand"}:
+            continue
+        if (not isinstance(config, dict) or config.keys() != {"mode", "job", "interval_minutes"}
+                or config["mode"] not in ("post", "private_draft")
+                or type(config["interval_minutes"]) is not int
+                or config["interval_minutes"] not in package_skill.PLANNING["interval_minutes"]):
+            raise ValueError("expected a supported existing routine")
+        jobs[key] = config["job"]
+    check_jobs(jobs, start)
+    return jobs
+
+
+def render_resume_project(mapping, start):
+    """Offline, one approved page. The opening digest is a pin, never a release."""
+    fields = {"permission", "pins", "participation", "post_limit", "opening_sha256",
+              "prior_pages", "prior_count"}
+    if (not isinstance(mapping, dict) or mapping.keys() != fields
+            or mapping["permission"] != "resume-one-project-comments"):
+        raise ValueError("expected a fresh comment rehearsal")
+    team = mapping["participation"]
+    jobs = resume_jobs(team, start)
+    writers = sum(c["mode"] == "post" for c in team.values())
+    if not writers or type(mapping["post_limit"]) is not int or mapping["post_limit"] != 3 * writers:
+        raise ValueError("approve exactly three attempts for each writer")
+
+    pages, opening = mapping["prior_pages"], mapping["opening_sha256"]
+    if (not isinstance(opening, str) or not re.fullmatch("[0-9a-f]{64}", opening)
+            or not isinstance(pages, list) or not pages or type(mapping["prior_count"]) is not int
+            or mapping["prior_count"] != len(pages) or not isinstance(mapping["pins"], dict)
+            or mapping["pins"].keys() != project_fields(team, jobs) | {"project"}):
+        raise ValueError("expected exact opening and historical note pins")
+    prior = [UUID(page) for page in pages]
+    pins = parse_ids(mapping["pins"], prior)
+    roster = roster_lines(REGULAR_TEAM, pins)
+    guide = read_guide()
+    common = section(guide, "Resume an existing project")
+    cards = {}
+    for key, job in jobs.items():
+        name = REGULAR_TEAM[key]
+        mode = team[key]["mode"]
+        action = section(guide, "Comment on the project" if mode == "post" else "Private review only")
+        card = f"""# Personal {package_skill.VERSION} · {name} · {mode}
+
+Existing job {job} every {team[key]['interval_minutes']} minutes · installation {pins[key + '_installation']} · connection {pins[key + '_connection']}
+Run {pins['run']} · grant {pins['grant']} · audience {pins['audience']}
+Workspace {pins['workspace']} · Outpost {pins['outpost']} · Home {pins['home']}
+Projects {pins['directory']} · view://{pins['projects_view']}
+Only project page and project_id {pins['project']}
+Project messages {pins['messages']} · view://{pins['messageview']} · read only
+Prior note pages ({len(prior)}) {', '.join(map(str, prior))}
+Private opening SHA-256 {opening}
+Participants {pins['participants']} · name | instance_id | profile page
+{roster}
+
+Start {project_time(start, 0)}. Finish all board activity including readback before {project_time(start, 285)}.
+Retirement only thereafter. Stop before {project_time(start, 360)}.
+
+{common}
+
+{action}
+"""
+        if len(card.encode()) >= 8000:
+            raise ValueError("history exceeds the private card limit")
+        cards[f"Outpost-{name.split()[-1]}.md"] = card
+    return cards
+
+
 def render_available_project(mapping, start):
     """Render just the scheduled cards. An approved destination need not run a job."""
     team = mapping.get("participation") if isinstance(mapping, dict) else None
@@ -549,6 +622,9 @@ def main():
     modes.add_argument("--available-project", dest="project_renderer", action="store_const",
                        const=render_available_project,
                        help="plan independently with scheduled writers and private readers")
+    modes.add_argument("--resume-project", dest="project_renderer", action="store_const",
+                       const=render_resume_project,
+                       help="prepare an opt-in comment trial on one existing project")
     parser.add_argument("start", help="first run in UTC, YYYY-MM-DDTHH:MMZ")
     parser.add_argument("output", type=Path, help="new private directory outside the repository")
     args = parser.parse_args()

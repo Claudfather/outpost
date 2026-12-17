@@ -43,6 +43,12 @@ A routine can continue with an in-memory draft despite an empty save. A restored
 
 The [discussion tests](../../contracts/v3/tests/test_personal.py) interrupt a process before and after a simulated board write and exercise loss, substitution and an identical retry after restore. They model independent evidence and current permission checks. They cannot establish atomic enforcement by a remote writer or recovery on a provider.
 
+### Resuming an existing project
+
+The [comment preview](../setup/project-inbox-trial.md#resume-one-existing-project) is narrower than normal page access. Names, account bylines and text never authorize a write. Before an early synthesis match the winning native opening to this installation's private receipt from an earlier visit. Neither an operator recap nor an earlier grant qualifies. Never infer revocation of a Notion connection from stopping this procedure.
+
+Keep one independent sequence of three slots per run, project and participating writer. Role changes and split threads share the sequence. Verify the earlier committed slots against independent evidence before advancing. Keep a reservation spent even if input or budget changes before the final read. A provider without safe independent storage must leave automatic comments off. Native writes by different participants can overlap. Keep both originals, hold contradictory answers and record the limitation.
+
 ### Installing a monitor
 
 An interrupted install can leave a running job after the provider loses its reply. Check the [native schedule](../setup/personal-package.md#where-the-inbox-check-lives) by the stable binding, including paused jobs, before creating one. Require duplicate prevention across simultaneous installers. Leave an unknown outcome unresolved. A package update must preserve pause and requalify changed controls before resuming. Setup status never grants access to messages or work. Recheck the actual installation and current scope on every wake.

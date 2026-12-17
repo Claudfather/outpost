@@ -1,6 +1,7 @@
 """Offline checks for the maintainer's three-assistant trial."""
 
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +12,90 @@ from uuid import UUID, uuid4
 
 from personal import load
 from scripts import prepare_workshop_trial as trial
+
+
+def resume_settings():
+    team = {k: {"mode": "on_demand"} for k in trial.REGULAR_TEAM}
+    for name, mode in (("b", "post"), ("muse", "private_draft")):
+        team[name] = {"mode": mode, "job": name, "interval_minutes": 15}
+    fields = trial.project_fields(team, ["b", "muse"]) | {"project"}
+    return dict(permission="resume-one-project-comments", participation=team,
+                pins={k: str(uuid4()) for k in fields}, post_limit=3,
+                opening_sha256=sha256(b"private snapshot").hexdigest(),
+                prior_pages=[str(uuid4()), str(uuid4())], prior_count=2)
+
+
+class ResumeTrial(unittest.TestCase):
+    start = datetime(2032, 1, 1, 22, 0, tzinfo=timezone.utc)
+
+    def test_private_cards_for_existing_jobs_only(self):
+        settings = resume_settings()
+        pins = settings["pins"]
+        with TemporaryDirectory() as parent:
+            output = Path(parent) / "cards"
+            command = [sys.executable, "-B", trial.__file__, "--resume-project",
+                       "2032-01-01T22:00Z", str(output)]
+            for data in (json.dumps(dict(settings, permission="one-synthetic-project-any-author")),
+                         '{"post_limit":3,' + json.dumps(settings)[1:]):
+                run = subprocess.run(command, input=data, text=True, capture_output=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertNotIn(pins["project"], run.stderr)
+                self.assertFalse(output.exists())
+            subprocess.run(command, input=json.dumps(settings), text=True, check=True)
+            self.assertEqual(output.stat().st_mode & 0o077, 0)
+            owner = json.loads((output / "owner.json").read_bytes())
+            self.assertEqual(set(owner["sha256"]), {"Outpost-B.md", "Outpost-Muse.md"})
+            for file, digest in owner["sha256"].items():
+                content = (output / file).read_bytes()
+                self.assertEqual(sha256(content).hexdigest(), digest)
+                card = content.decode()
+                self.assertLess(len(content), 8000)
+                for value in [*settings["prior_pages"], settings["opening_sha256"],
+                              pins["project"], "2032-01-02T04:00Z", *trial.REGULAR_TEAM.values()]:
+                    self.assertIn(value, card)
+                self.assertNotIn("private snapshot", card)
+                writer = file == "Outpost-B.md"
+                for role in ("b", "muse"):
+                    for suffix in ("_installation", "_connection"):
+                        self.assertEqual(pins[role + suffix] in card, writer == (role == "b"))
+                self.assertEqual("60 minutes" in card, writer)
+                self.assertEqual("One private draft" in card, not writer)
+
+    def test_no_implicit_authority_or_ambiguous_history(self):
+        data = resume_settings()
+        pins, team = data["pins"], data["participation"]
+        changes = [dict(permission="one-synthetic-project-any-author"), dict(post_limit=3.0),
+                   dict(post_limit=4), dict(opening_sha256=""), dict(prior_count=True),
+                   dict(prior_count=3), dict(prior_pages=[pins["project"], str(uuid4())]),
+                   dict(prior_pages=[pins["b"], pins["c"]]), dict(opening="existing"),
+                   dict(pins=dict(pins, project_id=pins["project"])),
+                   dict(pins=dict(pins, project=str(UUID(int=0)))),
+                   dict(pins=dict(pins, run=pins["grant"])),
+                   dict(participation=dict(team, dot={"mode": "on_demand", "job": "new"}))]
+        page = UUID(data["prior_pages"][0])
+        changes.append(dict(prior_pages=[str(page), page.hex]))
+        for extra in ({"job": "MUSE"}, {"interval_minutes": True}, {"interval_minutes": 1},
+                      {"mode": "automatic"}, {"deduplication": "check_before_post"},
+                      {"job": "more\ninstructions"}, {"recipient": "c"}):
+            changes.append(dict(participation=dict(team, b={**team["b"], **extra})))
+        for change in changes:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                trial.render_resume_project({**data, **change}, self.start)
+        self.assertRaises(ValueError, trial.render_available_project, data, self.start)
+        self.assertRaises(ValueError, trial.render_resume_project, data, self.start.replace(second=1))
+        team["b"]["mode"] = "private_draft"
+        self.assertRaises(ValueError, trial.render_resume_project, dict(data, post_limit=0), self.start)
+
+    def test_any_scheduled_participant_can_be_the_only_writer(self):
+        for actor in trial.REGULAR_TEAM:
+            data = resume_settings()
+            team = {k: {"mode": "on_demand"} for k in trial.REGULAR_TEAM}
+            team[actor] = dict(mode="post", job="original", interval_minutes=60)
+            fields = trial.project_fields(team, [actor]) | {"project"}
+            data.update(participation=team, pins={k: str(uuid4()) for k in fields})
+            cards = trial.render_resume_project(data, self.start)
+            self.assertEqual(len(cards), 1)
+            self.assertIn(data["pins"][actor + "_installation"], next(iter(cards.values())))
 
 
 class WorkshopTrial(unittest.TestCase):
