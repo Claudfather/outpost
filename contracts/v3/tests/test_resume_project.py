@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 from installed import digest, initialize, recover
-from resume_project import Comment, Receipt, Visit, attempt, decision, readback
+from resume_project import Comment, Receipt, Visit, attempt, decision
 from test_project_start import ProjectFixture
 from test_workshop_trial import resume_settings, trial
 
@@ -42,9 +42,21 @@ class FollowThrough(ProjectFixture):
                     installation=pins[actor + "_installation"], mode="post",
                     opening_sha256=self.route["opening_sha256"])
 
-    def try_send(self, before, after, comment=ANSWER, *, actor=None, previous=(), receipt=None):
+    def try_send(self, before, after, comment=ANSWER, *, actor=None, previous=(), receipt=None,
+                 simulate=lambda draft: (draft, draft)):
         return attempt(self.path, self.witness, actor or self.writer, previous,
-                       before, after, comment, receipt)
+                       before, after, comment, receipt, simulate)
+
+    def check_slot(self, actor, index, expected="recorded"):
+        key = (actor["run"], actor["project"], actor["actor"], index)
+        intent, author = recover(self.path, key, actor, self.witness)
+        self.assertEqual(author, actor["actor"])
+        result = recover(self.path, (*key, "readback"), intent, self.witness)
+        if expected is None:
+            self.assertIsNone(result)
+        else:
+            self.assertEqual((result[0]["status"], result[1]), (expected, author))
+        return intent
 
     def test_competing_roots_shared_account_and_ordinary_return(self):
         cards = trial.render_resume_project(self.route, datetime(2032, 1, 1, tzinfo=timezone.utc))
@@ -109,13 +121,17 @@ class FollowThrough(ProjectFixture):
     def test_in_flight_endings_are_preserved(self):
         for last, expected in [(ANSWER._replace(id="new"), "quiet"), (BLOCK, "conflict")]:
             before = self.ready
-            for actor, reply in [(self.writer, ANSWER), (self.peer, last)]:
-                self.assertTrue(self.try_send(before, before, reply, actor=dict(actor, run=expected)))
+            actors = [dict(a, run=expected) for a in (self.writer, self.peer)]
+            for actor, reply in zip(actors, (ANSWER, last)):
+                self.assertTrue(self.try_send(before, before, reply, actor=actor))
             complete = replace(before, comments=(*before.comments, ANSWER, last))
             self.assertEqual(len(complete.comments), 4)
-            for participant in (self.writer, self.peer):
+            for participant in actors:
+                prior = self.check_slot(participant, 1)
                 self.assertEqual(decision(participant, complete), expected)
-                self.assertFalse(self.try_send(complete, complete, actor=participant))
+                self.assertFalse(self.try_send(complete, complete, actor=participant, previous=[prior]))
+                key = (expected, participant["project"], participant["actor"], 2)
+                self.assertIsNone(recover(self.path, key, participant, self.witness))
 
     def test_distinct_page_and_intent_survive_restart_without_replay(self):
         for text in ("garden", "train"):
@@ -127,34 +143,43 @@ class FollowThrough(ProjectFixture):
             key = (actor["run"], actor["project"], actor["actor"], 1)
             intent, author = recover(self.path, key, actor, self.witness)
             self.assertEqual((intent["text"], author), (text, actor["actor"]))
-            self.assertEqual(readback(self.path, self.witness, actor, key, intended, intended), "recorded")
+            self.check_slot(actor, 1)
             self.assertFalse(self.try_send(empty, empty, intended, actor=actor))
 
     def test_lost_or_wrong_text_cannot_advance_to_a_new_slot(self):
         for run, saved in (("lost", None), ("wrong", OPEN._replace(text="posted"))):
             actor = dict(self.writer, run=run)
             empty = replace(self.ready, minute=0, comments=())
-            self.assertTrue(self.try_send(empty, empty, OPEN, actor=actor))
+            self.assertTrue(self.try_send(empty, empty, OPEN, actor=actor, simulate=lambda c: (c, saved)))
             key = (run, actor["project"], actor["actor"], 1)
-            intent, _ = recover(self.path, key, actor, self.witness)
-            self.assertEqual(readback(self.path, self.witness, actor, key, OPEN, saved), "uncertain")
+            intent = self.check_slot(actor, 1, "uncertain")
             # A later scan looking correct cannot turn ambiguous evidence into permission.
-            self.assertEqual(readback(self.path, self.witness, actor, key, OPEN, OPEN), "uncertain")
             self.assertFalse(self.try_send(self.ready, self.ready, actor=actor, previous=[intent]))
+            self.check_slot(actor, 1, "uncertain")
             self.assertIsNone(recover(self.path, (*key[:-1], 2), actor, self.witness))
+
+    def test_restart_cannot_credit_a_suppressed_or_interrupted_post(self):
+        def interrupt(_):
+            raise InterruptedError
+        empty = replace(self.ready, minute=0, comments=())
+        with self.assertRaises(InterruptedError):
+            self.try_send(empty, empty, OPEN, simulate=interrupt)
+        self.assertFalse(self.try_send(empty, self.ready, OPEN, actor=self.peer))
+        for actor in (self.writer, self.peer):
+            prior = self.check_slot(actor, 1, None)
+            self.assertFalse(self.try_send(self.ready, self.ready, actor=actor, previous=[prior]))
+            self.check_slot(actor, 1, None)
 
     def test_preserve_history_even_when_both_current_reads_agree(self):
         empty = replace(self.ready, minute=0, comments=())
         self.assertTrue(self.try_send(empty, empty, OPEN))
-        key = (self.writer["run"], self.writer["project"], self.writer["actor"], 1)
-        intent, _ = recover(self.path, key, self.writer, self.witness)
-        self.assertFalse(self.try_send(self.ready, self.ready, previous=[intent]))
-        self.assertEqual(readback(self.path, self.witness, self.writer, key, OPEN, OPEN), "recorded")
+        intent = self.check_slot(self.writer, 1)
         for comments, minute, draft in [((), 15, OPEN), ((OPEN._replace(text="edit"),), 15, INPUT),
                                         ((OPEN,), 0, INPUT)]:
             changed = replace(self.ready, minute=minute, comments=comments)
             self.assertFalse(self.try_send(changed, changed, draft, previous=[intent]))
         missing_peer = replace(self.ready, comments=(OPEN,))
+        self.assertFalse(self.try_send(self.ready, self.ready, None, previous=[intent]))
         self.assertFalse(self.try_send(missing_peer, missing_peer, previous=[intent]))
         self.assertTrue(self.try_send(self.ready, self.ready, previous=[intent]))
 
@@ -180,9 +205,7 @@ class FollowThrough(ProjectFixture):
         for index, comment in enumerate((OPEN, INPUT), 1):
             visit = replace(self.ready, minute=comment.minute, comments=(OPEN,) if prior else ())
             self.assertTrue(self.try_send(visit, visit, comment, previous=prior))
-            key = (*prefix, index)
-            prior.append(recover(self.path, key, self.writer, self.witness)[0])
-            self.assertEqual(readback(self.path, self.witness, self.writer, key, comment, comment), "recorded")
+            prior.append(self.check_slot(self.writer, index))
         self.assertFalse(self.try_send(self.ready, self.ready, INPUT, previous=prior))
         saved = self.path.read_bytes()
         def finish(_):

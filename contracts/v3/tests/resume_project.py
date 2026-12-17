@@ -84,18 +84,10 @@ def observe(path, witness, card, visit):
             and recover(path, key, card, witness) == (observed, actor))
 
 
-def attempt(path, witness, card, previous, before, after, intent=None, receipt=None):
-    """Return send eligibility only. Independent prior receipts are never regenerated."""
+def attempt(path, witness, card, previous, before, after, intent, receipt, simulate):
+    """Return whether a synthetic send was attempted, independently of its disposition."""
     action = decision(card, before, receipt)
-    if action == "hold" or not observe(path, witness, card, before):
-        return False
-    if action in ("quiet", "conflict") or intent is None or len(previous) >= 3:
-        return False
-    if (intent.outcome and action != "finish") or (len(previous) == 2 and not intent.outcome):
-        return False
-    if (action == "open") != intent.root:
-        return False
-    if not intent.root and intent.thread != opening(before).thread:
+    if action == "hold":
         return False
     actor = card["actor"]
     prefix = (card["run"], card["project"], actor)
@@ -110,6 +102,16 @@ def attempt(path, witness, card, previous, before, after, intent=None, receipt=N
         history = [*saved["observed"], proof[0]["comment"]]
         if any(Comment(*item) not in before.comments for item in history):
             return False
+    if not observe(path, witness, card, before):
+        return False
+    if action in ("quiet", "conflict") or intent is None or len(previous) >= 3:
+        return False
+    if (intent.outcome and action != "finish") or (len(previous) == 2 and not intent.outcome):
+        return False
+    if (action == "open") != intent.root:
+        return False
+    if not intent.root and intent.thread != opening(before).thread:
+        return False
     key = (*prefix, len(previous) + 1)
     data = dict(target=intent.thread, text=intent.text, root=intent.root, visit=before.minute,
                 observed=list(map(list, before.comments)))
@@ -118,24 +120,14 @@ def attempt(path, witness, card, previous, before, after, intent=None, receipt=N
     if recover(path, key, card, witness) != (data, actor):
         return False
     current = decision(card, after, receipt, final_read=True)
-    return (current != "hold" and observe(path, witness, card, after)
-            and current == action and before.comments == after.comments)
-
-
-def readback(path, witness, card, key, written, observed):
-    """Only one disposition per slot. Missing or differing native evidence cannot be repaired."""
-    slot = recover(path, key, card, witness)
-    actor = card["actor"]
-    if not slot or slot[1] != actor:
-        return "uncertain"
-    intent = slot[0]
-    confirmed = (written is not None and written == observed
-                 and (written.thread, written.text, written.root) ==
-                 (intent["target"], intent["text"], intent["root"]))
+    if (current == "hold" or not observe(path, witness, card, after)
+            or current != action or before.comments != after.comments):
+        return False
+    # Only this fresh reservation winner can bind the first disposition. A crash
+    # here leaves a spent slot with no evidence and no path to repair it.
+    written, observed = simulate(intent)
+    confirmed = written == observed == intent
     proof = dict(status="recorded" if confirmed else "uncertain",
                  comment=list(observed) if observed else None)
-    marker = (*key, "readback")
-    if (reserve(path, marker, intent, proof, actor, witness) is not True
-            or recover(path, marker, intent, witness) != (proof, actor)):
-        return "uncertain"
-    return proof["status"]
+    reserve(path, (*key, "readback"), data, proof, actor, witness)
+    return True
