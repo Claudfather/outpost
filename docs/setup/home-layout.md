@@ -34,7 +34,17 @@ The setup operator selects the owner's workspace and verifies the selected paren
 2. Use Notion **fetch** on each pinned ID, in the same workspace. In `snapshot.json` store the exact **text field** of each decoded fetch result. Keep the full page wrapper and child tags. The keys are `home`, `tasks_database`, `databases` and `views`. The last two are objects keyed like `tables`. Fetch each inline database by block ID and each saved view separately by `view://<uuid>` to include wrapping. No row queries are needed.
 3. Before a live restore, verify the same audience can see all displayed fields. Resolve missing access, partial reads, unknown blocks outside the activity region, extra views, filters or mismatched sources before proceeding. Do not clear filters to make the check pass. For a new layout on an existing page, the six existing child tags alone are enough. Otherwise preserve everything between the two contracted headings.
 
-The [offline tests](../../contracts/v3/tests/test_home_layout.py) provide synthetic inputs. When editing the contract, keep any replaced managed copy in `previous_blocks` for migration and test both the old and new layout. Run `python3 -B -m unittest discover -s contracts/v3/tests -p test_home_layout.py`.
+### Verify the field map
+
+For each table, take `fields` from the [original private map](../../skills/outpost/references/personal.md#complete-the-private-map). Key it by the complete `collectionProperty://<source>/<key>` of each displayed and sort field. Values contain the approved `name`, `type` and, for relations, `dataSourceUrl`. Older bindings without this map need the original setup evidence before regeneration. Never infer field identity from a matching label.
+
+Add `schemas` to the fresh snapshot, keyed like `tables`. Capture each source's current schema independently. Use Notion `get_version_changes` on the approved `collection://<source>`, then `view_version` at the returned `end_time`. Decode `configuration` and keep only `dataSources["collection://<source>"].schema` for that table. Discard any accompanying rows. A linked block's own version can have an empty schema. Reconcile with the current database fetch and hold on missing evidence or changed IDs, types or relation targets.
+
+### Migrate the layout
+
+The generator recognizes a standalone Projects shortcut to the exact approved database and saved view. It can move the pinned inline Projects block out of the activity region when it stands alone between paragraphs. It leaves owner text out of the connector edits. Stop on ambiguous placement, including nested content.
+
+When changing a heading, append the old pair of activity boundaries to `previous_headings` as `["## What changed", "## Tasks and team"]`. Keep other replaced managed copy in `previous_blocks`. Test both layouts with the [offline fixtures](../../contracts/v3/tests/test_home_layout.py). Run `python3 -B -m unittest discover -s contracts/v3/tests -p test_home_layout.py`.
 
 ## After a restore
 

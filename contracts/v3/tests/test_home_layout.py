@@ -21,16 +21,24 @@ def fixture():
     ids = iter(str(UUID(int=i)) for i in range(1, 30))
     pins = dict(version=1, root=next(ids), home=next(ids), guide=next(ids),
                 tasks_database=next(ids), tables={})
-    snap = dict(databases={}, views={})
+    snap = dict(databases={}, views={}, schemas={})
     children = [f'<page url="{BASE}{pins["guide"]}">\nWelcome guide\n</page>']
     for key, spec in LAYOUT["views"].items():
         block, source, view = next(ids), next(ids), next(ids)
-        pins["tables"][key] = dict(block=block, source=source, view=view)
+        columns = list(dict(spec["columns"]))
+        if "sort" in spec:
+            columns.append(spec["sort"][0])
+        fields = {f"collectionProperty://{source}/key-{i}": {"name": name, "type": "text"}
+                  for i, name in enumerate(columns)}
+        pins["tables"][key] = dict(block=block, source=source, view=view, fields=fields)
+        snap["schemas"][key] = copy.deepcopy(fields)
+        state = dict(url="collection://" + source, schema={v["name"]: v for v in fields.values()})
         children.append(f'<database url="{BASE}{block}" data-source-url="collection://{source}" '
                         'inline="true"></database>')
         snap["databases"][key] = (
             f'<database url="{BASE}{block}" inline="true">\n<parent-page url="{BASE}{pins["home"]}"/>'
-            f'\n<data-source url="collection://{source}">\n<view url="view://{view}">\n</database>')
+            f'\n<data-source url="collection://{source}">\n<data-source-state>\n{json.dumps(state)}'
+            f'\n</data-source-state>\n<view url="view://{view}">\n</database>')
         config = dict(name=spec["name"], type="table", dataSourceUrl="collection://" + source,
                       displayProperties=[k for k, w in spec["columns"]],
                       columnWidths=dict(spec["columns"]), wrapCells=spec["wrap"])
@@ -105,6 +113,69 @@ class HomeLayout(unittest.TestCase):
         self.assertEqual(changes[0]["arguments"]["configure"],
                          'SHOW "Project", "Brief", "Discussion"\nWIDTH "Project" 340, "Brief" 360, "Discussion" 330')
         self.assertEqual(changes[1]["arguments"]["configure"], 'SORT BY "submitted_at_exact" ASC')
+
+    def test_projects_between_private_notes_and_prior_heading_pair(self):
+        _, actions = self.generate()
+        apply_page(self.snap, actions[0]["arguments"])
+        _, refs = home.page_parts(self.snap["home"], LAYOUT, self.pins)
+        layout = copy.deepcopy(LAYOUT)
+        layout["previous_headings"].append([layout["header"][-1], layout["footer"][0]])
+        layout["header"][-1], layout["footer"][0] = "## Activity", "## Team"
+        quote = "An example of ## Tasks and team in a sentence"
+        self.snap["home"] = self.snap["home"].replace(refs["projects"] + "\n\n", "").replace(
+            "## Tasks and team", "\n\n".join([ACTIVITY, refs["projects"], quote, "## Tasks and team"]))
+        result, changes = home.regenerate(layout, self.pins, self.snap)
+        self.assertTrue(result.startswith(refs["projects"]))
+        self.assertIn("\n\n".join(["## Activity", ACTIVITY, quote, "## Team"]), result)
+        self.assertNotIn("private", json.dumps(changes))
+        apply_page(self.snap, changes[0]["arguments"])
+        self.assertEqual(home.regenerate(layout, self.pins, self.snap), (result, []))
+
+    def test_only_migrate_link_to_pinned_projects_view(self):
+        table = self.pins["tables"]["projects"]
+        link = f'[Projects]({BASE}{table["block"]}?v={table["view"]})'
+        self.snap["home"] = self.snap["home"].replace("<content>\n", "<content>\n" + link + "\n\n")
+        result, changes = self.generate()
+        foreign = copy.deepcopy(self.snap)
+        foreign["home"] = foreign["home"].replace(table["view"], self.pins["guide"])
+        with self.assertRaises(home.Hold):
+            home.regenerate(LAYOUT, self.pins, foreign)
+        apply_page(self.snap, changes[0]["arguments"])
+        self.assertEqual(self.generate(), (result, []))
+
+    def test_hold_on_nested_table_or_incomplete_move(self):
+        _, changes = self.generate()
+        apply_page(self.snap, changes[0]["arguments"])
+        _, refs = home.page_parts(self.snap["home"], LAYOUT, self.pins)
+        without = self.snap["home"].replace(refs["projects"] + "\n\n", "")
+        for container in ("<toggle>", '<callout icon="!">', "```md", ""):
+            with self.subTest(container=container):
+                content = container + "\n\n" + refs["projects"] + "\n\n" if container else ""
+                self.snap["home"] = without.replace("## Tasks and team", content + "## Tasks and team")
+                with self.assertRaises(home.Hold):
+                    self.generate()
+
+    def test_same_name_replacement_or_missing_evidence_holds(self):
+        for key, name in [("projects", "Brief"), ("recent_messages", "submitted_at_exact")]:
+            for failure in ("id", "type", "missing", "duplicate", "unbound", "projection"):
+                with self.subTest(key=key, failure=failure):
+                    pins, snapshot = fixture()
+                    schema = snapshot["schemas"][key]
+                    prop = next(k for k, v in schema.items() if v["name"] == name)
+                    if failure == "id":
+                        schema[prop + "new"] = schema.pop(prop)
+                    elif failure == "type":
+                        schema[prop]["type"] = "date"
+                    elif failure == "missing":
+                        del snapshot["schemas"][key]
+                    elif failure == "unbound":
+                        del pins["tables"][key]["fields"][prop]
+                    elif failure == "projection":
+                        snapshot["databases"][key] = snapshot["databases"][key].replace('"text"', '"date"')
+                    else:
+                        schema[prop + "duplicate"] = schema[prop]
+                    with self.assertRaises(home.Hold):
+                        home.regenerate(LAYOUT, pins, snapshot)
 
     def test_reject_rebinding_unknown_content_or_filtered_views(self):
         pins, original = self.pins, self.snap

@@ -65,6 +65,31 @@ def database(text, block, parent, source, view=None):
                 "unexpected Home view")
 
 
+def verify_fields(spec, table, schema, database_text):
+    """Check versioned property identities and the current connector projection."""
+    required = set(dict(spec["columns"]))
+    if "sort" in spec:
+        required.add(spec["sort"][0])
+    prefix = "collectionProperty://" + str(UUID(table["source"])) + "/"
+    fields = table.get("fields", {})
+    require(fields and schema, "capture the private field map and current property IDs")
+    state = parse(one(r"<data-source-state>\n(.*?)\n</data-source-state>", database_text))
+    require(state["url"] == "collection://" + str(UUID(table["source"])), "wrong property source")
+    for key, expected in fields.items():
+        name = expected["name"]
+        target = expected.get("dataSourceUrl")
+        require(key.startswith(prefix) and len(key) > len(prefix)
+                and name in required and expected["type"]
+                and (expected["type"] != "relation" or target)
+                and [k for k, v in schema.items() if v["name"] == name] == [key],
+                "missing, ambiguous or rebound property")
+        for actual in (schema[key], state["schema"].get(name, {})):
+            require(actual.get("name") == name and actual.get("type") == expected["type"]
+                    and actual.get("dataSourceUrl") == target, "property definition changed")
+        required.remove(name)
+    require(not required, "incomplete private field map")
+
+
 def view_change(spec, table, text):
     view_id, data = one(r'<view url="view://([^"]+)">\n(.*?)\n</view>', text)
     actual = parse(data)
@@ -133,28 +158,62 @@ def one_table(pins, block, source):
     raise Hold("foreign or rebound inline table")
 
 
-def shell(layout, refs, body):
+def project_shortcut(block, projects):
+    """Recognize only the old standalone link to the approved saved view."""
+    match = re.fullmatch(r'\[Projects\]\(([^)]+)\)|<mention url="([^"]+)" type="database">Projects</mention>', block)
+    if not match:
+        return False
+    url = match[1] or match[2]
+    target = re.fullmatch(URL + r'\?v=([0-9a-f-]+)', url)
+    return bool(target and uid(target[1]) == uid(projects["block"])
+                and uid(target[2]) == uid(projects["view"]))
+
+
+def at_block_level(before):
+    """Do not extract examples or children inside an owner-authored container."""
+    if any(before.count(fence) % 2 for fence in ("```", "~~~")):
+        return False
+    for tag in ("toggle", "callout", "columns", "column", "table", "synced_block"):
+        if len(re.findall(fr"<{tag}(?:\s|>)", before)) != before.count(f"</{tag}>"):
+            return False
+    return True
+
+
+def shell(layout, refs, body, projects):
     header, footer, previous = [
         [block.format_map(refs) for block in layout[key]]
         for key in ("header", "footer", "previous_blocks")
     ]
     top, bottom = "\n\n".join(header), "\n\n".join(footer)
-    start, end = header[-1], footer[0]
-    known = set(header + footer + previous)
+    boundaries = [(header[-1], footer[0]), *map(tuple, layout["previous_headings"])]
+    headings = {name for pair in boundaries for name in pair}
+    known = set(header + footer + previous) | headings
+    blocks = body.split("\n\n")
+    indices = [i for i, block in enumerate(blocks) if block in headings]
+    updates = []
     # Exact managed blocks only. A partially edited callout may include owner notes.
-    if start not in body and end not in body:
+    if not indices:
         zones = [(body, top + "\n\n" + bottom)]
     else:
-        require(body.count(start) == body.count(end) == 1, "ambiguous activity boundaries")
-        first, sep, rest = body.partition(start)
-        activity, last, tail = rest.partition(end)
-        require(last and activity.startswith("\n") and activity.endswith("\n")
-                and not re.search(r'<(?:page|database)\s', activity), "check activity boundaries")
-        zones = [(last + tail, bottom), (first + sep, top)]
-    updates = []
+        require(tuple(blocks[i] for i in indices) in boundaries, "ambiguous activity boundaries")
+        first, last = indices
+        activity = blocks[first + 1:last]
+        for i, block in enumerate(activity):
+            if not re.search(r'<(?:page|database)\s', block):
+                continue
+            before = "\n\n".join(activity[:i])
+            require(block == refs["projects"] and at_block_level(before),
+                    "check activity boundaries")
+            # Relocate this exact child in the same page request as the header.
+            updates.append({"old_str": block + "\n\n", "new_str": ""})
+        zones = [("\n\n".join(blocks[last:]), bottom), ("\n\n".join(blocks[:first + 1]), top)]
     result = body
+    for edit in updates:
+        require(result.count(edit["old_str"]) == 1, "ambiguous Projects position")
+        result = result.replace(edit["old_str"], edit["new_str"], 1)
     for old, new in zones:
-        require(all(part in known for part in old.split("\n\n")), "unmanaged content outside activity")
+        require(all(part in known or project_shortcut(part, projects) for part in old.split("\n\n")),
+                "unmanaged content outside activity")
         if old != new:
             require(result.count(old) == 1, "ambiguous page update")
             updates.append({"old_str": old, "new_str": new})
@@ -174,10 +233,11 @@ def regenerate(layout, pins, snapshot):
         table = pins["tables"][key]
         database(snapshot["databases"][key], table["block"], pins["home"],
                  table["source"], table["view"])
+        verify_fields(spec, table, snapshot.get("schemas", {}).get(key), snapshot["databases"][key])
         change = view_change(spec, table, snapshot["views"][key])
         if change:
             actions.append({"view": key, "arguments": change})
-    rendered, updates = shell(layout, refs, body)
+    rendered, updates = shell(layout, refs, body, pins["tables"]["projects"])
     if updates:
         actions.append({"page": "home", "arguments": {
             "page_id": uid(pins["home"]), "command": "update_content", "content_updates": updates}})
