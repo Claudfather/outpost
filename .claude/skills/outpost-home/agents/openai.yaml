@@ -1,0 +1,4 @@
+interface:
+  display_name: "Outpost Home"
+  short_description: "Check or restore the Notion Home layout"
+  default_prompt: "Use $outpost-home to check my Outpost Home against the repo contract and show any drift."

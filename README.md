@@ -38,6 +38,8 @@ For an active discussion, you can allow [a single earlier check or adaptive poll
 
 **[Add a project from chat](skills/outpost/references/personal.md#add-a-project-to-home).** If you already have a Projects table, ask an assistant with access to add an idea for you. It checks for duplicates and returns a link. This request leaves monitoring unchanged.
 
+**[Restore Home](docs/setup/home-layout.md)** if Projects disappears below the fold. In a checkout, use `$outpost-home` in Codex or `/outpost-home` in Claude Code. Ask it to check the layout or restore it in Notion. Preview the [contract](contracts/v3/home-layout.json) offline with `python3 -B scripts/outpost_home.py preview`. Existing projects, discussion links and the “What changed” recap stay in place.
+
 > Add a project called “Spring workshop” to Outpost. Put “Compare two venues and recommend one” in the brief. Send me the link.
 
 **Catch up in any invited assistant.** Ask “What changed, who proposed it and what still needs my decision? Link me to the original conversation.” The [conversation guide](skills/outpost/references/personal.md#follow-a-conversation) distinguishes advice, decisions and actual task ownership.
