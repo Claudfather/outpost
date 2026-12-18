@@ -35,6 +35,7 @@ class Visit:
     complete: bool = True
     pages: int = 1
     remaining: int = 10
+    wake: str | None = None  # Independent provider occurrence, required to send.
 
 
 def readable(card, visit):
@@ -59,7 +60,7 @@ def decision(card, visit, receipt=None):
         return "hold"
     if visit.minute >= first.minute + 60:
         return "finish"
-    if (receipt and 0 <= receipt.visit == first.minute < visit.minute
+    if (receipt and 0 <= receipt.visit <= first.minute < visit.minute
             and receipt.written == receipt.observed == first
             and (receipt.run, receipt.actor, receipt.installation) ==
             (card["run"], card["actor"], card["installation"])):
@@ -106,11 +107,12 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
             # A fresh scan can witness history, never repair a missing disposition.
             can_advance = False
             continue
-        if saved["visit"] >= before.minute:
+        comment = Comment(*proof[0]["comment"])
+        if (comment.minute >= before.minute or saved["visit"] > comment.minute
+                or not saved.get("wake") or saved["wake"] == before.wake):
             can_advance = False
         if saved["root"]:
-            comment = Comment(*proof[0]["comment"])
-            if (not comment.root or comment.minute != saved["visit"]
+            if (not comment.root
                     or (comment.thread, comment.text) != (saved["target"], saved["text"])):
                 return False
             verified_opening = Receipt(card["run"], actor, card["installation"],
@@ -121,7 +123,8 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
     if not observe(path, witness, card, before) or not can_advance:
         return False
     # Allow for the first scan, pre-send scan and one readback before reserving.
-    if intent is None or len(previous) >= 3 or before.remaining < 2 * before.pages + 1:
+    if (intent is None or not before.wake or len(previous) >= 3
+            or before.remaining < 2 * before.pages + 1):
         return False
     # Caller testimony alone cannot authorize an early finish. Both the opening
     # reservation and its confirmed native disposition must survive recovery.
@@ -132,12 +135,13 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
         return False
     if (intent.outcome and action != "finish") or (len(previous) == 2 and not intent.outcome):
         return False
-    if (action == "open") != intent.root or (intent.root and intent.minute != before.minute):
+    if (action == "open") != intent.root:
         return False
     if not intent.root and intent.thread != opening(before).thread:
         return False
     key = (*prefix, len(previous) + 1)
     data = dict(target=intent.thread, text=intent.text, root=intent.root, visit=before.minute,
+                wake=before.wake,
                 observed=list(map(list, before.comments)))
     if reserve(path, key, card, data, actor, witness) is not True:
         return False
@@ -146,12 +150,17 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
     if not readable(card, after) or not observe(path, witness, card, after):
         return False
     if (after.remaining < after.pages + 1 or before.comments != after.comments
-            or after.minute < before.minute or decision(card, after, verified_opening) != action):
+            or after.wake != before.wake or after.minute < before.minute
+            or decision(card, after, verified_opening) != action):
         return False
     # Only this fresh reservation winner can bind the first disposition. A crash
     # here leaves a spent slot with no evidence and no path to repair it.
     written, observed = simulate(intent)
-    confirmed = written == observed == intent
+    # The server assigns comment identity and creation time after the last scan.
+    confirmed = (isinstance(written, Comment) and written == observed and bool(written.id)
+                 and after.minute <= written.minute < 285
+                 and (written.thread, written.text, written.root) ==
+                 (intent.thread, intent.text, intent.root))
     proof = dict(status="recorded" if confirmed else "uncertain",
                  comment=list(observed) if observed else None)
     reserve(path, (*key, "readback"), data, proof, actor, witness)

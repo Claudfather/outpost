@@ -46,6 +46,10 @@ class FollowThrough(ProjectFixture):
 
     def try_send(self, before, after, comment=ANSWER, *, actor=None, previous=(), receipt=None,
                  simulate=lambda draft: (draft, draft)):
+        # A fixture call models one occurrence. Explicit IDs exercise rescans.
+        if before.wake is None and after.wake is None:
+            before = replace(before, wake=f"fixture-{before.minute}")
+            after = replace(after, wake=before.wake)
         return attempt(self.path, self.witness, actor or self.writer, previous,
                        before, after, comment, receipt, simulate)
 
@@ -112,12 +116,32 @@ class FollowThrough(ProjectFixture):
             self.assertFalse(self.try_send(visit, visit, answer, actor=dict(self.writer, project=f"test{minute}"),
                                            receipt=supplied, simulate=self.fail))
         empty = replace(self.ready, minute=0, comments=())
-        self.assertFalse(self.try_send(empty, empty, OPEN._replace(minute=15), simulate=self.fail))
         self.assertTrue(self.try_send(empty, empty, OPEN))
         prior = [self.check_slot(self.writer, 1)]
         returned = replace(self.ready, minute=15, comments=(OPEN,))
         self.assertTrue(self.try_send(returned, returned, answer, previous=prior))
         self.check_slot(self.writer, 2)
+
+    def test_no_send_without_provider_occurrence(self):
+        self.assertFalse(attempt(self.path, self.witness, self.writer, (), self.ready,
+                                 self.ready, ANSWER, None, self.fail))
+
+    def test_opening_crosses_a_minute_and_still_requires_a_new_wake(self):
+        before = replace(self.ready, minute=0, comments=(), wake="first")
+        final = replace(before, minute=1)
+        root = OPEN._replace(minute=2, id="server-id")
+        self.assertTrue(self.try_send(before, final, OPEN, simulate=lambda _: (root, root)))
+        prior = [self.check_slot(self.writer, 1)]
+        same = replace(final, minute=3, comments=(root,))
+        self.assertFalse(self.try_send(same, same, ANSWER, previous=prior, simulate=self.fail))
+        later = replace(same, minute=15, wake="second")
+        self.assertTrue(self.try_send(later, later, ANSWER._replace(minute=15), previous=prior))
+        self.check_slot(self.writer, 2)
+
+    def test_server_time_before_final_reread_is_uncertain(self):
+        before = replace(self.ready, minute=0, comments=())
+        self.assertTrue(self.try_send(before, replace(before, minute=1), OPEN))
+        self.check_slot(self.writer, 1, "uncertain")
 
     def test_incomplete_opening_or_insufficient_budget_spends_nothing(self):
         for field in ("title", "project", "body", "notes"):
