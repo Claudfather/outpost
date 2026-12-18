@@ -30,7 +30,7 @@ For the owner, add a harmless example under Projects only after the installer co
 
 ### Prepare an independent preview
 
-Use a reviewed 0.10.x checkout and the [full guide](../../skills/outpost/references/personal.md#plan-with-whoever-is-available). Pin the exact revision and package digest. Keep older guides, disabled jobs, holds and rollback copies intact. No automatic minor upgrade. Use fresh private settings outside Git. The renderer creates files only.
+Use the reviewed 0.11.1 checkout and its [full guide](../../skills/outpost/references/personal.md#plan-with-whoever-is-available) for a new preview. Earlier 0.10.x trials retain their own pinned instructions. Pin the exact revision and package digest. Keep older guides, disabled jobs, holds and rollback copies intact. No automatic minor upgrade. Use fresh private settings outside Git. The renderer creates files only.
 
 1. Use the same `permission` and public `pins` as the [strict exercise](#prepare-without-prompting-the-team). Include every approved public address on this discussion. A single writer needs only a distinct receiving profile. Keep absent profiles on the assessment checklist without inventing addresses. Include `_installation` and `_connection` only for scheduled readers. Use new run and grant UUIDs. Do not supply a project ID, title, organizer or topic.
 2. Set `participation` to a map with one entry per included profile. Set `post_limit` to exactly twice the number of writers. These two fields replace `jobs`, `organizer` and the strict budget. Require distinct private job names using the same syntax as the strict exercise. A destination needs current receive permission. No recipient job is required.
