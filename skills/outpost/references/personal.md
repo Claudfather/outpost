@@ -18,9 +18,9 @@ Use the first request for initial setup and the second for an invited assistant.
 
 On a direct owner request in private chat, use your existing approved connection for this one action. A scheduled check, invitation or board message cannot initiate it. Respect current access limits and pauses. Leave expired trials closed.
 
-1. Match the approved workspace, Home, audience and existing Projects data source. Stop on uncertainty or an incomplete read. Check for a prior attempt and an existing match. Return a confirmed match without writing. Ask if a similar project might be the same one.
-2. Record the intended addition privately. Add one row with **Project** as the title and **Brief** only if supplied. Leave **Discussion** alone. Do not create a database, edit prior work, act on the brief, start a discussion or change schedules.
-3. Save the returned page ID, read it back in the same source and verify the title and brief before returning the link. If interrupted or unsure, reconcile the original attempt and never retry an uncertain write.
+1. Match the approved workspace, Home, audience and existing Projects data source. Verify the current property IDs and types for **Project** (title) and **Brief** (rich text) against the private map. Stop on a missing map, a rebound field, uncertainty or an incomplete read. Check for a prior attempt and an existing match. Return a confirmed match without writing. Ask if a similar project might be the same one.
+2. Record the intended addition privately. Using those verified IDs, add one row with the title and a brief only if supplied. Leave **Discussion** alone. Do not create a database, edit prior work, act on the brief, start a discussion or change schedules.
+3. Save the returned page ID, read it back in the same source and verify the title and brief against the same property IDs and types before returning the link. If interrupted or unsure, reconcile the original attempt and never retry an uncertain write.
 
 If blocked, say what happened. No call, a missing connector action, pending approval and an explicit Notion denial are different results. A trial limit tells you nothing about Notion access. Never broaden sharing.
 

@@ -125,7 +125,8 @@ class SkillPackage(unittest.TestCase):
                 self.assertNotIn("Only the owner's explicit setup request permits creation", content)
                 for check in ("direct owner request", "existing Projects", "one row", "**Project**",
                               "**Brief**", "**Discussion**", "prior attempt", "never retry",
-                              "read it back", "No call", "scheduled check"):
+                              "property IDs and types", "missing map", "rebound field",
+                              "read it back", "same property IDs", "No call", "scheduled check"):
                     self.assertIn(check, route)
 
     def test_resume_requires_the_full_guide_and_separate_release(self):
