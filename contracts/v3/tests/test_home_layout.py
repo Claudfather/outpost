@@ -21,7 +21,7 @@ def fixture():
     ids = iter(str(UUID(int=i)) for i in range(1, 30))
     pins = dict(version=1, root=next(ids), home=next(ids), guide=next(ids),
                 tasks_database=next(ids), tables={})
-    snap = dict(databases={}, views={}, schemas={})
+    snap = dict(complete=True, databases={}, views={}, schemas={})
     children = [f'<page url="{BASE}{pins["guide"]}">\nWelcome guide\n</page>']
     for key, spec in LAYOUT["views"].items():
         block, source, view = next(ids), next(ids), next(ids)
@@ -84,6 +84,20 @@ class HomeLayout(unittest.TestCase):
         self.assertLess(rendered.index("## What changed"), rendered.index("## Tasks and team"))
         self.assertEqual(LAYOUT["views"]["projects"]["columns"][0][0], "Project")
         self.assertFalse(LAYOUT["views"]["projects"]["wrap"])
+
+    def test_complete_capture_required_even_for_matching_display(self):
+        _, changes = self.generate()
+        apply_page(self.snap, changes[0]["arguments"])
+        for evidence in (None, False, "true", 1):
+            with self.subTest(evidence=evidence), self.assertRaises(home.Hold):
+                self.snap.pop("complete", None)
+                if evidence is not None:
+                    self.snap["complete"] = evidence
+                self.generate()
+        self.snap["complete"] = True
+        self.snap["home"] = self.snap["home"].replace("## What changed", "## What changed\n\n<unknown />")
+        with self.assertRaises(home.Hold):
+            self.generate()
 
     def test_buried_projects_and_tall_rows_with_interrupted_restore(self):
         body, refs = home.page_parts(self.snap["home"], LAYOUT, self.pins)

@@ -225,6 +225,8 @@ def shell(layout, refs, body, projects):
 
 def regenerate(layout, pins, snapshot):
     validate_binding(layout, pins)
+    require(snapshot.get("complete") is True, "confirm complete connector responses before checking Home")
+    require(not re.search(r"<(?:unknown|truncated)\b", snapshot["home"]), "incomplete Home content")
     body, refs = page_parts(snapshot["home"], layout, pins)
     database(snapshot["tasks_database"], pins["tasks_database"], pins["guide"],
              pins["tables"]["tasks"]["source"])

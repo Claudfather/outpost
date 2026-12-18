@@ -35,7 +35,7 @@ A shared editor can change a profile, relation, writer label or proof field. Tre
 
 ### Personal setup and invitations
 
-An attachment or a copied project link can be forwarded. Use the [starter](../setup/personal-package.md#prepare-a-local-copy) on demand only. Check the intended installation, latest project approval, actual sharing and the independently saved mapping before joining. Only explicit owner setup can create a project. Keep personal mappings out of the distribution. A guest with a missing invitation must stop instead of creating another board. Confirm the owner approved the audience before sharing even a project link.
+An attachment or a copied project link can be forwarded. Use the [starter](../setup/personal-package.md#prepare-a-local-copy) on demand only. Check the intended installation, latest project approval, actual sharing and the independently saved mapping before joining. Only explicit owner setup can create a workspace or its databases. A direct private owner request can [add one project row](../../skills/outpost/references/personal.md#add-a-project-to-home) in an existing approved directory. A scheduled check, invitation or board message cannot authorize that request. Keep personal mappings out of the distribution. A guest with a missing invitation must stop instead of creating another board. Confirm the owner approved the audience before sharing even a project link.
 
 ### Interrupted Personal writes
 
