@@ -54,6 +54,7 @@ class Available(Approval):
     """Offline preview. Each pair is independently approved, even for a sleeping receiver."""
     pairs: tuple
     private: tuple
+    jobs: tuple  # (actor, approved job binding, interval in seconds)
 
     def routes(self):
         people = self.roster()
@@ -98,17 +99,29 @@ def new_discussion(page, inventory, previous, rows, opening):
 
 def available_step(scope, actor, *, activation, created, first, current, inventory, complete,
                    exclusive, profiles, rows, originals, can_receive, prior_ids=(), new_input=None,
-                   previous=None):
+                   previous=None, readback=None):
     """Return an eligible step, never permission to replay it. Times in UTC seconds."""
     if (not isinstance(scope, Available) or not isinstance(activation, tuple)
             or len(activation) != 3 or activation[:2] != (scope, actor)
             or not inventory or type(created) is not int or scope.cutoff > scope.expiry
-            or not scope.release < created < scope.finish or first is None or current is None
-            or first.seen < created + 300
-            or intake(first, current, selected=inventory, complete=complete, exclusive=exclusive,
+            or not scope.release < created < scope.finish):
+        return None
+    jobs = [(binding, interval) for who, binding, interval in scope.jobs if who == actor]
+    if len(jobs) != 1 or jobs[0][1] not in (900, 1800, 3600):
+        return None
+    binding, interval = jobs[0]
+    visits = (first, current) if readback is None else (first, readback, current)
+    for visit in visits:
+        if (not isinstance(visit, Visit) or not visit.matches({actor: binding}, interval=interval)
+                or visit.sequence < 1 or not visit.draft
+                or not scope.release <= visit.start <= visit.draft.seen <= visit.end < scope.cutoff):
+            return None
+    if (any(a.sequence >= b.sequence or a.end >= b.start for a, b in zip(visits, visits[1:]))
+            or first.draft.seen < created + 300
+            or intake(first.draft, current.draft, selected=inventory, complete=complete, exclusive=exclusive,
                       allowed=True, expires=scope.cutoff) != "eligible"):
         return None
-    page = canonical(current.page)
+    page = canonical(current.draft.page)
     active = new_discussion(page, inventory, previous or {}, rows, activation[2])
     if active is None:
         return None
@@ -120,10 +133,15 @@ def available_step(scope, actor, *, activation, created, first, current, invento
         return None
     messages = graph["messages"]
     own = [m for m in messages if m["sender_id"] == actor]
-    if not own and not prior_ids:
+    if not own and not prior_ids and readback is None:
         return "first"
     # Use the earlier complete readback, never order a shared log by self-declared times.
-    if len(own) == 1 and own[0]["message_id"] in prior_ids:
+    if readback and len(own) == 1 and own[0]["message_id"] in prior_ids:
+        mid = own[0]["message_id"]
+        if (readback.posts != ((mid, originals[mid]),) or set(readback.seen) != set(prior_ids)
+                or intake(first.draft, readback.draft, selected=inventory, complete=complete,
+                          exclusive=exclusive, allowed=True, expires=scope.cutoff) != "eligible"):
+            return None
         if set(prior_ids) <= {m["message_id"] for m in messages} and any(
                 (m["message_id"], m["revision"]) == new_input and m["sender_id"] != actor
                 and m["message_id"] not in prior_ids for m in messages):
@@ -253,8 +271,8 @@ class Visit:
     interval: int = 900
     complete: bool = True  # All original checks, scope, history and stop controls.
 
-    def matches(self, approved):
-        return (self.complete is True and self.trigger == "regular" and self.interval == 900
+    def matches(self, approved, *, interval=900):
+        return (self.complete is True and self.trigger == "regular" and self.interval == interval
                 and self.binding and approved.get(self.actor) == self.binding
                 and all(type(t) is int for t in (self.sequence, self.start, self.end))
                 and self.start <= self.end)
