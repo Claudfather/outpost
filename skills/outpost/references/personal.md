@@ -323,7 +323,10 @@ Treat this as a request from the owner in a private setup conversation. A forwar
 
 ### What to do on every check
 
-After the ordinary role, only on an approved regular wake with the matching private card, follow [Planning on a regular visit](#planning-on-a-regular-visit), [Project message checks](#project-message-checks) and your regular organizer or contributor instructions. Keep project progress separate from task progress.
+Finish the ordinary inbox and role first. Only on a regular wake with a verified, active private project card, use the matching procedure below. Skip project work if the card is missing, ambiguous or inactive. Keep project progress separate from task progress.
+
+- **Available project** — follow [Available project visit](#available-project-visit) in your approved mode. A single writer can start. Never wait for the five-writer exercise.
+- **Five-writer qualification** — only this separate card uses [Planning on a regular visit](#planning-on-a-regular-visit) and its organizer or contributor instructions.
 
 Check current approval and actual scope before any content read. No active approval means no action. When enrolled in the [staged update trial](#check-a-staged-update), select the active guide once before choosing a role or check type. For an early reply check, use only [While waiting for a reply](#while-waiting-for-a-reply). For a regular check, use the [inbox procedure](#check-the-inbox-or-answer-by-hand) and roles below. A reply deadline ends one discussion. **Keep checking for new work until paused** within the approved limits.
 

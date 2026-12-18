@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from installed import digest, initialize
-from project_start import Available, available_step, opening_snapshot, save_once, step_key
+from project_start import Available, Visit, available_step, opening_snapshot, save_once, step_key
 from test_project_cards import regular_settings, trial, pack
 from test_project_start import ProjectFixture, fresh
 from skills.outpost.scripts.update import check_patch
@@ -182,7 +182,14 @@ class AvailableVisits(ProjectFixture):
         configs = self.setup["participation"]
         pairs = tuple((pins[k], pins[c["recipient"]]) for k, c in configs.items() if c["mode"] == "post")
         private = tuple(pins[k] for k, c in configs.items() if c["mode"] == "private_draft")
-        self.scope = Available(**vars(self.scope), pairs=pairs, private=private)
+        jobs = tuple((pins[k], digest([pins, rule]), 60 * rule["interval_minutes"])
+                     for k, rule in configs.items() if rule["mode"] != "on_demand")
+        self.scope = Available(**vars(self.scope), pairs=pairs, private=private, jobs=jobs)
+
+    def wake(self, actor, sequence, draft):
+        binding, interval = next(((b, t) for a, b, t in self.scope.jobs if a == actor), ("", 900))
+        return Visit(actor, binding, sequence, draft.seen, draft.seen + 2,
+                     draft=draft, interval=interval)
 
     def step(self, actor, **kwargs):
         args = dict(activation=(self.scope, actor, "empty opening"), created=120,
@@ -190,7 +197,27 @@ class AvailableVisits(ProjectFixture):
                     complete=True, exclusive=True, profiles=self.profiles, rows=self.rows,
                     originals={r["message"]["message_id"]: digest(r) for r in self.rows},
                     can_receive={self.b: True})
-        return available_step(self.scope, actor, **{**args, **kwargs})
+        args.update(kwargs)
+        for i, key in enumerate(("first", "current"), 1):
+            if isinstance(args[key], type(self.first)):
+                args[key] = self.wake(actor, i, args[key])
+        return available_step(self.scope, actor, **args)
+
+    def test_regular_job_and_separate_occurrences_required(self):
+        latest = self.wake(self.c, 2, self.current)
+        for change in (dict(sequence=1), dict(start=self.first.seen), dict(actor=self.muse),
+                       dict(binding="different job"), dict(interval=1800), dict(trigger="manual"),
+                       dict(complete=False)):
+            with self.subTest(change=change):
+                self.assertIsNone(self.step(self.c, current=replace(latest, **change)))
+
+    def follow_up(self, first, other):
+        own = first["message"]["message_id"]
+        readback = replace(self.wake(self.c, 2, self.current), seen=(own,),
+                           posts=((own, digest(first)),))
+        later = self.wake(self.c, 3, replace(self.current, seen=self.current.seen + 900))
+        return dict(prior_ids=[own], new_input=(other["message"]["message_id"], 1),
+                    readback=readback, current=later)
 
     def test_no_organizer_or_peer_receipt_and_no_implicit_draft_escalation(self):
         self.assertEqual(self.step(self.c), "first")
@@ -258,9 +285,17 @@ class AvailableVisits(ProjectFixture):
         self.assert_roundtrip(self.project(self.rows, synthetic=True))
         self.assertIsNone(self.step(self.c, prior_ids=prior, new_input=(new, 2)))
         self.assertIsNone(self.step(self.c, prior_ids=prior + [new], new_input=(new, 1)))
-        self.assertEqual(self.step(self.c, prior_ids=prior, new_input=(new, 1)), "follow-up")
-        self.rows.append(self.make_row("note", self.c, self.b))
+        args = self.follow_up(first, other)
+        self.assertEqual(self.step(self.c, **args), "follow-up")
+        self.assertIsNone(self.step(self.c, **dict(args, current=args["readback"])))
+        for change in (dict(posts=()), dict(seen=(new,)), dict(binding="wrong job"),
+                       dict(posts=((prior[0], "wrong digest"),)), dict(sequence=3)):
+            readback = replace(args["readback"], **change)
+            self.assertIsNone(self.step(self.c, **dict(args, readback=readback)))
+        self.assertIsNone(self.step(self.c, **dict(args, new_input=(new, 2))))
         self.assertIsNone(self.step(self.c, prior_ids=prior, new_input=(new, 1)))
+        self.rows.append(self.make_row("note", self.c, self.b))
+        self.assertIsNone(self.step(self.c, **args))
         self.assertRaises(ValueError, self.step, self.c, originals={})
         self.rows.append(self.make_row("note", self.c, self.b))
         self.assertRaises(ValueError, self.step, self.c)
@@ -273,8 +308,7 @@ class AvailableVisits(ProjectFixture):
         self.rows.append(first)
         other = self.make_row("note", self.muse, self.b)
         self.rows.append(other)
-        step = self.step(self.c, prior_ids=[first["message"]["message_id"]],
-                         new_input=(other["message"]["message_id"], 1))
+        step = self.step(self.c, **self.follow_up(first, other))
         self.assertEqual(step, "follow-up")
         key = (self.first.page, self.c, step)
         intent = self.make_row("note", self.c, self.b)
