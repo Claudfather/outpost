@@ -16,6 +16,11 @@ class Comment(NamedTuple):
     outcome: str | None = None
 
 
+class NativeResult(NamedTuple):
+    project: str
+    comment: Comment
+
+
 @dataclass(frozen=True)
 class Receipt:
     run: str
@@ -112,8 +117,8 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
                 or not saved.get("wake") or saved["wake"] == before.wake):
             can_advance = False
         if saved["root"]:
-            if (not comment.root
-                    or (comment.thread, comment.text) != (saved["target"], saved["text"])):
+            if (not comment.root or not comment.thread or saved["target"] != card["project"]
+                    or comment.text != saved["text"]):
                 return False
             verified_opening = Receipt(card["run"], actor, card["installation"],
                                        saved["visit"], comment, comment)
@@ -140,7 +145,8 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
     if not intent.root and intent.thread != opening(before).thread:
         return False
     key = (*prefix, len(previous) + 1)
-    data = dict(target=intent.thread, text=intent.text, root=intent.root, visit=before.minute,
+    target = card["project"] if intent.root else opening(before).thread
+    data = dict(target=target, text=intent.text, root=intent.root, visit=before.minute,
                 wake=before.wake,
                 observed=list(map(list, before.comments)))
     if reserve(path, key, card, data, actor, witness) is not True:
@@ -156,12 +162,17 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
     # Only this fresh reservation winner can bind the first disposition. A crash
     # here leaves a spent slot with no evidence and no path to repair it.
     written, observed = simulate(intent)
-    # The server assigns comment identity and creation time after the last scan.
-    confirmed = (isinstance(written, Comment) and written == observed and bool(written.id)
-                 and after.minute <= written.minute < 285
-                 and (written.thread, written.text, written.root) ==
-                 (intent.thread, intent.text, intent.root))
+    # A new root gets its discussion ID from the server. Replies already have
+    # a target. In both cases verify the page, fresh native ID and exact body.
+    comment = observed.comment if isinstance(observed, NativeResult) else None
+    confirmed = (isinstance(written, NativeResult) and written == observed
+                 and written.project == card["project"] and isinstance(comment, Comment)
+                 and bool(comment.id) and bool(comment.thread)
+                 and all(c.id != comment.id for c in after.comments)
+                 and after.minute <= comment.minute < 285
+                 and (comment.text, comment.root) == (data["text"], data["root"])
+                 and (comment.root or comment.thread == target))
     proof = dict(status="recorded" if confirmed else "uncertain",
-                 comment=list(observed) if observed else None)
+                 comment=list(comment) if isinstance(comment, Comment) else None)
     reserve(path, (*key, "readback"), data, proof, actor, witness)
     return True

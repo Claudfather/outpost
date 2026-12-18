@@ -7,7 +7,7 @@ from threading import Barrier, Lock
 from unittest.mock import patch
 
 from installed import digest, initialize, recover, reserve
-from resume_project import Comment, Receipt, Visit, attempt, decision, observe
+from resume_project import Comment, NativeResult, Receipt, Visit, attempt, decision, observe
 from test_project_start import ProjectFixture
 from test_workshop_trial import resume_settings, trial
 
@@ -50,8 +50,12 @@ class FollowThrough(ProjectFixture):
         if before.wake is None and after.wake is None:
             before = replace(before, wake=f"fixture-{before.minute}")
             after = replace(after, wake=before.wake)
-        return attempt(self.path, self.witness, actor or self.writer, previous,
-                       before, after, comment, receipt, simulate)
+        card = actor or self.writer
+        def native(draft):
+            return tuple(NativeResult(card["project"], c) if isinstance(c, Comment) else c
+                         for c in simulate(draft))
+        return attempt(self.path, self.witness, card, previous,
+                       before, after, comment, receipt, native)
 
     def check_slot(self, actor, index, expected="recorded"):
         key = (actor["run"], actor["project"], actor["actor"], index)
@@ -129,14 +133,31 @@ class FollowThrough(ProjectFixture):
     def test_opening_crosses_a_minute_and_still_requires_a_new_wake(self):
         before = replace(self.ready, minute=0, comments=(), wake="first")
         final = replace(before, minute=1)
-        root = OPEN._replace(minute=2, id="server-id")
-        self.assertTrue(self.try_send(before, final, OPEN, simulate=lambda _: (root, root)))
+        root = OPEN._replace(minute=2, id="server-id", thread="new-discussion")
+        self.assertTrue(self.try_send(before, final, OPEN._replace(id="", thread=""),
+                                      simulate=lambda _: (root, root)))
         prior = [self.check_slot(self.writer, 1)]
+        self.assertEqual(prior[0]["target"], self.writer["project"])
         same = replace(final, minute=3, comments=(root,))
-        self.assertFalse(self.try_send(same, same, ANSWER, previous=prior, simulate=self.fail))
+        answer = ANSWER._replace(minute=15, thread=root.thread)
+        self.assertFalse(self.try_send(same, same, answer, previous=prior, simulate=self.fail))
         later = replace(same, minute=15, wake="second")
-        self.assertTrue(self.try_send(later, later, ANSWER._replace(minute=15), previous=prior))
-        self.check_slot(self.writer, 2)
+        self.assertFalse(self.try_send(later, later, ANSWER, previous=prior, simulate=self.fail))
+        self.assertTrue(self.try_send(later, later, answer, previous=prior))
+        self.assertEqual(self.check_slot(self.writer, 2)["target"], root.thread)
+
+    def test_native_result_must_be_new_and_on_the_right_project_and_thread(self):
+        foreign = NativeResult("other-page", ANSWER)
+        for index, reply in enumerate((ANSWER._replace(id=INPUT.id), ANSWER._replace(thread="other"),
+                                       foreign, ANSWER._replace(id=""))):
+            actor = dict(self.writer, run=f"test-{index}")
+            self.assertTrue(self.try_send(self.ready, self.ready, actor=actor,
+                                          simulate=lambda _: (reply, reply)))
+            self.check_slot(actor, 1, "uncertain")
+        empty = replace(self.ready, minute=0, comments=())
+        wrong = NativeResult("other-page", OPEN)
+        self.assertTrue(self.try_send(empty, empty, OPEN, simulate=lambda _: (wrong, wrong)))
+        self.check_slot(self.writer, 1, "uncertain")
 
     def test_server_time_before_final_reread_is_uncertain(self):
         before = replace(self.ready, minute=0, comments=())
