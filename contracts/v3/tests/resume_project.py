@@ -59,7 +59,8 @@ def decision(card, visit, receipt=None):
         return "hold"
     if visit.minute >= first.minute + 60:
         return "finish"
-    if (receipt and receipt.visit < visit.minute and receipt.written == receipt.observed == first
+    if (receipt and 0 <= receipt.visit == first.minute < visit.minute
+            and receipt.written == receipt.observed == first
             and (receipt.run, receipt.actor, receipt.installation) ==
             (card["run"], card["actor"], card["installation"])):
         return "finish"
@@ -95,6 +96,7 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
     actor = card["actor"]
     prefix = (card["run"], card["project"], actor)
     can_advance = True
+    verified_opening = None
     for index, saved in enumerate(previous, 1):
         key = (*prefix, index)
         if recover(path, key, card, witness) != (saved, actor):
@@ -106,6 +108,13 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
             continue
         if saved["visit"] >= before.minute:
             can_advance = False
+        if saved["root"]:
+            comment = Comment(*proof[0]["comment"])
+            if (not comment.root or comment.minute != saved["visit"]
+                    or (comment.thread, comment.text) != (saved["target"], saved["text"])):
+                return False
+            verified_opening = Receipt(card["run"], actor, card["installation"],
+                                       saved["visit"], comment, comment)
         history = [*saved["observed"], proof[0]["comment"]]
         if any(Comment(*item) not in before.comments for item in history):
             return False
@@ -114,12 +123,16 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
     # Allow for the first scan, pre-send scan and one readback before reserving.
     if intent is None or len(previous) >= 3 or before.remaining < 2 * before.pages + 1:
         return False
-    action = decision(card, before, receipt)
+    # Caller testimony alone cannot authorize an early finish. Both the opening
+    # reservation and its confirmed native disposition must survive recovery.
+    if receipt is not None and receipt != verified_opening:
+        return False
+    action = decision(card, before, verified_opening)
     if action in ("hold", "quiet", "conflict"):
         return False
     if (intent.outcome and action != "finish") or (len(previous) == 2 and not intent.outcome):
         return False
-    if (action == "open") != intent.root:
+    if (action == "open") != intent.root or (intent.root and intent.minute != before.minute):
         return False
     if not intent.root and intent.thread != opening(before).thread:
         return False
@@ -133,7 +146,7 @@ def attempt(path, witness, card, previous, before, after, intent, receipt, simul
     if not readable(card, after) or not observe(path, witness, card, after):
         return False
     if (after.remaining < after.pages + 1 or before.comments != after.comments
-            or decision(card, after, receipt) != action):
+            or after.minute < before.minute or decision(card, after, verified_opening) != action):
         return False
     # Only this fresh reservation winner can bind the first disposition. A crash
     # here leaves a spent slot with no evidence and no path to repair it.

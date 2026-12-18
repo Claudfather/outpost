@@ -101,6 +101,24 @@ class FollowThrough(ProjectFixture):
         late = replace(lead, minute=60, comments=(OPEN, ANSWER._replace(minute=15)))
         self.assertEqual(decision(self.peer, late), "quiet")
 
+    def test_finish_requires_own_witnessed_opening_before_hour(self):
+        answer = ANSWER._replace(minute=15)
+        for minute in (0, 15):
+            root = OPEN._replace(minute=minute)
+            visit = replace(self.ready, minute=15, comments=(root,))
+            supplied = replace(self.receipt, written=root, observed=root)
+            if minute:
+                self.assertEqual(decision(self.writer, visit, supplied), "contribute")
+            self.assertFalse(self.try_send(visit, visit, answer, actor=dict(self.writer, project=f"test{minute}"),
+                                           receipt=supplied, simulate=self.fail))
+        empty = replace(self.ready, minute=0, comments=())
+        self.assertFalse(self.try_send(empty, empty, OPEN._replace(minute=15), simulate=self.fail))
+        self.assertTrue(self.try_send(empty, empty, OPEN))
+        prior = [self.check_slot(self.writer, 1)]
+        returned = replace(self.ready, minute=15, comments=(OPEN,))
+        self.assertTrue(self.try_send(returned, returned, answer, previous=prior))
+        self.check_slot(self.writer, 2)
+
     def test_incomplete_opening_or_insufficient_budget_spends_nothing(self):
         for field in ("title", "project", "body", "notes"):
             drift = digest({**self.snapshot, field: "altered"})

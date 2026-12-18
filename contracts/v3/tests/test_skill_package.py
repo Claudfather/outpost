@@ -123,6 +123,11 @@ class SkillPackage(unittest.TestCase):
             self.assertEqual(section(guide, name), section(setup, name))
             self.assertNotIn("### " + name, starter)
         self.assertIn("Start disabled", section(guide, "Resume an existing project"))
+        every = self.guide_section(guide, "### What to do on every check")
+        self.assertIn("](#resume-an-existing-project)", every)
+        history = self.guide_section(guide, "### Follow a conversation")
+        self.assertIn("server creation time", history)
+        self.assertIn("discussion and reply links", history)
         self.assertIn("Never post", section(guide, "Private review only"))
         self.assertNotIn("Comment on the project", section(guide, "Available project visit"))
 
