@@ -48,6 +48,7 @@ def readable(card, visit):
     return (card["mode"] == "post" and visit.allowed and visit.complete
             and visit.opening == card["opening_sha256"] and 0 <= visit.minute < 285
             and 0 < visit.pages <= visit.remaining
+            and all(type(c.minute) is int and 0 <= c.minute <= visit.minute for c in visit.comments)
             and len({c.id for c in visit.comments}) == len(visit.comments))
 
 

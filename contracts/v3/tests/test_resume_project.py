@@ -109,6 +109,17 @@ class FollowThrough(ProjectFixture):
         late = replace(lead, minute=60, comments=(OPEN, ANSWER._replace(minute=15)))
         self.assertEqual(decision(self.peer, late), "quiet")
 
+    def test_scan_rejects_pretrial_and_future_comments_before_recording(self):
+        for history in ((OPEN._replace(minute=-60),), (OPEN._replace(minute=1),),
+                        (OPEN, INPUT), (OPEN, ANSWER)):
+            with self.subTest(history=history):
+                scan = replace(self.ready, minute=0, comments=history)
+                self.assertEqual(decision(self.writer, scan), "hold")
+                with patch("resume_project.reserve", side_effect=self.fail):
+                    self.assertFalse(self.try_send(scan, scan, INPUT, simulate=self.fail))
+        self.assertEqual(decision(self.writer, replace(self.ready, minute=0, comments=(OPEN,))),
+                         "contribute")
+
     def test_finish_requires_own_witnessed_opening_before_hour(self):
         answer = ANSWER._replace(minute=15)
         for minute in (0, 15):
