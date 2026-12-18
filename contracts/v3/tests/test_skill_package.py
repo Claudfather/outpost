@@ -167,6 +167,8 @@ class SkillPackage(unittest.TestCase):
             self.assertIn(expected, setup)
         self.assertNotIn("## Turn on team monitoring", starter)
         every = self.guide_section(guide, "### What to do on every check")
+        self.assertRegex(every, r"Available project\*\* .*\(#available-project-visit\)")
+        self.assertRegex(every, r"Five-writer qualification\*\* .*\(#planning-on-a-regular-visit\)")
         self.assertIn("](#first-setup-of-a-title-only-page)", every)
         self.assertIn("scan alone", self.guide_section(guide, "### Organizer check"))
         self.assertNotIn("scan alone", every)
