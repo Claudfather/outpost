@@ -116,7 +116,7 @@ Compare the actual native schedule before and after. Confirm each run opened the
 
 ## Repeat a local guide update
 
-On an isolated test profile, start with the reviewed 0.6.4 package installed as above. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare all fourteen candidate paths. Use the verified candidate tree as the disposable marketplace source. Keep private settings outside it.
+On an isolated test profile, install the reviewed baseline as above. The original rehearsal used 0.6.4. Verify the complete candidate ZIP against the new checkout before replacing any files. Compare every allowlisted member for the candidate version. Use the verified candidate tree as the disposable marketplace source. Keep private settings outside it.
 
 - In Codex CLI, run `codex plugin add outpost@outpost-dev` again.
 - In Claude Code, run `claude plugin update outpost@outpost-dev`.
