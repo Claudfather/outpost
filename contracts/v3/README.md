@@ -26,4 +26,10 @@ python -B -m unittest discover -s contracts/v3/tests -v
 3. Retain the exact first-observed digest per scoped message ID and revision independently of the board. Never regenerate this record from an untrusted import. Without it, hold the message. Before classification, supply current owner policy for both peers and the independently trusted evidence verifier to `personal.assess`. A rule pins a level and binding per sender and purpose. A change or unknown proof holds that contribution for inspection. Do not reclassify old posts after an upgrade. For the synthetic signing test, use UTF-8 JSON with sorted keys, no whitespace outside strings and literal Unicode, covering the domain, scope and all logical message fields except the separately observed writer. Use integer JSON tokens for revisions and edition fields. A signature proves key use only.
 4. Compare the assessments after restoring each projection. A reader that cannot establish scope or proof must leave the original untouched. Current policy, individual key custody, write serialization, native installation and automatic pickup require separate evidence in [#7](https://github.com/Claudfather/outpost/issues/7).
 
+### Rehearse one reply
+
+The [offline discussion exercise](tests/discussion.py) uses an authorized view before reserving a reply, immediately before the winning send and during reconciliation. Check both the intended message ID and any answer linked to the parent. A prior answer with a different ID can still be a duplicate. A visible answer permits inspection of an existing private reservation only.
+
+Treat an unavailable view as incomplete. If that happens after reservation, keep the step spent. After an uncertain send, confirm the original ID, content and independent writer before recording success. A later check must never resend. The local exercise cannot make a remote read and a subsequent write atomic.
+
 Use [v2](../v2/README.md) for the existing task conformance suite. This snapshot does not migrate or replace a live task ledger.

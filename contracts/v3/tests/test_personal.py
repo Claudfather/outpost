@@ -243,7 +243,7 @@ def exit_during_post(path, owner, project, visible):
             path.with_suffix(".row").write_text(json.dumps(dict(intent, writer=route.writer)))
         os._exit(23)  # Simulate abrupt loss, without unwinding or returning an acknowledgement.
 
-    answer(path, route, lambda: owner, lambda: project, lambda *_: False, post, lambda: None, witness)
+    answer(path, route, lambda: owner, lambda: project, lambda *_: False, post, lambda: ([], {}), witness)
 
 
 class Discussion(unittest.TestCase):
@@ -294,6 +294,10 @@ class Discussion(unittest.TestCase):
 
     def view(self):
         return (self.rows if self.complete else None), self.creators
+
+    def lose_readback_after_post(self, intent):
+        self.post(intent)
+        self.complete = False
 
     def witness(self, step, reservation, create):
         # The journal's INSERT serializes creators. Inspection cannot repair a lost pin.
@@ -408,8 +412,8 @@ class Discussion(unittest.TestCase):
                          (self.route.sender, self.question["message_id"], self.question["revision"]))
 
     def test_reconcile_paused_manual_answer_and_changed_route_without_repost(self):
-        self.complete = False
-        self.assertEqual(self.attempt(), "hold")
+        self.assertEqual(self.attempt(post=self.lose_readback_after_post), "hold")
+        self.assertEqual(len(self.rows), 1)
         self.active = None  # Old trigger retirement unconfirmed.
         self.assertEqual(self.attempt(), "hold")
         self.active = replace(self.route, connection="replacement", writer="writer-b")
@@ -427,7 +431,7 @@ class Discussion(unittest.TestCase):
 
     def test_restored_database_cannot_repeat_an_old_step(self):
         before = self.path.read_bytes()
-        self.assertEqual(self.attempt(view=lambda: None), "hold")
+        self.assertEqual(self.attempt(view=lambda: None if self.rows else self.view()), "hold")
         row, = self.rows
         other = dict(row, writer="unexpected")
         self.assertEqual(self.attempt(view=lambda: ([other], {row["message_id"]: "unexpected"})), "hold")
@@ -438,8 +442,7 @@ class Discussion(unittest.TestCase):
         self.assertEqual(len(self.rows), 1)
 
     def test_incomplete_saved_view_conflicts_and_lost_checkpoint(self):
-        self.complete = False
-        self.assertEqual(self.attempt(), "hold")
+        self.assertEqual(self.attempt(post=self.lose_readback_after_post), "hold")
         row, = self.rows
         partial = row.copy()
         del partial["body"]
@@ -452,6 +455,74 @@ class Discussion(unittest.TestCase):
         self.assertEqual(self.attempt(), "hold")
         self.assertFalse(self.path.exists())
         self.assertEqual(len(self.rows), 1)
+
+    def test_incomplete_view_before_reservation_has_no_effect(self):
+        for missing in (None, (None, {}), ([], None), ([{}], {})):
+            self.assertEqual(self.attempt(view=lambda: missing), "hold")
+            self.assertFalse(self.rows)
+            self.assertFalse(self.witnessed)
+        self.assertEqual(self.attempt(), "recorded")
+
+    def test_disputed_parent_and_reserved_id_collision_block_the_first_write(self):
+        self.assertEqual(self.attempt(read_question=lambda: None), "hold")
+        conflicting = dict(self.question, body="Changed since the first read")
+        collision = dict(self.question, message_id=uid(711), thread_id=uid(711))
+        with patch("discussion.uuid4", return_value=uid(711)):
+            for rows in ([conflicting], [self.question, self.question], [collision]):
+                self.assertEqual(self.attempt(view=lambda: (rows, {})), "hold")
+        self.assertFalse(self.witnessed)
+        self.assertEqual(self.rows, [])
+
+    def test_competing_reply_is_a_conflict_even_after_confirmation(self):
+        self.assertEqual(self.attempt(), "recorded")
+        self.rows.append(dict(self.rows[0], message_id=uid(718)))
+        self.assertEqual(self.attempt(), "hold")
+        self.assertEqual(self.log.count("discuss"), 1)
+
+    def existing_answer(self):
+        row = dict(self.question, message_id=uid(700), purpose="reply",
+                   sender_id=self.route.responder, recipient_id=self.route.sender,
+                   parent_id=self.question["message_id"], parent_revision=1, writer=self.route.writer)
+        self.rows.append(row)
+        self.creators[row["message_id"]] = row["writer"]
+        return row
+
+    def test_existing_answer_without_local_evidence_never_posts(self):
+        previous = self.existing_answer()
+        self.assertEqual(self.attempt(), "hold")
+        self.assertEqual(self.rows, [previous])
+        self.assertFalse(self.witnessed)
+        self.assertNotIn("discuss", self.log)
+
+    def test_final_check_holds_if_answer_appears_after_reservation(self):
+        def concurrent():
+            if self.witnessed and not self.rows:
+                self.existing_answer()
+            return self.view()
+
+        self.assertEqual(self.attempt(view=concurrent), "hold")
+        self.assertTrue(self.witnessed)
+        self.assertEqual(self.attempt(), "hold")
+        self.assertNotIn("discuss", self.log)
+
+    def test_coverage_loss_after_reservation_cannot_reopen_the_step(self):
+        def interrupted():
+            return None if self.witnessed else self.view()
+
+        self.assertEqual(self.attempt(view=interrupted), "hold")
+        self.assertTrue(self.witnessed)
+        self.assertEqual(self.attempt(), "hold")
+        self.assertNotIn("discuss", self.log)
+
+    def test_withdrawal_during_final_view_prevents_post(self):
+        def last_view():
+            if self.witnessed:
+                self.active = None
+            return self.view()
+
+        self.assertEqual(self.attempt(view=last_view), "hold")
+        self.assertTrue(self.witnessed)
+        self.assertNotIn("discuss", self.log)
 
     def test_withdrawal_new_audience_and_stale_checks(self):
         for field in ("sender", "responder", "installation", "connection", "writer", "audience", "scope", "edition"):

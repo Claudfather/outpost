@@ -8,8 +8,10 @@ SQLite demonstrates a property a provider must independently prove.
 from dataclasses import dataclass
 from uuid import uuid4
 
-from personal import EDITION, OPERATIONS, SCOPE, assess, digest, validate
+from personal import EDITION, OPERATIONS, RECORDS, SCHEMA, SCOPE, assess, digest, validate
 from installed import recover, reserve
+
+MESSAGE = RECORDS.evolve(schema=SCHEMA["$defs"]["message"])
 
 
 @dataclass(frozen=True)
@@ -22,6 +24,29 @@ class Route:
     connection: str
     writer: str
     audience: str
+
+
+def possible_answers(view, question, reply_id):
+    """Inspect the reserved ID and any answer to this parent, including conflicts."""
+    snapshot = view()
+    if snapshot is None:
+        return None
+    rows, creators = snapshot
+    if rows is None or creators is None:
+        return None
+    matches = []
+    seen = set()
+    for row in rows:
+        if not MESSAGE.is_valid(row) or row["message_id"] in seen:
+            return None
+        seen.add(row["message_id"])
+        if (row["purpose"] == "reply") != (row["parent_id"] is not None):
+            return None
+        if row["message_id"] == question["message_id"] and digest(row) != digest(question):
+            return None
+        if row["parent_id"] == question["message_id"] or row["message_id"] == reply_id:
+            matches.append(row)
+    return matches, creators
 
 
 def answer(path, route, current, read_question, proof, post, view, witness):
@@ -50,7 +75,8 @@ def answer(path, route, current, read_question, proof, post, view, witness):
                 and isinstance(rule[1], str) and rule[1].strip()):
             return None
         data = read_question()
-        if (tuple(data[k] for k in SCOPE) != route.scope or tuple(data[k] for k in EDITION) != route.edition
+        if (data is None or tuple(data[k] for k in SCOPE) != route.scope
+                or tuple(data[k] for k in EDITION) != route.edition
                 or len(data["messages"]) != 1):
             return None
         q = data["messages"][0]
@@ -74,9 +100,11 @@ def answer(path, route, current, read_question, proof, post, view, witness):
     validate(dict(data, messages=[question, intent]))
     OPERATIONS.validate({**{k: data[k] for k in (*EDITION, *SCOPE)}, "op": "discuss", "record": intent})
     step = (*route.scope, route.responder, question["message_id"], question["revision"], "answer")
-    if eligible() != data:
+    prior = possible_answers(view, question, intent["message_id"])
+    if prior is None or eligible() != data:
         return "hold"
-    won = reserve(path, step, question, intent, route.writer, witness)
+    # A visible effect permits inspection of a previous reservation only.
+    won = False if prior[0] else reserve(path, step, question, intent, route.writer, witness)
     if won is None or eligible() != data:
         return "hold"
     reservation = recover(path, step, question, witness)
@@ -84,19 +112,19 @@ def answer(path, route, current, read_question, proof, post, view, witness):
         return "hold"
     original, expected_writer = reservation
     if won:
+        final = possible_answers(view, question, original["message_id"])
+        if final is None or final[0] or eligible() != data:
+            return "hold"
         post(original.copy())
         if eligible() != data:
             return "hold"
-    readback = view()
+    readback = possible_answers(view, question, original["message_id"])
     if readback is None:
         return "hold"
     rows, creators = readback
-    if rows is None:
+    if len(rows) != 1:
         return "hold"
-    matches = (row for row in rows if row.get("message_id") == original["message_id"])
-    row = next(matches, None)
-    if row is None or next(matches, None) is not None or "writer" not in row:
-        return "hold"
+    row, = rows
     if row["writer"] != expected_writer or creators.get(row["message_id"]) != expected_writer:
         return "hold"
     return "recorded" if digest(dict(row, writer=None)) == digest(original) else "hold"
