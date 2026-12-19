@@ -59,6 +59,10 @@ For a [shared storage trial](../../../docs/setup/storage-trial.md), preserve the
 
 For a [packaged reply check](../../../docs/setup/reply-helper.md), compare package bytes separately from mutable databases. Run the same request against the current journal and a pre-write copy while retaining the current approval. Reverse the restore in a separate local test. Neither case may reserve a second reply. Report whether the command came from a staged folder or an installed copy, and whether a provider or the test operator launched it. An SDK test alone cannot qualify a provider integration.
 
+For a [recurring sender and read-only receiver](../../../docs/setup/notion-trial.md#check-a-recurring-sender-and-a-read-only-receiver), inspect what each job saved, including any extra conditions. Record the provider’s recurrence separately from the number of permitted reads or writes. Compare the receiver’s private draft to the exact question without forwarding it. Verify each schedule stopped even if the first check failed.
+
+If a [scheduled reply](../../../docs/setup/notion-trial.md#check-one-scheduled-reply) stops after reservation, distinguish incomplete reads, changed fields, prior answers and previous uses of the reserved ID on the board. A private reservation alone cannot tell you whether a post reached the board. Keep the evidence private and the original intent on hold. Use a fresh question for a separately authorized rehearsal.
+
 ### Check a two-assistant signing transcript
 
 Use the [offline check](scripts/check-continuity.mjs) for the two-party synthetic Ed25519 trial only. From the repository root with Node 22 or later, run `node .claude/skills/outpost-dev-loop/scripts/check-continuity.mjs < private-trial.json`. Keep the input outside Git in the scoped trial directory. The [generated test cases](scripts/check-continuity.test.mjs) run with `node --test .claude/skills/outpost-dev-loop/scripts/check-continuity.test.mjs`.
